@@ -20,7 +20,7 @@ Release build:
 cd android && ./gradlew assembleRelease
 ```
 
-Release builds block screenshots (`SECURE_SCREEN` in `MainActivity.kt`), so `adb screencap` returns a black image. Use a debug build to capture screens. The release build is signed with the debug key until an upload key exists.
+Release builds block screenshots (`SECURE_SCREEN` in `MainActivity.kt`), so `adb screencap` returns a black image. Use a debug build to capture screens. A release build needs the upload key (`docs/10-kiem-thu-va-phat-hanh.md`) and stops with a message when it is missing. For a test build signed with the debug key, which Google Play refuses, add `-PallowDebugSigning=true`.
 
 ## Check
 
