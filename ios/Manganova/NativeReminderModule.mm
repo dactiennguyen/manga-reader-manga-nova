@@ -21,41 +21,66 @@ RCT_EXPORT_MODULE(NativeReminder)
   return std::make_shared<facebook::react::NativeReminderSpecJSI>(params);
 }
 
+/** Adds the daily request; call it only once notifications are allowed. */
+static void addDailyRequest(UNUserNotificationCenter *center,
+                            double hour,
+                            double minute,
+                            NSString *title,
+                            NSString *body,
+                            RCTPromiseResolveBlock resolve,
+                            RCTPromiseRejectBlock reject)
+{
+  UNMutableNotificationContent *content = [UNMutableNotificationContent new];
+  content.title = title;
+  content.body = body;
+  content.sound = [UNNotificationSound defaultSound];
+  NSDateComponents *time = [NSDateComponents new];
+  time.hour = (NSInteger)MAX(0, MIN(23, hour));
+  time.minute = (NSInteger)MAX(0, MIN(59, minute));
+  UNCalendarNotificationTrigger *trigger = [UNCalendarNotificationTrigger triggerWithDateMatchingComponents:time
+                                                                                                    repeats:YES];
+  // The same identifier replaces the earlier request.
+  UNNotificationRequest *request = [UNNotificationRequest requestWithIdentifier:kReminderId
+                                                                        content:content
+                                                                        trigger:trigger];
+  [center addNotificationRequest:request
+           withCompletionHandler:^(NSError *addError) {
+             if (addError) {
+               reject(@"E_REMINDER", addError.localizedDescription, addError);
+             } else {
+               resolve(@YES);
+             }
+           }];
+}
+
 - (void)schedule:(double)hour
           minute:(double)minute
            title:(NSString *)title
             body:(NSString *)body
+             ask:(BOOL)ask
          resolve:(RCTPromiseResolveBlock)resolve
           reject:(RCTPromiseRejectBlock)reject
 {
   UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
+  if (!ask) {
+    // The sync at startup and in the background: never show the permission question out of context.
+    [center getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings *settings) {
+      if (settings.authorizationStatus != UNAuthorizationStatusAuthorized &&
+          settings.authorizationStatus != UNAuthorizationStatusProvisional) {
+        resolve(@NO);
+        return;
+      }
+      addDailyRequest(center, hour, minute, title, body, resolve, reject);
+    }];
+    return;
+  }
   [center requestAuthorizationWithOptions:(UNAuthorizationOptionAlert | UNAuthorizationOptionSound)
                         completionHandler:^(BOOL granted, NSError *error) {
                           if (!granted) {
                             resolve(@NO);
                             return;
                           }
-                          UNMutableNotificationContent *content = [UNMutableNotificationContent new];
-                          content.title = title;
-                          content.body = body;
-                          content.sound = [UNNotificationSound defaultSound];
-                          NSDateComponents *time = [NSDateComponents new];
-                          time.hour = (NSInteger)MAX(0, MIN(23, hour));
-                          time.minute = (NSInteger)MAX(0, MIN(59, minute));
-                          UNCalendarNotificationTrigger *trigger =
-                              [UNCalendarNotificationTrigger triggerWithDateMatchingComponents:time repeats:YES];
-                          // The same identifier replaces the earlier request.
-                          UNNotificationRequest *request = [UNNotificationRequest requestWithIdentifier:kReminderId
-                                                                                                content:content
-                                                                                                trigger:trigger];
-                          [center addNotificationRequest:request
-                                   withCompletionHandler:^(NSError *addError) {
-                                     if (addError) {
-                                       reject(@"E_REMINDER", addError.localizedDescription, addError);
-                                     } else {
-                                       resolve(@YES);
-                                     }
-                                   }];
+                          addDailyRequest(center, hour, minute, title, body, resolve, reject);
                         }];
 }
 

@@ -8,7 +8,7 @@
 import type ZeroconfClass from 'react-native-zeroconf';
 import type { Service } from 'react-native-zeroconf';
 
-import type { Advert, Discovery } from '../../core/nearby/transport';
+import type { Advert, Discovery, LocalNetworkAccess } from '../../core/nearby/transport';
 import { PROTOCOL_VERSION, SERVICE_TYPE, type NearbyRoom } from '../../core/nearby/types';
 import { APP_ID } from '../../core/nearby/protocol';
 import { maskText } from '../../core/nearby/textFilter';
@@ -26,12 +26,16 @@ function create(): Zeroconf {
 
 let publisher: Zeroconf | null = null;
 
-/** iOS shows the Local Network prompt; Android 17+ asks for ACCESS_LOCAL_NETWORK. Elsewhere it is a no-op. */
-async function askLocalNetwork(zeroconf: Zeroconf): Promise<void> {
+/**
+ * iOS shows the Local Network prompt; Android 17+ asks for ACCESS_LOCAL_NETWORK. 'granted' where there is
+ * nothing to ask, 'denied' once the person said no (the system will not ask again: only Settings can change it).
+ */
+async function askLocalNetwork(zeroconf: Zeroconf): Promise<LocalNetworkAccess> {
   try {
-    await zeroconf.checkLocalNetworkAccess({ type: TYPE, protocol: 'tcp' });
+    return await zeroconf.checkLocalNetworkAccess({ type: TYPE, protocol: 'tcp' });
   } catch {
     // Older systems have nothing to ask; publishing or browsing reports its own errors.
+    return 'unknown';
   }
 }
 
@@ -122,7 +126,7 @@ export function roomsFrom(services: Service[]): NearbyRoom[] {
   return [...byAddress.values()].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
 }
 
-function browse(onChange: (rooms: NearbyRoom[]) => void): () => void {
+function browse(onChange: (rooms: NearbyRoom[]) => void, onAccess?: (access: LocalNetworkAccess) => void): () => void {
   let zeroconf: Zeroconf | null = null;
   let stopped = false;
   try {
@@ -136,8 +140,13 @@ function browse(onChange: (rooms: NearbyRoom[]) => void): () => void {
   scanner.on('remove', update);
   scanner.on('update', update);
   scanner.on('error', () => undefined);
-  askLocalNetwork(scanner).then(() => {
-    if (!stopped) {
+  askLocalNetwork(scanner).then(access => {
+    if (stopped) {
+      return;
+    }
+    onAccess?.(access);
+    // Refused: browsing would find nothing, and the hub says why instead.
+    if (access !== 'denied') {
       scanner.scan({ type: TYPE, protocol: 'tcp', domain: 'local.' });
     }
   });

@@ -9,7 +9,8 @@ class NativeReminderModule(reactContext: ReactApplicationContext) : NativeRemind
 
   override fun getName() = NAME
 
-  override fun schedule(hour: Double, minute: Double, title: String, body: String, promise: Promise) {
+  /** `ask` is for iOS: Android's permission is asked from JS before this call. */
+  override fun schedule(hour: Double, minute: Double, title: String, body: String, ask: Boolean, promise: Promise) {
     try {
       Reminder.schedule(
           reactApplicationContext,

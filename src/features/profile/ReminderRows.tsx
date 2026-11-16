@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { Linking } from 'react-native';
 import { CircleIcon, DoneIcon, ReminderIcon, TimeIcon } from '../../ui/icons';
 
 import { t } from '../../core/i18n';
 import { useSettings } from '../../state/useSettings';
-import { ListItem, Menu, SwitchRow, Text, toast } from '../../ui';
+import { ListItem, Menu, SwitchRow, Text, snackbar } from '../../ui';
 import { REMINDER_TIMES, syncReminder, timeLabel } from './reminder';
 
 /**
@@ -19,7 +20,11 @@ export function ReminderRows() {
     useSettings.getState().set(patch);
     if (!(await syncReminder(true)) && useSettings.getState().reminderOn) {
       useSettings.getState().set({ reminderOn: false });
-      toast(t('Notifications are off for Manganova. Allow them in the system settings, then try again.'));
+      snackbar({
+        message: t('Notifications are off for Manganova. Allow them in the system settings, then try again.'),
+        actionLabel: t('Open Settings'),
+        onAction: () => Linking.openSettings().catch(() => undefined),
+      });
     }
   };
 

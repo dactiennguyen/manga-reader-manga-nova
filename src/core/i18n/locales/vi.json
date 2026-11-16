@@ -69,7 +69,8 @@
     "Drawing|role": "Vẽ",
     "Appearance|settings": "Giao diện",
     "More|section": "Khác",
-    "Layout|pages": "Bố cục"
+    "Layout|pages": "Bố cục",
+    "AI": "AI"
   },
   "core": {
     "Action": "Hành động",
@@ -1446,7 +1447,6 @@
     "{count} pages are not done and will still be exported.": "{count} trang chưa xong vẫn sẽ được xuất.",
     "Export anyway": "Vẫn xuất",
     "Export cancelled": "Đã hủy xuất",
-    "Unknown error": "Lỗi không xác định",
     "Couldn't share the file": "Không chia sẻ được file",
     "Couldn't save the file": "Không lưu được file",
     "Remove from history?": "Gỡ khỏi lịch sử?",
@@ -1582,7 +1582,11 @@
     "The server is run by whoever set it up, not by Manganova. Its owner may keep or use this text under their own rules.": "Máy chủ này do người lập ra nó vận hành, không phải Manganova. Chủ máy chủ có thể lưu hoặc dùng phần chữ này theo quy định riêng của họ.",
     "Allow Manganova to send this text to {server}": "Cho phép Manganova gửi phần chữ này tới {server}",
     "Turn this on to save the server. None of your text is sent until you do.": "Bật mục này để lưu máy chủ. Chưa có chữ nào của bạn được gửi đi cho tới khi bạn bật.",
-    "Allow sending text to {server} to turn on AI help": "Cho phép gửi chữ tới {server} để bật trợ giúp AI"
+    "Allow sending text to {server} to turn on AI help": "Cho phép gửi chữ tới {server} để bật trợ giúp AI",
+    "Help and legal": "Trợ giúp và pháp lý",
+    "Privacy policy": "Chính sách quyền riêng tư",
+    "Help and support": "Trợ giúp và hỗ trợ",
+    "Email the developer": "Gửi email cho nhà phát triển"
   },
   "extras": {
     "Blank": "Trống",
@@ -2458,7 +2462,8 @@
     "This phone has no camera": "Máy này không có camera",
     "Pick a photo or screenshot of the QR code instead.": "Hãy chọn ảnh chụp hoặc ảnh màn hình có mã QR.",
     "Point at a room's QR code or a friend's mangaka card.": "Hướng camera vào mã QR của phòng hoặc danh thiếp mangaka của bạn bè.",
-    "Pick a photo of a QR code": "Chọn ảnh có mã QR"
+    "Pick a photo of a QR code": "Chọn ảnh có mã QR",
+    "Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.": "Manganova không thấy được Wi-Fi của bạn. Hãy bật Mạng cục bộ cho Manganova trong Cài đặt để tìm phòng."
   },
   "nearbyDraw": {
     "Couldn't make the page.": "Không tạo được trang.",

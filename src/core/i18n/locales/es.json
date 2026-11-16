@@ -69,7 +69,8 @@
     "Drawing|role": "Dibujo",
     "Appearance|settings": "Apariencia",
     "More|section": "Más",
-    "Layout|pages": "Maquetación"
+    "Layout|pages": "Maquetación",
+    "AI": "IA"
   },
   "core": {
     "Action": "Acción",
@@ -1446,7 +1447,6 @@
     "{count} pages are not done and will still be exported.": "{count} páginas no están terminadas y se exportarán igualmente.",
     "Export anyway": "Exportar igualmente",
     "Export cancelled": "Exportación cancelada",
-    "Unknown error": "Error desconocido",
     "Couldn't share the file": "No se pudo compartir el archivo",
     "Couldn't save the file": "No se pudo guardar el archivo",
     "Remove from history?": "¿Quitar del historial?",
@@ -1582,7 +1582,11 @@
     "The server is run by whoever set it up, not by Manganova. Its owner may keep or use this text under their own rules.": "El servidor lo gestiona quien lo configuró, no Manganova. Su dueño puede guardar o usar este texto según sus propias normas.",
     "Allow Manganova to send this text to {server}": "Permitir que Manganova envíe este texto a {server}",
     "Turn this on to save the server. None of your text is sent until you do.": "Actívalo para guardar el servidor. No se envía nada de tu texto hasta que lo hagas.",
-    "Allow sending text to {server} to turn on AI help": "Permite enviar texto a {server} para activar la ayuda de IA"
+    "Allow sending text to {server} to turn on AI help": "Permite enviar texto a {server} para activar la ayuda de IA",
+    "Help and legal": "Ayuda e información legal",
+    "Privacy policy": "Política de privacidad",
+    "Help and support": "Ayuda y soporte",
+    "Email the developer": "Escribir al desarrollador"
   },
   "extras": {
     "Blank": "En blanco",
@@ -2458,7 +2462,8 @@
     "This phone has no camera": "Este teléfono no tiene cámara",
     "Pick a photo or screenshot of the QR code instead.": "Elige una foto o captura del código QR.",
     "Point at a room's QR code or a friend's mangaka card.": "Apunta al código QR de una sala o a la tarjeta de mangaka de un amigo.",
-    "Pick a photo of a QR code": "Elegir una foto de un código QR"
+    "Pick a photo of a QR code": "Elegir una foto de un código QR",
+    "Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.": "Manganova no puede ver tu Wi-Fi. Activa Red local para Manganova en Ajustes para encontrar salas."
   },
   "nearbyDraw": {
     "Couldn't make the page.": "No se pudo crear la página.",

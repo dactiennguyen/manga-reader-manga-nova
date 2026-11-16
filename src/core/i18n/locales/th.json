@@ -69,7 +69,8 @@
     "Drawing|role": "วาดภาพ",
     "Appearance|settings": "การแสดงผล",
     "More|section": "อื่นๆ",
-    "Layout|pages": "เลย์เอาต์"
+    "Layout|pages": "เลย์เอาต์",
+    "AI": "AI"
   },
   "core": {
     "Action": "แอ็กชัน",
@@ -1446,7 +1447,6 @@
     "{count} pages are not done and will still be exported.": "มี {count} หน้าที่ยังไม่เสร็จ แต่จะถูกส่งออกด้วย",
     "Export anyway": "ส่งออกเลย",
     "Export cancelled": "ยกเลิกการส่งออกแล้ว",
-    "Unknown error": "ข้อผิดพลาดที่ไม่ทราบสาเหตุ",
     "Couldn't share the file": "แชร์ไฟล์ไม่ได้",
     "Couldn't save the file": "บันทึกไฟล์ไม่ได้",
     "Remove from history?": "ลบออกจากประวัติไหม?",
@@ -1582,7 +1582,11 @@
     "The server is run by whoever set it up, not by Manganova. Its owner may keep or use this text under their own rules.": "เซิร์ฟเวอร์นี้ดูแลโดยผู้ที่ตั้งค่าไว้ ไม่ใช่ Manganova เจ้าของเซิร์ฟเวอร์อาจเก็บหรือใช้ข้อความนี้ตามกฎของตนเอง",
     "Allow Manganova to send this text to {server}": "อนุญาตให้ Manganova ส่งข้อความนี้ไปยัง {server}",
     "Turn this on to save the server. None of your text is sent until you do.": "เปิดตัวเลือกนี้เพื่อบันทึกเซิร์ฟเวอร์ ข้อความของคุณจะไม่ถูกส่งจนกว่าคุณจะเปิด",
-    "Allow sending text to {server} to turn on AI help": "อนุญาตให้ส่งข้อความไปยัง {server} เพื่อเปิดตัวช่วย AI"
+    "Allow sending text to {server} to turn on AI help": "อนุญาตให้ส่งข้อความไปยัง {server} เพื่อเปิดตัวช่วย AI",
+    "Help and legal": "ความช่วยเหลือและข้อกฎหมาย",
+    "Privacy policy": "นโยบายความเป็นส่วนตัว",
+    "Help and support": "ความช่วยเหลือและการสนับสนุน",
+    "Email the developer": "ส่งอีเมลถึงผู้พัฒนา"
   },
   "extras": {
     "Blank": "เปล่า",
@@ -2458,7 +2462,8 @@
     "This phone has no camera": "เครื่องนี้ไม่มีกล้อง",
     "Pick a photo or screenshot of the QR code instead.": "เลือกรูปถ่ายหรือภาพหน้าจอของคิวอาร์โค้ดแทน",
     "Point at a room's QR code or a friend's mangaka card.": "หันกล้องไปที่คิวอาร์โค้ดของห้องหรือนามบัตรมังงะกะของเพื่อน",
-    "Pick a photo of a QR code": "เลือกรูปที่มีคิวอาร์โค้ด"
+    "Pick a photo of a QR code": "เลือกรูปที่มีคิวอาร์โค้ด",
+    "Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.": "Manganova มองไม่เห็น Wi-Fi ของคุณ เปิด \"เครือข่ายเฉพาะที่\" ให้ Manganova ในการตั้งค่าเพื่อหาห้อง"
   },
   "nearbyDraw": {
     "Couldn't make the page.": "สร้างหน้าไม่ได้",

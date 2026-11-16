@@ -12,10 +12,11 @@ export type OnceReminder = {
 export interface Spec extends TurboModule {
   /**
    * Shows a local notification every day at this time, replacing any earlier one. No server is involved.
-   * iOS asks for permission here and resolves false when it is refused. Android resolves true: its
-   * permission is asked from JavaScript before this call.
+   * With `ask`, iOS may show its permission question; without it (the sync at startup) iOS never asks and
+   * resolves false when notifications are not allowed. Android resolves true: its permission is asked from
+   * JavaScript before this call, so it ignores `ask`.
    */
-  schedule(hour: number, minute: number, title: string, body: string): Promise<boolean>;
+  schedule(hour: number, minute: number, title: string, body: string, ask: boolean): Promise<boolean>;
   cancel(): void;
   /**
    * Replaces every one-off notification with this list; an empty list removes them all. The daily one

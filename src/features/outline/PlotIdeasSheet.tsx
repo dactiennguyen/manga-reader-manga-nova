@@ -13,7 +13,7 @@ import { useAiConfigured } from '../../state/useSettings';
 import { undoStory, undoable, useStory } from '../../state/useStory';
 import { Banner, Button, Sheet, Text, confirm, snackbar, toast } from '../../ui';
 import { ReportAiButton } from '../aiReport/ReportButton';
-import { AiBusy, AiFailure, AiMark, AiSetupNotice, SheetFooter, useSheetClose } from './AiParts';
+import { AiBusy, AiFailure, AiMark, AiSetupNotice, SampleNote, SheetFooter, useSheetClose } from './AiParts';
 
 /** The directions as one text, as they are reported. */
 function directionsText(directions: PlotDirection[]): string {
@@ -264,6 +264,7 @@ export function PlotIdeasSheet({ projectId, onClose }: { projectId: ID; onClose:
       scroll={false}
       maxHeight="90%"
     >
+      <SampleNote className="mx-4 mb-3" />
       {renderBody()}
     </Sheet>
   );

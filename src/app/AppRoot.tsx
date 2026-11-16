@@ -15,6 +15,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { Uniwind, useUniwind } from 'uniwind';
 
 import { t } from '../core/i18n';
+import { shownMessage } from '../core/util/errors';
 import { copyUriToCache, removeFile, stripFileScheme } from '../native/files';
 import { hideSplash, setSystemBarsDarkIcons } from '../native/screen';
 import { ReportHost } from '../features/aiReport/ReportHost';
@@ -66,7 +67,7 @@ async function openArchive(url: string | null | undefined): Promise<void> {
     }
     toast(t('Story imported'));
   } catch (error) {
-    toast(error instanceof Error ? error.message : t("This file can't be read."));
+    toast(shownMessage(error, t("This file can't be read.")));
   } finally {
     if (path) {
       removeFile(path).catch(() => undefined);
@@ -75,6 +76,30 @@ async function openArchive(url: string | null | undefined): Promise<void> {
     if (url.startsWith('file://') && url.includes('/Documents/Inbox/')) {
       removeFile(stripFileScheme(url)).catch(() => undefined);
     }
+  }
+}
+
+/**
+ * The last link or file the app acted on, for as long as the process lives. The launch link is read again
+ * whenever the shell mounts (after Android recreates the activity, for one), and must not import the same
+ * file or join the same room a second time.
+ */
+let lastHandledUrl: string | null = null;
+
+/** manganova:// links (the home screen widget, room QR codes, mangaka cards) first; anything else is a file to import. */
+function openUrl(url: string | null | undefined): void {
+  if (!url) {
+    return;
+  }
+  lastHandledUrl = url;
+  if (!handleWidgetLink(url, navigationRef) && !handleNearbyLink(url, navigationRef)) {
+    openArchive(url);
+  }
+}
+
+function openInitialUrl(url: string | null | undefined): void {
+  if (url && url !== lastHandledUrl) {
+    openUrl(url);
   }
 }
 
@@ -142,14 +167,7 @@ function Shell() {
         flushStats();
       }
     });
-    // manganova:// links (the home screen widget, room QR codes, mangaka cards) first; anything else is a file
-    // to import.
-    const openUrl = (url: string | null | undefined) => {
-      if (!handleWidgetLink(url, navigationRef) && !handleNearbyLink(url, navigationRef)) {
-        openArchive(url);
-      }
-    };
-    Linking.getInitialURL().then(openUrl);
+    Linking.getInitialURL().then(openInitialUrl, () => undefined);
     const link = Linking.addEventListener('url', (event: { url: string }) => {
       openUrl(event.url);
     });

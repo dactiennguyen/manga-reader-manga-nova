@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 
 import { t } from '../../../core/i18n';
-import { SUPPORT_EMAIL } from '../../../core/model/constants';
-import { NEARBY_RULES_VERSION, TERMS_URL } from '../../../core/nearby/safety';
+import { SUPPORT_EMAIL, TERMS_URL } from '../../../core/model/constants';
+import { NEARBY_RULES_VERSION } from '../../../core/nearby/safety';
 import { useAppNavigation } from '../../../state/navigation';
 import { useNearbyRulesAccepted, useSettings } from '../../../state/useSettings';
 import { AppBar, ArtBanner, Button, Card, Icon, ListItem, Screen, Sheet, Text, toast, type IconGlyph } from '../../../ui';

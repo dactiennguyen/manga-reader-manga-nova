@@ -5,6 +5,7 @@ import { extraPageCount, resolveOptions, type ExportOptions } from '../../core/e
 import { t, tn } from '../../core/i18n';
 import { translationProgress } from '../../core/lettering/translation';
 import type { ID } from '../../core/model/types';
+import { shownMessage } from '../../core/util/errors';
 import { toAbsolute } from '../../core/util/paths';
 import { RNFS, saveToDevice, shareFile } from '../../native/files';
 import { useChapters, useProject } from '../../state/hooks';
@@ -137,7 +138,7 @@ export function useExportScreen(projectId: ID, chapterId: ID | undefined, onDone
         setPhase({ kind: 'idle' });
         toast(t('Export cancelled'));
       } else {
-        setPhase({ kind: 'error', message: error instanceof Error && error.message ? error.message : t('Unknown error') });
+        setPhase({ kind: 'error', message: shownMessage(error, t('Something went wrong. Try again.')) });
       }
     }
   };

@@ -22,6 +22,7 @@ import {
 } from '../../ui';
 import { ReportAiButton } from '../aiReport/ReportButton';
 import { OptionCard } from '../onboarding/OptionCard';
+import { SampleNote } from '../outline/AiParts';
 import { StylePicker } from '../onboarding/StylePicker';
 import { storyIdeaText, type NewProjectForm } from './useNewProject';
 
@@ -46,10 +47,13 @@ export function StoryStep({ form }: { form: NewProjectForm }) {
         </Card>
       )}
       {form.aiFilled && (
-        <View className="flex-row items-center gap-1">
-          <AiNote text={t('Suggested by AI — edit anything')} className="flex-1" />
-          <ReportAiButton text={form.aiText} feature="storyIdea" />
-        </View>
+        <>
+          <View className="flex-row items-center gap-1">
+            <AiNote text={t('Suggested by AI — edit anything')} className="flex-1" />
+            <ReportAiButton text={form.aiText} feature="storyIdea" />
+          </View>
+          <SampleNote />
+        </>
       )}
       <View className="gap-2">
         <FieldLabel>{t('Story title')}</FieldLabel>
@@ -121,6 +125,7 @@ export function StoryStep({ form }: { form: NewProjectForm }) {
       )}
       {ai.status === 'done' && (
         <AiPanel title={t('AI suggestion')}>
+          <SampleNote />
           <Text variant="heading">{ai.data.title}</Text>
           {ai.data.genres.length > 0 && (
             <Text variant="caption" tone="secondary">

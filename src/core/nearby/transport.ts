@@ -33,11 +33,17 @@ export type Network = {
 /** What a host announces. No `token` means a code-only room: listed with a lock, joined by code or QR. */
 export type Advert = { name: string; port: number; token?: string; host?: string };
 
+/** Whether the system lets the app see the local network: iOS Local Network, Android 17 ACCESS_LOCAL_NETWORK. */
+export type LocalNetworkAccess = 'granted' | 'denied' | 'unknown';
+
 export type Discovery = {
   /** Announce a hosted room on the local network until the returned function is called. */
   publish(advert: Advert): () => void;
-  /** Watch the rooms announced nearby until the returned function is called. */
-  browse(onChange: (rooms: NearbyRoom[]) => void): () => void;
+  /**
+   * Watch the rooms announced nearby until the returned function is called. `onAccess` hears whether the
+   * system allowed it, so a refusal can be explained instead of an endless search.
+   */
+  browse(onChange: (rooms: NearbyRoom[]) => void, onAccess?: (access: LocalNetworkAccess) => void): () => void;
 };
 
 export type Clock = {

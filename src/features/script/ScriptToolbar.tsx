@@ -48,7 +48,7 @@ export function ScriptToolbar({
         >
           <Icon icon={AiIcon} size={ICON.sm} color="ai" />
           <Text variant="label" tone="ai">
-            AI
+            {t('AI')}
           </Text>
         </Pressable>
         {BLOCK_TYPES.map(item => (

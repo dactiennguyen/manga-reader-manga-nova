@@ -1,5 +1,6 @@
 package com.manganova.manga.reader.org
 
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +22,11 @@ class MainActivity : ReactActivity() {
     // Set here, not from JS: this also covers the first frames and an Activity recreated by the system.
     if (SECURE_SCREEN && applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
       window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+    // Reopened from Recents, Android hands back the intent that first started the app, link or file
+    // included. JS would then join that room or import that file again, so the old data is dropped.
+    if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
+      intent = Intent(intent).setData(null)
     }
     val shownAt = SystemClock.uptimeMillis()
     val splash = installSplashScreen()

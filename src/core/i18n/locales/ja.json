@@ -69,7 +69,8 @@
     "Drawing|role": "作画",
     "Appearance|settings": "外観",
     "More|section": "その他",
-    "Layout|pages": "レイアウト"
+    "Layout|pages": "レイアウト",
+    "AI": "AI"
   },
   "core": {
     "Action": "アクション",
@@ -1446,7 +1447,6 @@
     "{count} pages are not done and will still be exported.": "未完成の{count}ページも、そのまま書き出されます。",
     "Export anyway": "このまま書き出す",
     "Export cancelled": "書き出しをキャンセルしました",
-    "Unknown error": "不明なエラー",
     "Couldn't share the file": "ファイルを共有できませんでした",
     "Couldn't save the file": "ファイルを保存できませんでした",
     "Remove from history?": "履歴から削除しますか？",
@@ -1582,7 +1582,11 @@
     "The server is run by whoever set it up, not by Manganova. Its owner may keep or use this text under their own rules.": "このサーバーを動かしているのは設定した人で、Manganova ではありません。サーバーの持ち主が独自のルールでこの文章を保存したり使ったりすることがあります。",
     "Allow Manganova to send this text to {server}": "Manganova がこの文章を {server} に送ることを許可する",
     "Turn this on to save the server. None of your text is sent until you do.": "サーバーを保存するにはオンにしてください。オンにするまで、あなたの文章は送られません。",
-    "Allow sending text to {server} to turn on AI help": "AIのサポートを使うには {server} への文章の送信を許可してください"
+    "Allow sending text to {server} to turn on AI help": "AIのサポートを使うには {server} への文章の送信を許可してください",
+    "Help and legal": "ヘルプと規約",
+    "Privacy policy": "プライバシーポリシー",
+    "Help and support": "ヘルプとサポート",
+    "Email the developer": "開発者にメールする"
   },
   "extras": {
     "Blank": "白紙",
@@ -2458,7 +2462,8 @@
     "This phone has no camera": "この端末にはカメラがありません",
     "Pick a photo or screenshot of the QR code instead.": "代わりにQRコードの写真かスクリーンショットを選んでください。",
     "Point at a room's QR code or a friend's mangaka card.": "ルームのQRコードか、友だちのマンガ家カードに向けてください。",
-    "Pick a photo of a QR code": "QRコードの写真を選ぶ"
+    "Pick a photo of a QR code": "QRコードの写真を選ぶ",
+    "Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.": "ManganovaからWi-Fiが見えません。設定でManganovaの「ローカルネットワーク」をオンにすると、ルームを探せます。"
   },
   "nearbyDraw": {
     "Couldn't make the page.": "ページを作れませんでした。",

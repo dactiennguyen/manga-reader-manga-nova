@@ -69,7 +69,8 @@
     "Drawing|role": "Menggambar",
     "Appearance|settings": "Tampilan",
     "More|section": "Lainnya",
-    "Layout|pages": "Tata letak"
+    "Layout|pages": "Tata letak",
+    "AI": "AI"
   },
   "core": {
     "Action": "Aksi",
@@ -1446,7 +1447,6 @@
     "{count} pages are not done and will still be exported.": "{count} halaman belum selesai dan tetap akan diekspor.",
     "Export anyway": "Tetap ekspor",
     "Export cancelled": "Ekspor dibatalkan",
-    "Unknown error": "Galat tidak dikenal",
     "Couldn't share the file": "File gagal dibagikan",
     "Couldn't save the file": "File gagal disimpan",
     "Remove from history?": "Hapus dari riwayat?",
@@ -1582,7 +1582,11 @@
     "The server is run by whoever set it up, not by Manganova. Its owner may keep or use this text under their own rules.": "Server ini dijalankan oleh orang yang memasangnya, bukan oleh Manganova. Pemiliknya bisa menyimpan atau memakai teks ini menurut aturannya sendiri.",
     "Allow Manganova to send this text to {server}": "Izinkan Manganova mengirim teks ini ke {server}",
     "Turn this on to save the server. None of your text is sent until you do.": "Nyalakan ini untuk menyimpan server. Tidak ada teks kamu yang dikirim sebelum kamu menyalakannya.",
-    "Allow sending text to {server} to turn on AI help": "Izinkan mengirim teks ke {server} untuk menyalakan bantuan AI"
+    "Allow sending text to {server} to turn on AI help": "Izinkan mengirim teks ke {server} untuk menyalakan bantuan AI",
+    "Help and legal": "Bantuan dan informasi hukum",
+    "Privacy policy": "Kebijakan privasi",
+    "Help and support": "Bantuan dan dukungan",
+    "Email the developer": "Kirim email ke pengembang"
   },
   "extras": {
     "Blank": "Kosong",
@@ -2458,7 +2462,8 @@
     "This phone has no camera": "Ponsel ini tidak punya kamera",
     "Pick a photo or screenshot of the QR code instead.": "Pilih foto atau tangkapan layar kode QR sebagai gantinya.",
     "Point at a room's QR code or a friend's mangaka card.": "Arahkan ke kode QR ruang atau kartu mangaka teman.",
-    "Pick a photo of a QR code": "Pilih foto kode QR"
+    "Pick a photo of a QR code": "Pilih foto kode QR",
+    "Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.": "Manganova tidak bisa melihat Wi-Fi kamu. Aktifkan Jaringan Lokal untuk Manganova di Pengaturan untuk menemukan ruang."
   },
   "nearbyDraw": {
     "Couldn't make the page.": "Tidak bisa membuat halaman.",

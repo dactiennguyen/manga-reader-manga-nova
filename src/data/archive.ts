@@ -10,6 +10,7 @@ import type { RefBoardBundle } from '../core/refBoards/archive';
 import { msg, t } from '../core/i18n';
 import type { ID, PanelArt, Project, StoryData } from '../core/model/types';
 import { uid, slugify } from '../core/util/id';
+import { ShownError } from '../core/util/errors';
 import { toAbsolute } from '../core/util/paths';
 import { dayKey } from '../core/util/time';
 import {
@@ -68,7 +69,7 @@ export async function exportProjectArchive(
 ): Promise<string> {
   const built = buildProjectBundle(story.data(), projectId, story.exportArt);
   if (!built) {
-    throw new Error(t('Story not found.'));
+    throw new ShownError(t('Story not found.'));
   }
   const refBoards = options.refBoards === false ? [] : (story.refBoards?.export(projectId) ?? []);
   const bundle = refBoards.length ? { ...built, refBoards } : built;
@@ -115,7 +116,7 @@ export async function importProjectArchive(story: ArchiveStory, archivePath: str
       await unzipTo(stripFileScheme(archivePath), tmpDir);
       json = await RNFS.readFile(`${tmpDir}/story.json`, 'utf8');
     } catch {
-      throw new Error(t(INVALID_MESSAGE));
+      throw new ShownError(t(INVALID_MESSAGE));
     }
     const remapped = remapBundleIds(parseProjectBundle(json));
     const relatives = new Set<string>();
