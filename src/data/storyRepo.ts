@@ -15,6 +15,22 @@ const SPECS: Record<TableName, TableSpec> = {
   pages: { name: 'pages', parent: { column: 'chapter_id', field: 'chapterId' } },
 };
 
+/**
+ * One stored row, or null when it cannot be read. A damaged row is skipped rather than stopping the app
+ * from opening: everything else still loads, and the row itself stays on disk untouched.
+ */
+function readDoc(doc: unknown): Record<string, unknown> | null {
+  if (typeof doc !== 'string') {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(doc);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createStoryRepo(db: Db, now: () => number = Date.now): StoryRepo {
   const write = (patch: RowPatch) => {
     const spec = SPECS[patch.table];
@@ -46,7 +62,12 @@ export function createStoryRepo(db: Db, now: () => number = Date.now): StoryRepo
       for (const table of TABLES) {
         const rows: Record<ID, unknown> = {};
         for (const row of db.query(`SELECT id, doc FROM ${SPECS[table].name} WHERE deleted_at IS NULL`)) {
-          rows[row.id as string] = JSON.parse(row.doc as string);
+          const doc = readDoc(row.doc);
+          if (doc) {
+            rows[row.id as string] = doc;
+          } else if (__DEV__) {
+            console.warn(`Skipped an unreadable ${table} row (${String(row.id)}).`);
+          }
         }
         (data[table] as Record<ID, unknown>) = rows;
       }

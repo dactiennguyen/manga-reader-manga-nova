@@ -63,6 +63,7 @@ import { countLabel } from '../brushLibrary/labels';
 import { BlockedPeopleSheet } from '../nearby/safety/BlockedPeopleSheet';
 import { NearbyRulesSheet } from '../nearby/safety/NearbyRules';
 import { AiServerSheet } from './AiServerSheet';
+import { HelpLegalRows } from './HelpLegal';
 import { ReminderRows } from './ReminderRows';
 import { StreakCard } from './StreakCard';
 import { useImportArchive } from './useImportArchive';
@@ -274,7 +275,7 @@ export function ProfileScreen() {
         <ReminderRows />
       </Section>
 
-      <Section title="AI">
+      <Section title={t('AI')}>
         <ListItem
           icon={AiIcon}
           iconColor="ai"
@@ -335,6 +336,7 @@ export function ProfileScreen() {
 
       <Section title={t('More|section')}>
         <ListItem icon={InfoIcon} title={t('About')} chevron onPress={() => navigation.navigate('About')} />
+        <HelpLegalRows />
       </Section>
 
       <Menu

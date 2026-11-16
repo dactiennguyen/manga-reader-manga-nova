@@ -69,7 +69,8 @@
     "Drawing|role": "作画",
     "Appearance|settings": "外观",
     "More|section": "更多",
-    "Layout|pages": "版式"
+    "Layout|pages": "版式",
+    "AI": "AI"
   },
   "core": {
     "Action": "动作",
@@ -1446,7 +1447,6 @@
     "{count} pages are not done and will still be exported.": "有{count}页尚未完成，仍会一并导出。",
     "Export anyway": "仍然导出",
     "Export cancelled": "已取消导出",
-    "Unknown error": "未知错误",
     "Couldn't share the file": "无法分享文件",
     "Couldn't save the file": "无法保存文件",
     "Remove from history?": "从记录中移除？",
@@ -1582,7 +1582,11 @@
     "The server is run by whoever set it up, not by Manganova. Its owner may keep or use this text under their own rules.": "服务器由搭建它的人运营，而不是 Manganova。服务器的所有者可能会按自己的规则保存或使用这些文字。",
     "Allow Manganova to send this text to {server}": "允许 Manganova 将这些文字发送给 {server}",
     "Turn this on to save the server. None of your text is sent until you do.": "打开此项才能保存服务器。打开之前，你的文字不会被发送。",
-    "Allow sending text to {server} to turn on AI help": "允许向 {server} 发送文字以开启 AI 帮助"
+    "Allow sending text to {server} to turn on AI help": "允许向 {server} 发送文字以开启 AI 帮助",
+    "Help and legal": "帮助与法律信息",
+    "Privacy policy": "隐私政策",
+    "Help and support": "帮助与支持",
+    "Email the developer": "给开发者发邮件"
   },
   "extras": {
     "Blank": "空白",
@@ -2458,7 +2462,8 @@
     "This phone has no camera": "这台设备没有相机",
     "Pick a photo or screenshot of the QR code instead.": "请改为选择二维码的照片或截图。",
     "Point at a room's QR code or a friend's mangaka card.": "对准房间的二维码或朋友的漫画家名片。",
-    "Pick a photo of a QR code": "选择二维码照片"
+    "Pick a photo of a QR code": "选择二维码照片",
+    "Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.": "Manganova 无法看到你的 Wi-Fi。请在设置中为 Manganova 打开“本地网络”，即可查找房间。"
   },
   "nearbyDraw": {
     "Couldn't make the page.": "无法创建页面。",

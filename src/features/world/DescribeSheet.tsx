@@ -14,7 +14,7 @@ import { useAiConfigured } from '../../state/useSettings';
 import { useStory } from '../../state/useStory';
 import { Button, Sheet, Text, toast } from '../../ui';
 import { ReportAiButton } from '../aiReport/ReportButton';
-import { AiBusy, AiFailure, AiMark, AiSetupNotice, SheetFooter, useSheetClose } from '../outline/AiParts';
+import { AiBusy, AiFailure, AiMark, AiSetupNotice, SampleNote, SheetFooter, useSheetClose } from '../outline/AiParts';
 
 export function DescribeSheet({
   entryId,
@@ -145,6 +145,7 @@ export function DescribeSheet({
       scroll={false}
       maxHeight="90%"
     >
+      <SampleNote className="mx-4 mb-3" />
       {renderBody()}
     </Sheet>
   );

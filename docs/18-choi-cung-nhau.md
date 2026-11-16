@@ -43,7 +43,7 @@ Màn phòng (`RoomScreen`) cho chủ phòng chọn hoạt động. `RoomFollower
 | Danh thiếp `manganova://friend?d=` | Bạn bè, kèm phòng đang mở nếu có | Thêm bạn; nút "Vào phòng của họ" ẩn khi đã ở chung phòng |
 
 Trong app có trình quét QR (`ScanCodeScreen`): nút "Quét mã QR" nằm ở thẻ vào phòng bằng mã và ở mục Bạn bè trong Danh thiếp. App nhận được cả mã phòng lẫn danh thiếp, và chọn được ảnh chụp mã QR khi máy không có camera, ví dụ Simulator.
-- **Camera:** dùng VisionCamera v5. iOS dùng bộ đọc mã có sẵn của hệ thống (`useObjectOutput`). Android dùng plugin ML Kit `react-native-vision-camera-barcode-scanner`, plugin này chỉ được link cho Android (`react-native.config.js`), vì pod iOS của nó kéo theo cả ML Kit.
+- **Camera:** dùng VisionCamera v5. iOS dùng bộ đọc mã có sẵn của hệ thống (`useObjectOutput`). Android không có bộ đọc mã của hệ thống nếu không dùng Google ML Kit, mà ML Kit kéo theo Google Play services và gửi dữ liệu chẩn đoán về Google, trái với cam kết "không gửi gì đi". Vì vậy Android chụp nhanh khung xem trước khoảng 600 ms một lần (`takeSnapshot`, preview chạy chế độ `compatible` tức TextureView), thu nhỏ còn cạnh dài 640 px rồi đọc bằng `jsQR` ngay trên máy (`native/qrImage.ts` → `core/nearby/qrRead.ts`). Cách này không có tiếng chụp, không gọi mạng và không thêm SDK nào. Không dùng lại plugin `react-native-vision-camera-barcode-scanner`.
 - **Ảnh:** Skia đọc ảnh ra pixel, rồi `jsQR` (thuần JS) đọc mã (`core/nearby/qrRead.ts`).
 - **Quyền camera:** chỉ xin khi máy có camera, nên Simulator và máy không có camera không bị hỏi.
 - **Xcode 26.1:** trình biên dịch Swift crash khi tối ưu VisionCamera ở bản Release. `ios/Podfile` đặt riêng pod này ở chế độ biên dịch từng file. Khi Xcode mới hơn build được thì bỏ đoạn này.

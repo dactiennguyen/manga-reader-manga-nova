@@ -22,7 +22,7 @@ import { useAiTask } from '../../state/useAiTask';
 import { useAiConfigured } from '../../state/useSettings';
 import { useStory } from '../../state/useStory';
 import { AiErrorBox, AiLoading, Button, Sheet, Text } from '../../ui';
-import { useSheetClose } from '../outline/AiParts';
+import { SampleNote, useSheetClose } from '../outline/AiParts';
 import { Footer } from './AiDraftViews';
 import { AI_TITLE, AiActionMenu, AiRewriteForm } from './AiForms';
 import { AiResultView, type AiResult } from './AiResultView';
@@ -236,6 +236,7 @@ export function AiWriteSheet({
       scroll={false}
       maxHeight="90%"
     >
+      <SampleNote className="mx-4 mb-3" />
       {renderBody()}
     </Sheet>
   );

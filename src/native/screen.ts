@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import NativeScreen from '../../specs/NativeScreen';
 
 export type OrientationLock = 'auto' | 'portrait' | 'landscape';
@@ -23,4 +25,8 @@ export function hideSplash(): void {
   NativeScreen?.hideSplash();
 }
 
-export const orientationSupported = !!NativeScreen;
+/**
+ * Whether the app can turn the screen itself. Not on iPad: iPadOS ignores the request for an app that
+ * supports multitasking, so a "Rotate" item there would do nothing. The person turns the iPad instead.
+ */
+export const orientationSupported = !!NativeScreen && !(Platform.OS === 'ios' && Platform.isPad);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, View } from 'react-native';
 
 import { t } from '../../core/i18n';
 import { listingAddress, listingCodePrefix, parseListingCode, parseRoomCode } from '../../core/nearby/link';
@@ -8,7 +8,7 @@ import { useAppNavigation } from '../../state/navigation';
 import { localWifiAddress, useNearbyRooms, useRoom } from '../../state/useRoom';
 import { useSettings } from '../../state/useSettings';
 import { AppBar, ArtBanner, Banner, Button, Card, Dialog, Divider, FieldLabel, ListItem, Screen, Section, Text, TextField, toast, useColor } from '../../ui';
-import { LockIcon, PlayTogetherIcon, ScanIcon, WifiIcon } from '../../ui/icons';
+import { LockIcon, NoWifiIcon, PlayTogetherIcon, ScanIcon, WifiIcon } from '../../ui/icons';
 import { NEARBY_ART } from '../../ui/nearbyArt';
 import { JoinModeChoice } from './JoinModeChoice';
 import { NearbyRulesGate } from './safety/NearbyRules';
@@ -81,8 +81,18 @@ function NearbyRooms({
   onLocked: (room: NearbyRoom) => void;
   joining: string | null;
 }) {
-  const rooms = useNearbyRooms();
+  const { rooms, denied } = useNearbyRooms();
   const muted = useColor('text-muted');
+  if (denied) {
+    return (
+      <Banner
+        tone="warning"
+        icon={NoWifiIcon}
+        text={t("Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.")}
+        action={{ label: t('Open Settings'), onPress: () => Linking.openSettings().catch(() => undefined) }}
+      />
+    );
+  }
   return (
     <Section title={t('Rooms on this Wi-Fi')}>
       {rooms.length === 0 ? (

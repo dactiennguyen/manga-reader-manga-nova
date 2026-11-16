@@ -5,6 +5,7 @@ import { msg, t } from '../../core/i18n';
 import { APP_NAME } from '../../core/model/constants';
 import { useAppNavigation } from '../../state/navigation';
 import { AppBar, BrandMark, ListItem, Screen, Section, Text } from '../../ui';
+import { HelpLegalRows } from './HelpLegal';
 
 const CREDITS = [
   { name: 'Inter', license: 'SIL Open Font License 1.1', use: msg('Interface typeface') },
@@ -19,7 +20,7 @@ const CREDITS = [
   { name: 'Jua', license: 'SIL Open Font License 1.1', use: msg('Lettering typeface') },
   { name: 'ZCOOL KuaiLe', license: 'SIL Open Font License 1.1', use: msg('Lettering typeface') },
   { name: 'Huninn', license: 'SIL Open Font License 1.1', use: msg('Lettering typeface') },
-  { name: 'Lucide', license: 'ISC License', use: msg('Icons') },
+  { name: 'Phosphor Icons', license: 'MIT License', use: msg('Icons') },
 ];
 
 export function AboutScreen() {
@@ -42,6 +43,9 @@ export function AboutScreen() {
             {t('Make a manga chapter right on your phone: write the script, lay out panels, draw, letter and export.')}
           </Text>
         </View>
+        <Section title={t('Help and legal')}>
+          <HelpLegalRows />
+        </Section>
         <Section title={t('Credits')} footer={t("Fonts and icons are used under their authors' open-source licenses.")}>
           {CREDITS.map(item => (
             <ListItem key={item.name} title={item.name} subtitle={`${t(item.use)} · ${item.license}`} />

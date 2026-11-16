@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import {
   Camera,
@@ -7,9 +7,12 @@ import {
   isScannedCode,
   useObjectOutput,
   type CameraDevice,
+  type CameraRef,
   type ScannedObject,
   type ScannedObjectType,
 } from 'react-native-vision-camera';
+
+import { readQrFromNativeImage } from '../../../native/qrImage';
 
 type Props = { device: CameraDevice; active: boolean; onCode: (text: string) => void };
 
@@ -58,24 +61,49 @@ function IosScanCamera({ device, active, onCode }: Props) {
   return <Camera style={StyleSheet.absoluteFill} device={device} isActive={active} outputs={[output]} />;
 }
 
+/** How often Android reads the preview for a code: quick enough to feel live, light on the JS thread. */
+const SNAPSHOT_EVERY_MS = 600;
+
 /**
- * Android has no system detector, so it uses the ML Kit plugin. The plugin is linked on Android only
- * (react-native.config.js): its iOS pod pulls in all of ML Kit, which the system detector makes unneeded.
- * So it is required here and never imported at the top, where iOS would try to load it.
+ * Android has no system QR detector without Google's ML Kit, which would bring in Google Play services and
+ * its diagnostics upload. So it reads a small snapshot of the preview a few times a second and decodes it
+ * with jsQR, in JS, on the phone: no shutter sound, no network, no extra SDK.
  */
 function AndroidScanCamera({ device, active, onCode }: Props) {
-  const { useBarcodeScannerOutput } = require('react-native-vision-camera-barcode-scanner') as typeof import('react-native-vision-camera-barcode-scanner');
-  const output = useBarcodeScannerOutput({
-    barcodeFormats: ['qr-code'],
-    onBarcodeScanned: barcodes => {
-      const value = barcodes.find(barcode => barcode.rawValue)?.rawValue;
-      if (value) {
-        onCode(value);
+  const camera = useRef<CameraRef>(null);
+  const onCodeRef = useRef(onCode);
+  useEffect(() => {
+    onCodeRef.current = onCode;
+  }, [onCode]);
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = async () => {
+      try {
+        // Throws until the preview shows its first frame; the next tick tries again.
+        const snapshot = await camera.current?.takeSnapshot();
+        const text = snapshot ? await readQrFromNativeImage(snapshot) : null;
+        if (alive && text) {
+          onCodeRef.current(text);
+        }
+      } catch {
+        // A frame that could not be read: wait for the next one.
       }
-    },
-    onError: () => undefined,
-  });
-  return <Camera style={StyleSheet.absoluteFill} device={device} isActive={active} outputs={[output]} />;
+      if (alive) {
+        timer = setTimeout(tick, SNAPSHOT_EVERY_MS);
+      }
+    };
+    timer = setTimeout(tick, SNAPSHOT_EVERY_MS);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [active]);
+  // A TextureView preview: its snapshot is a plain copy of the texture, and it clips to the rounded finder.
+  return <Camera ref={camera} style={StyleSheet.absoluteFill} device={device} isActive={active} implementationMode="compatible" />;
 }
 
 /** The live camera with a QR reader attached. Calls `onCode` for every code it sees; the caller debounces. */

@@ -62,7 +62,7 @@ Tham số của `build-android.yml`:
 
 Build xong, file nằm ở mục **Artifacts** của lần chạy và chỉ được giữ 1 ngày, nên hãy tải về ngay.
 
-AAB bắt buộc có upload key, nếu thiếu thì workflow dừng ngay ở bước đầu. APK không có khóa vẫn build được, nhưng ký bằng debug key nên chỉ dùng để thử.
+AAB bắt buộc có upload key, nếu thiếu thì workflow dừng ngay ở bước đầu. APK không có khóa vẫn build được: workflow tự thêm `-PallowDebugSigning=true`, nên bản đó ký bằng debug key và chỉ dùng để thử.
 
 ### GitHub Secrets
 
@@ -108,7 +108,7 @@ Mất upload key thì phải xin Google đặt lại, còn lộ thì phải đ�
 
 `.gitignore` phải có `*.keystore`, `*.jks`, `keystore.properties`, chỉ trừ hai file keystore của `android/app/`.
 
-`android/app/build.gradle` đọc từ biến môi trường `MANGANOVA_KEYSTORE`, `MANGANOVA_KEYSTORE_PASSWORD`, `MANGANOVA_KEY_ALIAS`, `MANGANOVA_KEY_PASSWORD`, hoặc từ `android/keystore.properties` khi build tại máy. Khi chưa có khóa, bản release ký bằng debug key, và Play sẽ từ chối bản đó.
+`android/app/build.gradle` đọc từ biến môi trường `MANGANOVA_KEYSTORE`, `MANGANOVA_KEYSTORE_PASSWORD`, `MANGANOVA_KEY_ALIAS`, `MANGANOVA_KEY_PASSWORD`, hoặc từ `android/keystore.properties` khi build tại máy. Khi chưa có khóa, `assembleRelease` và `bundleRelease` dừng ngay với thông báo lỗi, để không ai lỡ nộp một bản ký bằng debug key. Muốn build bản release ký bằng debug key để thử thì thêm `-PallowDebugSigning=true`, ví dụ `./gradlew assembleRelease -PallowDebugSigning=true`. Play từ chối bản đó.
 
 Trên CI, keystore lấy từ [GitHub Secrets](#github-secrets). Bật Play App Signing khi tải bản đầu tiên lên Play Console.
 

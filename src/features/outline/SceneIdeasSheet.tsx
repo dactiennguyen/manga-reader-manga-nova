@@ -14,7 +14,7 @@ import { useAiConfigured } from '../../state/useSettings';
 import { undoable, useStory } from '../../state/useStory';
 import { Banner, Button, ICON, Icon, Sheet, Text } from '../../ui';
 import { ReportAiButton } from '../aiReport/ReportButton';
-import { AiBusy, AiFailure, AiMark, AiSetupNotice, SheetFooter, useSheetClose } from './AiParts';
+import { AiBusy, AiFailure, AiMark, AiSetupNotice, SampleNote, SheetFooter, useSheetClose } from './AiParts';
 
 function sceneBlocks(idea: SceneIdea): Block[] {
   const setting = idea.setting.trim();
@@ -196,6 +196,7 @@ export function SceneIdeasSheet({ chapterId, number, onClose }: { chapterId: ID;
       scroll={false}
       maxHeight="90%"
     >
+      <SampleNote className="mx-4 mb-3" />
       {renderBody()}
     </Sheet>
   );

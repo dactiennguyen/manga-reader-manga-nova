@@ -109,10 +109,28 @@ export const useSettings = create<AppSettings & SettingsActions>()((set, get) =>
   },
 }));
 
+/**
+ * The saved settings, or nothing when they cannot be read. Damaged settings must never stop the app from
+ * opening: the defaults are used, and the next change saves over them.
+ */
+export function parseStoredSettings(raw: string | null | undefined): Partial<AppSettings> | null {
+  if (!raw) {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Partial<AppSettings>) : null;
+  } catch (error) {
+    if (__DEV__) {
+      console.warn('Saved settings could not be read; using the defaults.', error);
+    }
+    return null;
+  }
+}
+
 export function connectSettings(next: MetaRepo | null): void {
   repo = next;
-  const raw = next?.get(KEY);
-  useSettings.setState({ ...DEFAULT_SETTINGS, ...(raw ? (JSON.parse(raw) as Partial<AppSettings>) : null) });
+  useSettings.setState({ ...DEFAULT_SETTINGS, ...parseStoredSettings(next?.get(KEY)) });
 }
 
 /** The meta table, for small records that are not settings. Null until boot connects it. */

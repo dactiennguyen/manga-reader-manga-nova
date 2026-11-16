@@ -15,7 +15,7 @@ import { useAiConfigured } from '../../state/useSettings';
 import { useStory } from '../../state/useStory';
 import { Button, Sheet, Tag, Text } from '../../ui';
 import { ReportAiButton } from '../aiReport/ReportButton';
-import { AiBusy, AiFailure, AiMark, AiSetupNotice, SheetFooter, useSheetClose } from './AiParts';
+import { AiBusy, AiFailure, AiMark, AiSetupNotice, SampleNote, SheetFooter, useSheetClose } from './AiParts';
 
 export function PlotHolesSheet({ projectId, onClose }: { projectId: ID; onClose: () => void }) {
   const navigation = useAppNavigation();
@@ -150,6 +150,7 @@ export function PlotHolesSheet({ projectId, onClose }: { projectId: ID; onClose:
       scroll={false}
       maxHeight="90%"
     >
+      <SampleNote className="mx-4 mb-3" />
       {renderBody()}
     </Sheet>
   );

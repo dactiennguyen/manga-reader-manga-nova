@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { cleanArt } from '../art/presets';
 import { msg, t } from '../i18n';
+import { ShownError } from '../util/errors';
 import type { ID, PanelArt } from '../model/types';
 import { cleanBoardBundles } from '../refBoards/archive';
 import type { ProjectBundle } from './bundle';
@@ -77,11 +78,11 @@ export function parseProjectBundle(json: string): ProjectBundle {
   try {
     data = JSON.parse(json);
   } catch {
-    throw new Error(t(INVALID_MESSAGE));
+    throw new ShownError(t(INVALID_MESSAGE));
   }
   const parsed = bundle.safeParse(data);
   if (!parsed.success) {
-    throw new Error(t(INVALID_MESSAGE));
+    throw new ShownError(t(INVALID_MESSAGE));
   }
   const art: Record<ID, PanelArt> = {};
   for (const [panelId, value] of Object.entries(parsed.data.art ?? {})) {

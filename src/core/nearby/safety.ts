@@ -51,7 +51,6 @@ export const PERSON_NOTE_MAX = 500;
  * them again.
  */
 export const NEARBY_RULES_VERSION = 1;
-export const TERMS_URL = 'https://manganova.pages.dev/terms';
 
 export function rulesAccepted(acceptedVersion: number | undefined): boolean {
   return (acceptedVersion ?? 0) >= NEARBY_RULES_VERSION;

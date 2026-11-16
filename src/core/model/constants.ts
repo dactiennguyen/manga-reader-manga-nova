@@ -23,6 +23,11 @@ export const APP_NAME = 'Manganova';
  */
 export const SUPPORT_EMAIL: string = 'mangamarker@gmail.com';
 
+/** The public pages on the website, linked from About and Profile (and the terms from the Play together rules). */
+export const PRIVACY_URL = 'https://manganova.pages.dev/privacy';
+export const TERMS_URL = 'https://manganova.pages.dev/terms';
+export const SUPPORT_URL = 'https://manganova.pages.dev/support';
+
 export const GENRES = [
   msg('Action'),
   msg('Adventure'),

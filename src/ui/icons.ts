@@ -59,6 +59,7 @@ export { PenNibIcon as GPenIcon } from 'phosphor-react-native/src/icons/PenNib';
 export { GridFourIcon as GridIcon } from 'phosphor-react-native/src/icons/GridFour';
 export { HandIcon as HandIcon } from 'phosphor-react-native/src/icons/Hand';
 export { HandPalmIcon as HandsIcon } from 'phosphor-react-native/src/icons/HandPalm';
+export { LifebuoyIcon as HelpIcon } from 'phosphor-react-native/src/icons/Lifebuoy';
 export { EyeSlashIcon as HiddenIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 export { ClockCounterClockwiseIcon as HistoryIcon } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
 export { HouseIcon as HomeIcon } from 'phosphor-react-native/src/icons/House';
@@ -96,6 +97,7 @@ export { ArrowLineUpIcon as MoveToStartIcon } from 'phosphor-react-native/src/ic
 export { SkipForwardIcon as NextLineIcon } from 'phosphor-react-native/src/icons/SkipForward';
 export { NoteIcon as NoteIcon } from 'phosphor-react-native/src/icons/Note';
 export { NotebookIcon as NotesIcon } from 'phosphor-react-native/src/icons/Notebook';
+export { WifiSlashIcon as NoWifiIcon } from 'phosphor-react-native/src/icons/WifiSlash';
 export { DropHalfIcon as OpacityIcon } from 'phosphor-react-native/src/icons/DropHalf';
 export { ListNumbersIcon as OrderIcon } from 'phosphor-react-native/src/icons/ListNumbers';
 export { PaletteIcon as PaletteIcon } from 'phosphor-react-native/src/icons/Palette';
@@ -113,6 +115,7 @@ export { PersonArmsSpreadIcon as PoseIcon } from 'phosphor-react-native/src/icon
 export { StampIcon as PresetsIcon } from 'phosphor-react-native/src/icons/Stamp';
 export { SkipBackIcon as PreviousLineIcon } from 'phosphor-react-native/src/icons/SkipBack';
 export { EyeIcon as PreviewIcon } from 'phosphor-react-native/src/icons/Eye';
+export { ShieldCheckIcon as PrivacyIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
 export { QrCodeIcon as QrCodeIcon } from 'phosphor-react-native/src/icons/QrCode';
 export { BookOpenIcon as ReadIcon } from 'phosphor-react-native/src/icons/BookOpen';
 export { RectangleIcon as RectIcon } from 'phosphor-react-native/src/icons/Rectangle';

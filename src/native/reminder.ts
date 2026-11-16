@@ -26,7 +26,7 @@ export async function scheduleReminder(
     return false;
   }
   try {
-    return await NativeReminder.schedule(time.hour, time.minute, text.title, text.body);
+    return await NativeReminder.schedule(time.hour, time.minute, text.title, text.body, ask);
   } catch {
     return false;
   }

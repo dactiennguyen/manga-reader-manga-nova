@@ -104,6 +104,8 @@ jobs:
             echo 'AAB cần upload key: chưa có secret MANGANOVA_KEYSTORE_BASE64. Google Play từ chối bản ký bằng debug key' >&2
             exit 1
           else
+            # Gradle refuses a debug-signed release unless asked: this APK is for testing only.
+            echo 'ALLOW_DEBUG_SIGNING=true' >> "$GITHUB_ENV"
             echo '**Signed with the debug key.** This APK is for testing only.' >> "$GITHUB_STEP_SUMMARY"
           fi
 
@@ -201,13 +203,18 @@ jobs:
             universal) architectures='armeabi-v7a,arm64-v8a,x86,x86_64' ;;
             *) echo 'Unsupported architecture' >&2; exit 1 ;;
           esac
+          signing=()
+          if [ "$ALLOW_DEBUG_SIGNING" = 'true' ] && [ "$BUILD_FORMAT" = 'apk' ]; then
+            signing=('-PallowDebugSigning=true')
+          fi
           ./gradlew "$task" \
             --no-daemon \
             --stacktrace \
             --max-workers=2 \
             "-PreactNativeArchitectures=$architectures" \
             "-PversionName=$VERSION_NAME" \
-            "-PversionCode=$VERSION_CODE"
+            "-PversionCode=$VERSION_CODE" \
+            "${signing[@]}"
           echo "artifact_path=$artifact_path" >> "$GITHUB_OUTPUT"
 
       - name: Upload Android artifact

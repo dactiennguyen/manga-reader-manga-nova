@@ -12,7 +12,7 @@ import { GuestRefused, GuestSession, type GuestEndReason } from './guestSession'
 import { HostSession } from './hostSession';
 import { newToken } from './link';
 import { BLOB_IDLE_TIMEOUT, BlobAssembler, blobChunks, MAX_CHUNKS, CHUNK_CHARS } from './protocol';
-import { realClock, type Advert, type Clock, type Discovery, type Network } from './transport';
+import { realClock, type Advert, type Clock, type Discovery, type LocalNetworkAccess, type Network } from './transport';
 import { maskText } from './textFilter';
 import type { Activity, BlobProgress, JoinMode, Member, MemberId, Message, MessageType, NearbyRoom, RoomAddress, RoomBlob, RoomState } from './types';
 
@@ -61,7 +61,7 @@ export type RoomStoreState = {
   onBlobProgress(handler: (progress: BlobProgress) => void): () => void;
   setActivity(activity: Activity, options?: Record<string, unknown>): void;
   /** Watches rooms announced nearby; for useNearbyRooms. A code-only room comes without its token. */
-  browse(onChange: (rooms: NearbyRoom[]) => void): () => void;
+  browse(onChange: (rooms: NearbyRoom[]) => void, onAccess?: (access: LocalNetworkAccess) => void): () => void;
   /** Clears an error so the hub can be used again. */
   reset(): void;
 };
@@ -422,8 +422,8 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
         host?.setRoom({ activity, options: options ?? {} });
       },
 
-      browse(onChange) {
-        return deps.discovery ? deps.discovery.browse(onChange) : () => undefined;
+      browse(onChange, onAccess) {
+        return deps.discovery ? deps.discovery.browse(onChange, onAccess) : () => undefined;
       },
     };
   };

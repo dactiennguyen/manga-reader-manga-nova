@@ -36,7 +36,10 @@ Các giá trị này lấy từ template chính thức `@react-native-community/
 | Chọn file, ảnh | `@react-native-documents/picker` | 12.0.3 |
 | Chọn ảnh từ thư viện Ảnh | `react-native-image-picker` | 8.3.1 |
 | SVG, icon | `react-native-svg`, `phosphor-react-native` | 15.16.1, 3.0.6 |
+| Camera, đọc mã QR | `react-native-vision-camera` + `jsqr` | 5.2.4 + 1.4.0 |
 | Style | `uniwind` + `tailwindcss` | 1.13.2 + 4.3.5 |
+
+Không dùng Google ML Kit (`react-native-vision-camera-barcode-scanner`): nó kéo theo Google Play services và gửi chẩn đoán về Google. iOS đọc QR bằng bộ đọc của hệ thống, Android đọc ảnh chụp nhanh khung xem trước bằng `jsqr`. Chi tiết ở [18-choi-cung-nhau.md](18-choi-cung-nhau.md).
 
 `perfect-freehand` 1.2.3 không cài qua npm mà chép mã nguồn vào `src/core/art/freehand.ts`, giữ giấy phép MIT. Lý do ở [07-canvas.md](07-canvas.md).
 
