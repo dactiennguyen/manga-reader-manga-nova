@@ -14,78 +14,74 @@ Subtitle (27/30):
 Draw, panel & letter comics
 
 Promotional text (167/170):
-New: guided drawing lessons, reference boards, a creation calendar with chapter deadlines, your own brush library and Home Screen widgets. Still offline, still no ads.
+Draw, lay out and letter your own manga, with guided lessons, reference boards, a chapter calendar, your own brush sets and Home Screen widgets. Works offline. No ads.
 
 Keywords (95/100 bytes):
 webtoon,storyboard,sketch,drawing,doujinshi,screentone,anime,inking,script,4koma,artist,pen,ink
 
-Description (3983/4000):
-Manganova is a manga studio for your iPhone and iPad. Open a blank page and start drawing, split a page into panels, or plan your story first. Then letter it, read it like a real book and export it. There is no account to make and no subscription to manage, and your work stays on your device.
+Description (3863/4000):
+Manganova is a manga studio for your iPhone and iPad. Start drawing on a blank page, split a page into panels, or plan your story first. Then letter it, read it like a real book and export it. There is no account and no subscription, and your work stays on your device.
 
 START THE WAY YOU LIKE
-• Draw now: go straight to a blank page and sketch.
-• Lay out a page: pick a panel template, then fill each panel.
-• Write first: plan scenes and dialogue, then turn them into pages.
-• Choose manga pages (B5 or A5, read right to left) or a vertical webtoon strip.
-• Open the sample story "Lantern Courier" to see a finished chapter and take it apart.
+• Draw now, lay out a page from a template, or write the script first.
+• Manga pages (B5 or A5, read right to left) or a vertical webtoon strip.
+• Open the sample story "Lantern Courier" to see a finished chapter.
 
 DRAW WITH REAL TOOLS
 • G-pen, pencil, brush, eraser, shapes, lasso fill and a colour picker.
-• Screentone fills at 10, 25, 40 and 60% density.
+• Screentones in dots, lines, cross-hatch, sand and gradients.
 • Save your own pens and tones in sets, and share a set as a small file.
 • Up to 8 layers per panel with opacity and lock, and 50 undo steps.
 • Two fingers zoom and rotate. Two-finger tap undoes, three-finger tap redoes.
-• Stylus pressure, plus a stylus mode that keeps your palm off the page.
+• Stylus pressure, plus a stylus mode where only the pen draws.
 • Import a photo or sketch onto a layer and ink over it.
 
-RULERS THAT KEEP YOUR LINES TRUE
+RULERS AND REFERENCES
 • One-point and two-point perspective with vanishing points you can drag.
-• Strokes settle on the line to the point, or on level and upright lines.
+• Strokes settle on lines toward a vanishing point or straight up.
 • Symmetry repeats every stroke across a line you can move.
-
-MATERIALS AND REFERENCES
-• Line-art backgrounds: classroom, street, rooftop, bedroom, forest path and city.
-• Patterns and effects: sparkles, petals, rain, impact burst, clouds and leaves.
+• Line-art backgrounds, effect patterns and 13 figure poses to trace.
 • Pin pictures on reference boards and float one beside the page while you draw.
 
-KEEP YOUR CHARACTERS ON MODEL
+CHARACTERS AND PAGES
 • Pin a character on the canvas with their face and appearance notes.
-• Profiles with role, traits, goal, voice, expressions and relationships.
-
-LAY OUT YOUR PAGES
-• 31 panel templates: grids, diagonal cuts, full bleeds and 4-koma strips.
-• Drag panel borders, cut a panel with a line, merge panels and tilt corners.
+• Profiles with traits, voice, face and body sheets, six expressions and relationships.
+• 31 panel templates. Drag borders, cut, merge and tilt panels, and set gutters.
 • See every page on the storyboard, drag to reorder and track what is finished.
 
 LETTER AND POLISH
 • Speech, thought, shout, whisper and machine bubbles, narration boxes and SFX.
-• 12 lettering fonts, from handwritten to heavy display. Drag, resize and rotate anything.
+• 12 lettering fonts, from handwritten to heavy display.
 • Speed lines, focus lines, tones, gradients and sparkles.
+• Language versions of every bubble for translated editions.
 
 PLAN YOUR STORY
-• Outline acts and chapters on a drag-and-drop board.
-• Write scene by scene, then turn a chapter into pages and panels in one tap.
+• Outline acts and chapters, then write scene by scene.
+• Turn a chapter's script into pages and panels in one tap.
 • Keep a world wiki of places, factions, terms and events, with a timeline.
-• Set a deadline for a chapter. The creation calendar splits the pages into a daily plan and reminds you the day before.
+• Set a chapter deadline. The creation calendar splits the pages into a daily plan and reminds you the day before.
 
 KEEP DRAWING EVERY DAY
-• Short guided lessons: lines, eyes, faces, hands, perspective and manga effects.
-• Creation statistics: strokes, drawing days, streaks, pages finished and words written, by week, month and year.
-• A daily prompt, an optional daily reminder and Home Screen widgets for your streak.
+• 18 short guided lessons: lines, eyes, faces, hands, perspective and manga effects.
+• Creation statistics: strokes, drawing days, streaks, pages finished and words written.
+• A daily prompt, a daily reminder and Home Screen and Lock Screen widgets for your streak.
 
 PLAY TOGETHER NEARBY
-Phones and iPads on the same Wi-Fi can draw on one page together, play a drawing relay, a speed battle or a guessing game, write a script together or send a whole story. No internet and no server are needed. The host can remove anyone, and you can block or report a person at any time.
+Devices on the same Wi-Fi can draw one page together, play a panel relay, a speed battle, a guessing game or Fill the bubbles, write a script together, or send a story. No internet is needed. Everyone agrees to the room rules first, the host can remove anyone, and you can block or report a person.
 
 READ AND SHARE
 • Read your chapter like a real manga, with page spreads in landscape.
-• Export PDF, PNG pages in a ZIP, CBZ for comic readers, or one long webtoon image.
+• Export PDF, PNG pages, CBZ, one long webtoon image or one image per panel.
+• Replay a drawing stroke by stroke and save it as a video.
 • Back up a whole story as one .manganova file and open it on another device.
 
 OPTIONAL WRITING HELP
-Connect your own OpenAI-compatible server for help with the words: shape a story from an idea, plan chapters or find plot holes. It is off until you add a server, it helps with text only, and it never draws for you.
+Connect an AI server of your own for help with the words: shape a story from an idea, plan chapters or find plot holes. Without a server, the tools show sample answers marked as samples. It helps with text only and never draws for you.
 
 PRIVATE BY DESIGN
-Your stories, drawings and characters stay on your device. There are no ads, no analytics and no sign-in. Nothing is uploaded unless you set up a server yourself.
+No ads, no analytics and no sign-in. Nothing leaves your device unless you send it to someone nearby or set up a server yourself.
+
+The app is in English, Vietnamese, Japanese, Korean, Simplified and Traditional Chinese, Spanish, Portuguese, Indonesian and Thai. Made for first-time creators, webtoon artists, doujinshi circles and students of manga.
 
 What's New in version 1.0 (474/4000). App Store Connect shows no
 What's New box for the first version; use this for TestFlight and 1.0.1:
