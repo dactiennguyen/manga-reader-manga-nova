@@ -1,7 +1,7 @@
 import { friendLink } from '../src/core/nearby/friendLink';
 import { roomLink } from '../src/core/nearby/link';
 import { qrMatrix } from '../src/core/nearby/qr';
-import { QR_IMAGE_MAX_SIDE, classifyScan, qrImageScale, readQrPixels } from '../src/core/nearby/qrRead';
+import { QR_IMAGE_MAX_SIDE, classifyScan, qrImageScale, readQrPixels, toRgba } from '../src/core/nearby/qrRead';
 
 /** Draws a QR code the way a phone screen shows it: `scale` pixels per square and a quiet zone. */
 function render(text: string, { scale = 6, quiet = 4, inverted = false } = {}) {
@@ -70,5 +70,39 @@ describe('scaling a photo before reading', () => {
     expect(qrImageScale(800, 600)).toBe(1);
     expect(qrImageScale(4000, 3000)).toBeCloseTo(QR_IMAGE_MAX_SIDE / 4000);
     expect(qrImageScale(1000, QR_IMAGE_MAX_SIDE * 2)).toBe(0.5);
+  });
+});
+
+/** Reorders RGBA pixels into another byte order, as a native image might hand them over. */
+function reorder(rgba: Uint8ClampedArray, order: string): Uint8Array {
+  const size = order.length;
+  const out = new Uint8Array((rgba.length / 4) * size);
+  for (let i = 0, o = 0; i < rgba.length; i += 4, o += size) {
+    for (let c = 0; c < size; c++) {
+      const channel = order[c];
+      out[o + c] = channel === 'R' ? rgba[i] : channel === 'G' ? rgba[i + 1] : channel === 'B' ? rgba[i + 2] : 255;
+    }
+  }
+  return out;
+}
+
+describe('a camera preview snapshot (Android)', () => {
+  it.each(['RGBA', 'BGRA', 'ARGB', 'ABGR', 'RGB', 'BGR'])('reads a code from %s pixels', order => {
+    const { rgba, side } = render(room);
+    const pixels = toRgba(reorder(rgba, order), side, side, order);
+    expect(pixels).not.toBeNull();
+    expect(readQrPixels(pixels!, side, side)).toBe(room);
+  });
+
+  it('puts the channels in RGBA order and makes every pixel opaque', () => {
+    expect(Array.from(toRgba(new Uint8Array([3, 2, 1, 0]), 1, 1, 'BGRA')!)).toEqual([1, 2, 3, 255]);
+    expect(Array.from(toRgba(new Uint8Array([0, 1, 2, 3]), 1, 1, 'ARGB')!)).toEqual([1, 2, 3, 255]);
+    expect(Array.from(toRgba(new Uint8Array([1, 2, 3]), 1, 1, 'RGB')!)).toEqual([1, 2, 3, 255]);
+  });
+
+  it('refuses an unknown byte order or a buffer too short for its size', () => {
+    expect(toRgba(new Uint8Array(16), 2, 2, 'unknown')).toBeNull();
+    expect(toRgba(new Uint8Array(15), 2, 2, 'RGBA')).toBeNull();
+    expect(toRgba(new Uint8Array(16), 0, 2, 'RGBA')).toBeNull();
   });
 });
