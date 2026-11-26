@@ -7,8 +7,8 @@ is within its limit. Counts are in characters; keywords are counted in bytes
 (they are plain ASCII, so both are the same).
 
 
-App name (22/30):
-Manganova: Manga Maker
+App name (24/30):
+Manga Nova - Manga Maker
 
 Subtitle (27/30):
 Draw, panel & letter comics
