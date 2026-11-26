@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { Linking } from 'react-native';
 import { CircleIcon, DoneIcon, ReminderIcon, TimeIcon } from '../../ui/icons';
 
 import { t } from '../../core/i18n';
 import { useSettings } from '../../state/useSettings';
-import { ListItem, Menu, SwitchRow, Text, toast } from '../../ui';
+import { ListItem, Menu, SwitchRow, Text, snackbar } from '../../ui';
 import { REMINDER_TIMES, syncReminder, timeLabel } from './reminder';
 
-/** The daily drawing reminder: a local notification, set on the device with no server. */
+/**
+ * The drawing reminder: a daily local notification with today's plan, plus one the day before each chapter
+ * deadline, all set on the device with no server.
+ */
 export function ReminderRows() {
   const on = useSettings(s => s.reminderOn);
   const hour = useSettings(s => s.reminderHour);
@@ -16,7 +20,11 @@ export function ReminderRows() {
     useSettings.getState().set(patch);
     if (!(await syncReminder(true)) && useSettings.getState().reminderOn) {
       useSettings.getState().set({ reminderOn: false });
-      toast(t('Notifications are off for Manganova. Allow them in the system settings, then try again.'));
+      snackbar({
+        message: t('Notifications are off for Manganova. Allow them in the system settings, then try again.'),
+        actionLabel: t('Open Settings'),
+        onAction: () => Linking.openSettings().catch(() => undefined),
+      });
     }
   };
 
@@ -25,7 +33,7 @@ export function ReminderRows() {
       <SwitchRow
         icon={ReminderIcon}
         title={t('Daily drawing reminder')}
-        subtitle={t('One notification a day, set on this device')}
+        subtitle={t("Today's plan each day, and a heads-up the day before a deadline")}
         value={on}
         onValueChange={value => apply({ reminderOn: value })}
       />

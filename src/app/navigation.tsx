@@ -5,16 +5,27 @@ import { useWindowDimensions } from 'react-native';
 
 import { msg, t } from '../core/i18n';
 import { AssistantScreen } from '../features/assistant/AssistantScreen';
+import { BrushImportScreen } from '../features/brushLibrary/BrushImportScreen';
+import { BrushLibraryScreen } from '../features/brushLibrary/BrushLibraryScreen';
+import { BrushSetScreen } from '../features/brushLibrary/BrushSetScreen';
+import { ShareBrushesScreen } from '../features/brushLibrary/ShareBrushesScreen';
 import { CanvasScreen } from '../features/canvas/CanvasScreen';
 import { CharacterScreen } from '../features/characters/CharacterScreen';
 import { ExportScreen } from '../features/export/ExportScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
+import { CoursesScreen } from '../features/lessons/CoursesScreen';
+import { LessonScreen } from '../features/lessons/LessonScreen';
+import { PracticeScreen } from '../features/lessons/PracticeScreen';
+import { ResultScreen } from '../features/lessons/ResultScreen';
 import { LetteringScreen } from '../features/lettering/LetteringScreen';
 import { LibraryScreen } from '../features/library/LibraryScreen';
 import { PreferencesScreen } from '../features/onboarding/PreferencesScreen';
 import { WelcomeScreen } from '../features/onboarding/WelcomeScreen';
 import { OutlineScreen } from '../features/outline/OutlineScreen';
 import { PanelLayoutScreen } from '../features/page/PanelLayoutScreen';
+import { CalendarScreen } from '../features/planner/CalendarScreen';
+import { ChapterPlanScreen } from '../features/planner/ChapterPlanScreen';
+import { WeekSummaryScreen } from '../features/planner/WeekSummaryScreen';
 import { PreviewScreen } from '../features/preview/PreviewScreen';
 import { AboutScreen } from '../features/profile/AboutScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
@@ -23,6 +34,7 @@ import { BattleScreen } from '../features/nearby/BattleScreen';
 import { CardSwapScreen } from '../features/nearby/CardSwapScreen';
 import { CoDrawScreen } from '../features/nearby/CoDrawScreen';
 import { DubScreen } from '../features/nearby/DubScreen';
+import { FillScreen } from '../features/nearby/FillScreen';
 import { GuessScreen } from '../features/nearby/GuessScreen';
 import { MangakaCardScreen } from '../features/nearby/MangakaCardScreen';
 import { NearbyScreen } from '../features/nearby/NearbyScreen';
@@ -34,7 +46,11 @@ import { ScriptTogetherScreen } from '../features/nearby/ScriptTogetherScreen';
 import { SendStoryScreen } from '../features/nearby/SendStoryScreen';
 import { NewProjectScreen } from '../features/project/NewProjectScreen';
 import { ProjectScreen } from '../features/project/ProjectScreen';
+import { RefBoardScreen } from '../features/refBoards/RefBoardScreen';
+import { RefBoardsScreen } from '../features/refBoards/RefBoardsScreen';
 import { ScriptScreen } from '../features/script/ScriptScreen';
+import { StatsMetricScreen } from '../features/stats/StatsMetricScreen';
+import { StatsScreen } from '../features/stats/StatsScreen';
 import { StoryboardScreen } from '../features/storyboard/StoryboardScreen';
 import { CardsScreen } from '../features/studio/CardsScreen';
 import { ClubScreen } from '../features/studio/ClubScreen';
@@ -139,12 +155,20 @@ export function RootNavigator() {
       <Stack.Screen name="Mailbox" component={MailboxScreen} />
       <Stack.Screen name="Cards" component={CardsScreen} />
       <Stack.Screen name="Magazine" component={MagazineScreen} />
+      <Stack.Screen name="Courses" component={CoursesScreen} />
+      <Stack.Screen name="Lesson" component={LessonScreen} />
+      <Stack.Screen name="LessonPractice" component={PracticeScreen} options={{ gestureEnabled: false, animation: 'fade' }} />
+      <Stack.Screen name="LessonResult" component={ResultScreen} options={{ animation: 'fade' }} />
+      <Stack.Screen name="Calendar" component={CalendarScreen} />
+      <Stack.Screen name="ChapterPlan" component={ChapterPlanScreen} />
+      <Stack.Screen name="WeekSummary" component={WeekSummaryScreen} />
       <Stack.Screen name="Nearby" component={NearbyScreen} />
       <Stack.Screen name="Room" component={RoomScreen} />
       <Stack.Screen name="CoDraw" component={CoDrawScreen} options={{ gestureEnabled: false, animation: 'fade' }} />
       <Stack.Screen name="Relay" component={RelayScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="Battle" component={BattleScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="Guess" component={GuessScreen} options={{ gestureEnabled: false }} />
+      <Stack.Screen name="FillBubbles" component={FillScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen name="ScriptTogether" component={ScriptTogetherScreen} />
       <Stack.Screen name="ReadTogether" component={ReadTogetherScreen} options={{ animation: 'fade' }} />
       <Stack.Screen name="Dub" component={DubScreen} />
@@ -152,6 +176,15 @@ export function RootNavigator() {
       <Stack.Screen name="MangakaCard" component={MangakaCardScreen} />
       <Stack.Screen name="SendStory" component={SendStoryScreen} />
       <Stack.Screen name="ScanCode" component={ScanCodeScreen} />
+      <Stack.Screen name="Stats" component={StatsScreen} />
+      <Stack.Screen name="StatsMetric" component={StatsMetricScreen} />
+      {/* Reference boards */}
+      <Stack.Screen name="RefBoards" component={RefBoardsScreen} />
+      <Stack.Screen name="RefBoard" component={RefBoardScreen} />
+      <Stack.Screen name="BrushLibrary" component={BrushLibraryScreen} />
+      <Stack.Screen name="BrushSet" component={BrushSetScreen} />
+      <Stack.Screen name="BrushImport" component={BrushImportScreen} />
+      <Stack.Screen name="ShareBrushes" component={ShareBrushesScreen} />
     </Stack.Navigator>
   );
 }

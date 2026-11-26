@@ -20,9 +20,9 @@ Phần tốt của app cũ được giữ: logic thuần có test, định dạn
 | --- | --- |
 | Hướng làm | Project mới trong `manga-reader-ai`, không sửa repo cũ |
 | Nền tảng build | React Native CLI thuần, 0.88.1, không dùng Expo |
-| Hệ điều hành | Android. Code TypeScript viết để sau này dùng chung được cho iOS |
+| Hệ điều hành | Android trước. iOS thêm sau, cùng một code TypeScript ([14-ios.md](14-ios.md)) |
 | Giao diện | "Studio": tối là mặc định, có bản sáng ([05-design-system.md](05-design-system.md)). Viết style bằng Tailwind qua Uniwind |
-| Package id | `com.manganova.manga.reader.org`, không dùng lại id cũ |
+| Package id | Android `com.manganova.manga.reader.org`, iOS bundle ID `com.manga.nova.manga.reader.org`. Không dùng lại id cũ |
 | Icon | Vẽ mới theo Studio (`assets/icon/`, `scripts/gen-icons.sh`). Không lấy tài sản hình ảnh của app cũ |
 | Người dùng cũ | Chưa phát hành, không có người dùng thật. Không đọc dữ liệu MMKV cũ |
 | Truyện đã có | Mang sang bằng file `.mangaka` |

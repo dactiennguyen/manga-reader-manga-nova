@@ -5,10 +5,11 @@
  * whole story or an image travel as numbered chunks of a `blob` and are put back together on arrival.
  */
 import type { BlockType, Bubble, DialogueKind, ID, Stroke } from '../model/types';
+import type { FillBubble, FillVersion } from './fill';
 import type { ScriptDoc, ScriptOp, SharedBlock } from './scriptTogether';
 
 /** Bumped when a message changes shape, so an older app can say "update to join" instead of breaking. */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 /** The Bonjour / NSD service type rooms are advertised under. Info.plist NSBonjourServices must match. */
 export const SERVICE_TYPE = '_manganova._tcp';
@@ -22,9 +23,11 @@ export type Member = {
   /** Index into a fixed set of ink colours, so each person's cursor and strokes are told apart. */
   color: number;
   host: boolean;
+  /** A random key this person's phone keeps (safety.ts), so someone blocked stays blocked in later rooms. Set by the host. */
+  key?: string;
 };
 
-export type Activity = 'lobby' | 'codraw' | 'relay' | 'battle' | 'guess' | 'script' | 'read' | 'dub' | 'send' | 'cards' | 'mangaka';
+export type Activity = 'lobby' | 'codraw' | 'relay' | 'battle' | 'guess' | 'fill' | 'script' | 'read' | 'dub' | 'send' | 'cards' | 'mangaka' | 'brushes';
 
 /** What a phone can see of a room before joining: from discovery, a QR code or a typed code. */
 export type RoomAddress = {
@@ -61,16 +64,17 @@ export type RemoteStroke = { pageId: ID; panelId: ID; layerKey: string; stroke: 
 export type Message =
   // Joining and leaving
   /** `rejoin` is the member id a guest had before a short Wi-Fi blip, so it keeps its colour and place. */
-  | { t: 'hello'; v: number; token: string; name: string; app: string; rejoin?: MemberId }
+  | { t: 'hello'; v: number; token: string; name: string; app: string; rejoin?: MemberId; key?: string }
   | { t: 'welcome'; v: number; you: MemberId; room: RoomState }
-  | { t: 'refused'; reason: 'token' | 'version' | 'full' | 'started' }
+  /** `removed`: the host took this person out of the room, or blocked them. Also sent mid-room, before the link closes. */
+  | { t: 'refused'; reason: 'token' | 'version' | 'full' | 'started' | 'removed' }
   | { t: 'room'; room: RoomState }
   | { t: 'bye'; from: MemberId }
   /** `at` is the guest's clock when it pinged; the host echoes it with its own clock, for clock sync. */
   | { t: 'ping'; at?: number }
   | { t: 'pong'; at?: number; hostAt?: number }
-  // Large payloads, in chunks: a story bundle, a page image, an audio clip, a card
-  | { t: 'blob'; id: string; kind: 'story' | 'image' | 'audio' | 'card' | 'page'; index: number; count: number; data: string; meta?: Record<string, unknown> }
+  // Large payloads, in chunks: a story bundle, a page image, an audio clip, a card, a set of brushes (.mnbrush)
+  | { t: 'blob'; id: string; kind: 'story' | 'image' | 'audio' | 'card' | 'page' | 'brushes'; index: number; count: number; data: string; meta?: Record<string, unknown> }
   // Activities: each activity owns the messages whose `t` starts with its name
   | { t: 'codraw.stroke'; from: MemberId; item: RemoteStroke }
   | { t: 'codraw.cursor'; from: MemberId; panelId: ID; x: number; y: number }
@@ -102,6 +106,29 @@ export type Message =
   | { t: 'guess.end'; turn: number; hits: MemberId[] }
   | { t: 'guess.reveal'; turn: number; word: string }
   | { t: 'guess.over'; scores: Record<MemberId, number> }
+  // Fill the bubbles (fill.ts). `turn` ties each message to one turn, so a late one cannot leak into the next.
+  | { t: 'fill.start'; rounds: number; drawSeconds: number; writeSeconds: number; order: MemberId[] }
+  | { t: 'fill.turn'; turn: number; artist: MemberId; endsAt: number }
+  /** Artist to all: the panel's strokes, sent in pieces while drawing (shown to the others once it is done). */
+  | { t: 'fill.ink'; turn: number; id: number; size: number; color: string; points: number[]; done: boolean }
+  | { t: 'fill.undo'; turn: number }
+  | { t: 'fill.clear'; turn: number }
+  /** Artist to all: the panel is finished, with its empty bubbles. */
+  | { t: 'fill.done'; turn: number; bubbles: FillBubble[] }
+  | { t: 'fill.write'; turn: number; endsAt: number }
+  /** Writer to host only: one line per bubble, under the version id the writer's phone picked. Sent again to change them. */
+  | { t: 'fill.lines'; turn: number; id: string; lines: string[] }
+  /** Host to all: this player has sent lines (never what they wrote). */
+  | { t: 'fill.wrote'; turn: number; member: MemberId }
+  /** Host to all: every version, shuffled, without names. `at` is when the reveal started, on the host's clock. */
+  | { t: 'fill.reveal'; turn: number; versions: FillVersion[]; at: number }
+  | { t: 'fill.ballot'; turn: number; endsAt: number }
+  | { t: 'fill.vote'; turn: number; version: string }
+  /** Host to all: who wrote which version, and the votes that count, so every phone scores the same turn. */
+  | { t: 'fill.result'; turn: number; authors: { version: string; member: MemberId }[]; votes: { member: MemberId; version: string }[] }
+  /** Host to all: no panel this turn (the artist left or their phone never sent it). */
+  | { t: 'fill.skip'; turn: number }
+  | { t: 'fill.over'; scores: Record<MemberId, number> }
   // Writing a script together (scriptTogether.ts). The host orders every change; `key` is a line (b:id) or a scene heading (s:id).
   | { t: 'script.doc'; doc: ScriptDoc; rev: number; locks: Record<string, MemberId> }
   /** Guest to host: send me the script again (joined late, or missed it). */
@@ -142,7 +169,13 @@ export type Message =
   | { t: 'send.cancel'; from: MemberId; blobId: string; reason?: 'declined' | 'cancelled' | 'failed' | 'busy' }
   | { t: 'send.done'; from: MemberId; blobId: string }
   // Added by share: the receiver kept the offered card, so the giver can say so.
-  | { t: 'cards.keep'; from: MemberId; blobId: string };
+  | { t: 'cards.keep'; from: MemberId; blobId: string }
+  // Sharing brushes (brushShare.ts): offer a set to one person, send the 'brushes' blob once they say yes.
+  | { t: 'brushes.offer'; from: MemberId; blobId: string; name: string; brushes: number; tones: number }
+  | { t: 'brushes.accept'; from: MemberId; blobId: string }
+  | { t: 'brushes.cancel'; from: MemberId; blobId: string; reason?: 'declined' | 'cancelled' | 'failed' }
+  /** Receiver to sender: the set arrived and checked out. Importing it is the receiver's own choice later. */
+  | { t: 'brushes.done'; from: MemberId; blobId: string };
 
 export type MessageType = Message['t'];
 

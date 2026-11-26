@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, View } from 'react-native';
 
 import { t } from '../../core/i18n';
 import { listingAddress, listingCodePrefix, parseListingCode, parseRoomCode } from '../../core/nearby/link';
@@ -7,10 +7,11 @@ import type { NearbyRoom, RoomAddress } from '../../core/nearby/types';
 import { useAppNavigation } from '../../state/navigation';
 import { localWifiAddress, useNearbyRooms, useRoom } from '../../state/useRoom';
 import { useSettings } from '../../state/useSettings';
-import { AppBar, ArtBanner, Banner, Button, Card, Dialog, Divider, FieldLabel, ListItem, Screen, Section, Text, TextField, useColor } from '../../ui';
-import { LockIcon, PlayTogetherIcon, ScanIcon, WifiIcon } from '../../ui/icons';
+import { AppBar, ArtBanner, Banner, Button, Card, Dialog, Divider, FieldLabel, ListItem, Screen, Section, Text, TextField, toast, useColor } from '../../ui';
+import { LockIcon, NoWifiIcon, PlayTogetherIcon, ScanIcon, WifiIcon } from '../../ui/icons';
 import { NEARBY_ART } from '../../ui/nearbyArt';
 import { JoinModeChoice } from './JoinModeChoice';
+import { NearbyRulesGate } from './safety/NearbyRules';
 
 const HINT_ART = { width: 80, height: 80 };
 
@@ -30,6 +31,14 @@ function useEnterRoom() {
   };
 }
 
+/** The banner sits at the top of the page, often scrolled away when joining from the list. */
+function showRoomError() {
+  const { error } = useRoom.getState();
+  if (error) {
+    toast(error);
+  }
+}
+
 function HostCard() {
   const navigation = useAppNavigation();
   const myName = useMyName();
@@ -43,7 +52,8 @@ function HostCard() {
       await hostRoom(myName, name.trim() || myName, joinMode);
       navigation.navigate('Room');
     } catch {
-      // The error is in the store and shown as a banner.
+      // The error is in the store and shown as a banner at the top; the toast is seen wherever the page is scrolled.
+      showRoomError();
     } finally {
       setBusy(false);
     }
@@ -71,8 +81,18 @@ function NearbyRooms({
   onLocked: (room: NearbyRoom) => void;
   joining: string | null;
 }) {
-  const rooms = useNearbyRooms();
+  const { rooms, denied } = useNearbyRooms();
   const muted = useColor('text-muted');
+  if (denied) {
+    return (
+      <Banner
+        tone="warning"
+        icon={NoWifiIcon}
+        text={t("Manganova can't see your Wi-Fi. Turn on Local Network for Manganova in Settings to find rooms.")}
+        action={{ label: t('Open Settings'), onPress: () => Linking.openSettings().catch(() => undefined) }}
+      />
+    );
+  }
   return (
     <Section title={t('Rooms on this Wi-Fi')}>
       {rooms.length === 0 ? (
@@ -220,8 +240,16 @@ function WifiHint() {
   );
 }
 
-/** The Play-together hub: host a room, see rooms nearby, or join with a code. */
+/** The Play-together hub: host a room, see rooms nearby, or join with a code. The rules come first. */
 export function NearbyScreen() {
+  return (
+    <NearbyRulesGate>
+      <NearbyHub />
+    </NearbyRulesGate>
+  );
+}
+
+function NearbyHub() {
   const navigation = useAppNavigation();
   const myName = useMyName();
   const { status, room, error, joinRoom, reset } = useRoom();
@@ -236,7 +264,7 @@ export function NearbyScreen() {
       await joinRoom(address, myName);
       enterRoom();
     } catch {
-      // Shown as a banner from the store.
+      showRoomError();
     } finally {
       setJoining(null);
     }

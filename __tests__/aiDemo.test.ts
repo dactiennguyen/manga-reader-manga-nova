@@ -88,7 +88,7 @@ describe('sample answers', () => {
   test('the assistant says its answer is a sample', async () => {
     const answer = await askAssistant({ brief: '', where: 'Home' }, [], 'How many panels fit on a manga page?');
     expect(answer).toContain('Four to six panels');
-    expect(answer).toContain('sample answer');
+    expect(answer).toMatch(/sample answer/i);
     expect(answers).toBe(1);
   });
 

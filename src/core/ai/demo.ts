@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { GENRES, LIMITS } from '../model/constants';
 import { AiError, type AiClient, type AiMessage } from './port';
 
@@ -270,14 +271,14 @@ function assistant(question: string): string {
   const answer =
     ASSISTANT_HINTS.find(([hint]) => hint.test(question))?.[1] ??
     'A good next step is to write one sentence for each page of your chapter, then mark the page where the feeling changes. That page deserves your biggest panel.';
-  return `${answer}\n\nThis is a sample answer. Add an AI server in Profile for answers about your own story.`;
+  return `${answer}\n\n${t('Sample answers. Add an AI server in Profile for answers about your story.')}`;
 }
 
 export function demoAnswer(messages: AiMessage[]): string {
   const system = messages[0]?.role === 'system' ? messages[0].content : '';
   const prompt = [...messages].reverse().find(message => message.role === 'user')?.content ?? '';
   if (system.startsWith('You translate')) {
-    throw new AiError('not-configured', 'Translating needs your own AI server. Add one in Profile.');
+    throw new AiError('not-configured', t('Set the AI server address in Profile to translate bubbles automatically.'));
   }
   if (system.includes('manga-making assistant')) {
     return assistant(prompt);
@@ -306,7 +307,7 @@ export function demoAnswer(messages: AiMessage[]): string {
     ? plotHoles()
     : null;
   if (!answer) {
-    throw new AiError('not-configured', 'Set the AI server address in Profile first.');
+    throw new AiError('not-configured', t('Set the AI server address in Profile first.'));
   }
   return JSON.stringify(answer);
 }
@@ -316,7 +317,7 @@ export function createDemoClient(onAnswer?: () => void, delayMs = DEMO_DELAY_MS)
   return {
     complete: (request, signal) =>
       new Promise<string>((resolve, reject) => {
-        const cancelled = () => reject(new AiError('cancelled', 'Cancelled.'));
+        const cancelled = () => reject(new AiError('cancelled', t('Cancelled.')));
         if (signal?.aborted) {
           cancelled();
           return;

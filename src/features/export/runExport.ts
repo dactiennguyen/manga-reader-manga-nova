@@ -19,6 +19,7 @@ import { isRtl, pageSize, panelOrder } from '../../core/layout/layout';
 import { languageFileTag } from '../../core/lettering/translation';
 import type { ID, Project } from '../../core/model/types';
 import { slugify, uid } from '../../core/util/id';
+import { ShownError } from '../../core/util/errors';
 import { toRelative } from '../../core/util/paths';
 import { dayKey } from '../../core/util/time';
 import { DIRS, MIME, RNFS, fileSize, imagesToPdf, removeFile, resetDir, zipDir } from '../../native/files';
@@ -80,7 +81,7 @@ async function exportLong({ pageIds, options, lang, tmpDir, outDir, base, step, 
   const limit = options.autoCut ? LONG_CUT_HEIGHT : LONG_MAX_HEIGHT;
   const segments = longSegments(heights, options.gap, limit);
   if (segments.length === 0) {
-    throw new Error(t('No pages could be rendered.'));
+    throw new ShownError(t('No pages could be rendered.'));
   }
   let done = 0;
   const files: string[] = [];
@@ -89,7 +90,7 @@ async function exportLong({ pageIds, options, lang, tmpDir, outDir, base, step, 
     const segment = segments[s];
     const surface = Skia.Surface.Make(width, segment.height);
     if (!surface) {
-      throw new Error(t('Not enough memory to stitch the long image. Turn on auto-cut or pick a smaller width.'));
+      throw new ShownError(t('Not enough memory to stitch the long image. Turn on auto-cut or pick a smaller width.'));
     }
     const canvas = surface.getCanvas();
     canvas.drawColor(Skia.Color(PAPER));
@@ -97,7 +98,7 @@ async function exportLong({ pageIds, options, lang, tmpDir, outDir, base, step, 
     for (const index of segment.indices) {
       const image = await renderPageImage(pageIds[index], width, { lang });
       if (!image) {
-        throw new Error(t("Page {n} couldn't be rendered.", { n: index + 1 }));
+        throw new ShownError(t("Page {n} couldn't be rendered.", { n: index + 1 }));
       }
       canvas.drawImage(image, 0, y);
       image.dispose();
@@ -143,14 +144,14 @@ async function exportSocial({ pageIds, options, lang, tmpDir, outDir, base, step
       const pageWidth = socialPageWidth(boxes, ctx.size.w, frame);
       const image = await renderPageImage(pageIds[i], pageWidth, { lang });
       if (!image) {
-        throw new Error(t("Page {n} couldn't be rendered.", { n: i + 1 }));
+        throw new ShownError(t("Page {n} couldn't be rendered.", { n: i + 1 }));
       }
       const pixels = image.width() / ctx.size.w;
       for (const box of boxes) {
         const surface = Skia.Surface.Make(frame.w, frame.h);
         if (!surface) {
           image.dispose();
-          throw new Error(t('Not enough memory to draw the panels.'));
+          throw new ShownError(t('Not enough memory to draw the panels.'));
         }
         const canvas = surface.getCanvas();
         canvas.drawColor(Skia.Color(PAPER));
@@ -176,7 +177,7 @@ async function exportSocial({ pageIds, options, lang, tmpDir, outDir, base, step
     await step(i + 1);
   }
   if (files.length === 0) {
-    throw new Error(t('These pages have no panels to export.'));
+    throw new ShownError(t('These pages have no panels to export.'));
   }
   if (files.length === 1) {
     const out = await freeOutPath(outDir, `${base}-${options.socialShape}`, 'png');
@@ -208,7 +209,7 @@ async function exportPaged({ project, pageIds, options, lang, tmpDir, outDir, ba
   for (let i = 0; i < pageIds.length; i++) {
     const image = await renderPageImage(pageIds[i], width, { lang });
     if (!image) {
-      throw new Error(t("Page {n} couldn't be rendered.", { n: i + 1 }));
+      throw new ShownError(t("Page {n} couldn't be rendered.", { n: i + 1 }));
     }
     const file = `${tmpDir}/${padNumber(i + 1)}.${imageFormat}`;
     await writeAndFree(fonts ? signImage(image, fonts, options.penName) : image, file, imageFormat);
@@ -224,7 +225,7 @@ async function exportPaged({ project, pageIds, options, lang, tmpDir, outDir, ba
     }
   }
   if (paths.length === 0) {
-    throw new Error(t('No pages could be rendered.'));
+    throw new ShownError(t('No pages could be rendered.'));
   }
   if (options.format === 'pdf') {
     const out = await freeOutPath(outDir, base, 'pdf');
@@ -252,7 +253,7 @@ export async function runExport(
 ): Promise<ExportRecord> {
   const project = useStory.getState().projects[projectId];
   if (!project || pageIds.length === 0) {
-    throw new Error(t('There are no pages to export.'));
+    throw new ShownError(t('There are no pages to export.'));
   }
   const outDir = await ensureProjectExportDir(projectId);
   const tmpDir = `${DIRS.tmp}/export-${uid()}`;

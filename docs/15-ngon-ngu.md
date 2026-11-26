@@ -102,7 +102,9 @@ Không dịch: Manganova, PDF, PNG, CBZ, ZIP, MP4, px, AI, tên font, tên ngôn
 
 Tiếng Việt: gọi người dùng là "bạn", câu ngắn, nút bấm không có dấu chấm. Tiếng Nhật: câu dùng thể です・ます, nút bấm dùng cụm danh từ hoặc động từ nguyên dạng.
 
-## Android
+## iOS và Android
+
+`Info.plist` khai `CFBundleLocalizations` cho cả mười ngôn ngữ, để App Store và Cài đặt của iOS hiện đúng danh sách.
 
 Android khai các ngôn ngữ trong `res/xml/locales_config.xml`, để Android 13 trở lên cho chọn ngôn ngữ riêng của app trong Cài đặt. Chữ hệ thống duy nhất của Android là tên kênh thông báo `reminder_channel`, có trong `values-*`. Tiếng Trung dùng `b+zh+Hans` và `b+zh+Hant`, tiếng Indonesia dùng `values-in`.
 

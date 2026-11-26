@@ -4,6 +4,8 @@ import { View } from 'react-native';
 import {
   AiIcon,
   AwakeIcon,
+  BrushIcon,
+  CalendarIcon,
   CardsIcon,
   CharactersIcon,
   CircleIcon,
@@ -17,12 +19,16 @@ import {
   IdeaIcon,
   InfoIcon,
   JourneyIcon,
+  LessonsIcon,
   MagazineIcon,
   MailIcon,
   MoveToIcon,
   PaletteIcon,
+  RefBoardIcon,
   SlidersIcon,
   TranslateIcon,
+  BlockPersonIcon,
+  PlayTogetherIcon,
 } from '../../ui/icons';
 
 import { ARCHIVE_EXTENSION } from '../../core/archive/bundle';
@@ -34,7 +40,9 @@ import { formatBytes } from '../../core/util/format';
 import { DIRS, dirSize } from '../../native/files';
 import { useAppNavigation } from '../../state/navigation';
 import { useAiReports } from '../../state/useAiReports';
-import { useSettings, type CreatorRole, type Handedness, type ThemeMode } from '../../state/useSettings';
+import { useArtPresets } from '../../state/useArtPresets';
+import { useNearbySafety } from '../../state/useNearbySafety';
+import { useAiConsentGiven, useSettings, type CreatorRole, type Handedness, type ThemeMode } from '../../state/useSettings';
 import { useStory } from '../../state/useStory';
 import {
   ART,
@@ -51,7 +59,11 @@ import {
   useDockInset,
 } from '../../ui';
 import { ReportsSheet } from '../aiReport/ReportsSheet';
+import { countLabel } from '../brushLibrary/labels';
+import { BlockedPeopleSheet } from '../nearby/safety/BlockedPeopleSheet';
+import { NearbyRulesSheet } from '../nearby/safety/NearbyRules';
 import { AiServerSheet } from './AiServerSheet';
+import { HelpLegalRows } from './HelpLegal';
 import { ReminderRows } from './ReminderRows';
 import { StreakCard } from './StreakCard';
 import { useImportArchive } from './useImportArchive';
@@ -99,6 +111,7 @@ export function ProfileScreen() {
   const aiBaseUrl = useSettings(s => s.aiBaseUrl);
   const aiModel = useSettings(s => s.aiModel);
   const aiDemo = useSettings(s => s.aiDemo);
+  const aiConsent = useAiConsentGiven();
   const set = useSettings(s => s.set);
 
   const projects = useStory(s => s.projects);
@@ -111,6 +124,11 @@ export function ProfileScreen() {
   const [aiSheet, setAiSheet] = useState(false);
   const [reportsSheet, setReportsSheet] = useState(false);
   const reportCount = useAiReports(s => s.reports.length);
+  const [blockedSheet, setBlockedSheet] = useState(false);
+  const [rulesSheet, setRulesSheet] = useState(false);
+  const blockedCount = useNearbySafety(s => s.blocked.length);
+  const brushCount = useArtPresets(s => s.brushes.length);
+  const toneCount = useArtPresets(s => s.tones.length);
   const [usedBytes, setUsedBytes] = useState<number | null>(null);
   const { importing, onImport } = useImportArchive();
 
@@ -135,9 +153,9 @@ export function ProfileScreen() {
   const themeLabel = t(THEME_OPTIONS.find(option => option.value === themeMode)?.label ?? '');
   const handLabel = t(HAND_OPTIONS.find(option => option.value === handedness)?.label ?? '');
   const statItems = [
-    { value: stats.projectCount, label: t('stories') },
-    { value: stats.donePages, label: t('pages done') },
-    { value: stats.characterCount, label: t('characters') },
+    { value: stats.projectCount, label: t('stories'), open: () => navigation.navigate('Stats') },
+    { value: stats.donePages, label: t('pages done'), open: () => navigation.navigate('StatsMetric', { metric: 'pagesDone' }) },
+    { value: stats.characterCount, label: t('characters'), open: () => navigation.navigate('Stats') },
   ];
 
   return (
@@ -169,7 +187,12 @@ export function ProfileScreen() {
 
       <View className="flex-row gap-3">
         {statItems.map(item => (
-          <Card key={item.label} className="flex-1 items-center px-1 py-3">
+          <Card
+            key={item.label}
+            onPress={item.open}
+            accessibilityLabel={`${item.value} ${item.label}. ${t('Statistics')}`}
+            className="flex-1 items-center px-1 py-3"
+          >
             <Text variant="display">{item.value}</Text>
             <Text variant="caption" tone="secondary" numberOfLines={1}>
               {item.label}
@@ -181,11 +204,20 @@ export function ProfileScreen() {
       <StreakCard />
 
       <Section title={t('Studio|section')}>
+        <ListItem icon={CalendarIcon} title={t('Creation calendar')} chevron onPress={() => navigation.navigate('Calendar')} />
         <ListItem icon={JourneyIcon} title={t('Mangaka journey')} chevron onPress={() => navigation.navigate('Journey')} />
+        <ListItem icon={LessonsIcon} title={t('Drawing lessons')} chevron onPress={() => navigation.navigate('Courses')} />
         <ListItem icon={CardsIcon} title={t('Character cards')} chevron onPress={() => navigation.navigate('Cards')} />
         <ListItem icon={CharactersIcon} title={t('Reading club')} chevron onPress={() => navigation.navigate('Club')} />
         <ListItem icon={MailIcon} title={t('Mailbox')} chevron onPress={() => navigation.navigate('Mailbox')} />
         <ListItem icon={MagazineIcon} title={t('My magazine')} chevron onPress={() => navigation.navigate('Magazine')} />
+        <ListItem
+          icon={RefBoardIcon}
+          title={t('Reference boards')}
+          subtitle={t('Pictures to draw from, by character, place and pose')}
+          chevron
+          onPress={() => navigation.navigate('RefBoards')}
+        />
       </Section>
 
       <Section title={t('Appearance|settings')}>
@@ -221,6 +253,13 @@ export function ProfileScreen() {
           chevron
           onPress={() => navigation.navigate('Preferences', { edit: true })}
         />
+        <ListItem
+          icon={BrushIcon}
+          title={t('My brushes and tones')}
+          subtitle={countLabel(brushCount, toneCount)}
+          chevron
+          onPress={() => navigation.navigate('BrushLibrary')}
+        />
         <SwitchRow
           icon={AwakeIcon}
           title={t('Keep screen on while drawing')}
@@ -236,12 +275,12 @@ export function ProfileScreen() {
         <ReminderRows />
       </Section>
 
-      <Section title="AI">
+      <Section title={t('AI')}>
         <ListItem
           icon={AiIcon}
           iconColor="ai"
           title={t('AI server')}
-          subtitle={aiAddress ? `${aiAddress} · ${aiModel}` : t('Add your own server to turn on AI help')}
+          subtitle={aiAddress ? (aiConsent ? `${aiAddress} · ${aiModel}` : t('Allow sending text to {server} to turn on AI help', { server: aiAddress })) : t('Add your own server to turn on AI help')}
           right={aiAddress ? undefined : <Value>{t('Not set')}</Value>}
           chevron
           onPress={() => setAiSheet(true)}
@@ -275,6 +314,20 @@ export function ProfileScreen() {
         />
         <ListItem icon={DeleteIcon} title={t('Trash ({count})', { count: stats.trashed })} chevron onPress={() => navigation.navigate('Trash')} />
         <ListItem
+          icon={BlockPersonIcon}
+          title={t('Blocked and reported people')}
+          subtitle={blockedCount ? tn(blockedCount, '{count} person blocked', '{count} people blocked') : t('From Play together')}
+          chevron
+          onPress={() => setBlockedSheet(true)}
+        />
+        <ListItem
+          icon={PlayTogetherIcon}
+          title={t('Play together rules')}
+          subtitle={t('What everyone agrees to before playing')}
+          chevron
+          onPress={() => setRulesSheet(true)}
+        />
+        <ListItem
           icon={DataIcon}
           title={t('Storage used')}
           right={<Value>{usedBytes === null ? '…' : formatBytes(usedBytes)}</Value>}
@@ -283,6 +336,7 @@ export function ProfileScreen() {
 
       <Section title={t('More|section')}>
         <ListItem icon={InfoIcon} title={t('About')} chevron onPress={() => navigation.navigate('About')} />
+        <HelpLegalRows />
       </Section>
 
       <Menu
@@ -317,6 +371,8 @@ export function ProfileScreen() {
       />
       <AiServerSheet visible={aiSheet} onClose={() => setAiSheet(false)} />
       <ReportsSheet visible={reportsSheet} onClose={() => setReportsSheet(false)} />
+      <BlockedPeopleSheet visible={blockedSheet} onClose={() => setBlockedSheet(false)} />
+      <NearbyRulesSheet visible={rulesSheet} onClose={() => setRulesSheet(false)} />
       <PromptDialog
         visible={editingName}
         onClose={() => setEditingName(false)}

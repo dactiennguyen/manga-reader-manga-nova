@@ -66,6 +66,12 @@ if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
 def uploadKeyPath = System.getenv("MANGANOVA_KEYSTORE") ?: keystoreProps["storeFile"]
+/**
+ * A release signed with the debug key only on request (`-PallowDebugSigning=true`), for a test APK.
+ * Without it, a release build with no upload key stops before building, so a debug-signed file can never
+ * be mistaken for one to upload.
+ */
+def allowDebugSigning = (project.findProperty("allowDebugSigning") ?: "false").toString().toBoolean()
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -114,11 +120,31 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Google Play refuses the debug key. It only stands in until an upload key is set up.
+            // Google Play refuses the debug key. It is used only with -PallowDebugSigning=true: see the check below.
             signingConfig uploadKeyPath ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
+    }
+}
+
+// Checked once the task graph is known, so other release tasks (merging the manifest, for one) still run.
+gradle.taskGraph.whenReady { graph ->
+    def signsRelease = graph.allTasks.any { task ->
+        task.project == project && task.name in ["packageRelease", "signReleaseBundle"]
+    }
+    if (!signsRelease) {
+        return
+    }
+    if (uploadKeyPath && !file(uploadKeyPath).exists()) {
+        throw new GradleException("The upload keystore was not found at ${uploadKeyPath}. Check MANGANOVA_KEYSTORE or storeFile in android/keystore.properties.")
+    }
+    if (!uploadKeyPath && !allowDebugSigning) {
+        throw new GradleException(
+            "No upload key: set MANGANOVA_KEYSTORE, MANGANOVA_KEYSTORE_PASSWORD, MANGANOVA_KEY_ALIAS and MANGANOVA_KEY_PASSWORD, " +
+            "or fill android/keystore.properties (docs/10-kiem-thu-va-phat-hanh.md). " +
+            "For a test build signed with the debug key, which Google Play refuses, pass -PallowDebugSigning=true."
+        )
     }
 }
 

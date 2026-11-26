@@ -141,6 +141,26 @@ ol {
   color: var(--coral);
 }
 
+/* On a phone the four links don't fit beside the name: they move to their own row. */
+@media (max-width: 560px) {
+  .topbar .wrap {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-block: 6px 2px;
+  }
+
+  .topbar nav {
+    width: 100%;
+    justify-content: space-between;
+    margin-inline: -6px;
+  }
+
+  .topbar nav a {
+    min-height: 40px;
+    padding-inline: 6px;
+  }
+}
+
 /* The hero is a printed manga page: panels, gutters and one diagonal cut. */
 
 .page {

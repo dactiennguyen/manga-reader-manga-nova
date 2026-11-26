@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { AiIcon, SettingsIcon } from '../../ui/icons';
 
 import { t } from '../../core/i18n';
-import { AiErrorBox, AiLoading, Button, ICON, Icon, Text } from '../../ui';
+import { useAiDemo } from '../../state/useSettings';
+import { AiErrorBox, AiLoading, AiNote, Button, ICON, Icon, Text } from '../../ui';
 
 /**
  * For sheets that mount when needed. The parent's onClose runs after the closing animation,
@@ -35,6 +36,15 @@ export function AiMark({ label = t('AI suggestion') }: { label?: string }) {
       </Text>
     </View>
   );
+}
+
+/**
+ * While sample answers stand in for a server, every AI result says so for as long as it is on screen: the
+ * samples are canned, in English, and not about the person's story.
+ */
+export function SampleNote({ className }: { className?: string }) {
+  const demo = useAiDemo();
+  return demo ? <AiNote text={t('Sample answer. Add an AI server in Profile for real ones')} className={className} /> : null;
 }
 
 export function AiSetupNotice({ onOpenProfile }: { onOpenProfile: () => void }) {

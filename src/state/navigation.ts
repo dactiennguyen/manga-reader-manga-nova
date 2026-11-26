@@ -2,6 +2,8 @@ import { createNavigationContainerRef, useNavigation, useRoute, type NavigatorSc
 import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type { ID } from '../core/model/types';
+import type { StatMetric } from '../core/stats/overview';
+import type { PeriodKind as StatsPeriodKind } from '../core/stats/period';
 
 export type TabParamList = {
   Home: undefined;
@@ -36,6 +38,16 @@ export type RootStackParamList = {
   Mailbox: undefined;
   Cards: { characterId?: ID } | undefined;
   Magazine: undefined;
+  // Drawing lessons
+  Courses: undefined;
+  Lesson: { lessonId: string };
+  LessonPractice: { lessonId: string };
+  LessonResult: { lessonId: string };
+  // Creation calendar and deadlines
+  Calendar: undefined;
+  ChapterPlan: { chapterId: ID };
+  /** `week` is the Monday of the week shown, the current week when missing. */
+  WeekSummary: { week?: string } | undefined;
   // Play together nearby
   Nearby: undefined;
   Room: undefined;
@@ -43,6 +55,7 @@ export type RootStackParamList = {
   Relay: undefined;
   Battle: undefined;
   Guess: undefined;
+  FillBubbles: undefined;
   ScriptTogether: undefined;
   ReadTogether: { projectId: ID } | undefined;
   Dub: { chapterId?: ID } | undefined;
@@ -50,12 +63,26 @@ export type RootStackParamList = {
   MangakaCard: undefined;
   SendStory: undefined;
   ScanCode: undefined;
+  // Creation statistics
+  Stats: { period?: StatsPeriodKind } | undefined;
+  StatsMetric: { metric: StatMetric; period?: StatsPeriodKind };
+  // Reference boards
+  RefBoards: { projectId?: ID; characterId?: ID } | undefined;
+  RefBoard: { boardId: ID };
+  // My brushes and tones (features/brushLibrary). ShareBrushes is also the room's "Share brushes" activity.
+  BrushLibrary: undefined;
+  BrushSet: { setId: string };
+  BrushImport: { text: string };
+  ShareBrushes: { setId?: string } | undefined;
 };
 
 /** The app's one navigator, for code that runs outside a screen: links opened from another app or a scanned code. */
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 export type AppNavigation = NativeStackNavigationProp<RootStackParamList>;
+
+/** The part of the navigation that both a screen and `navigationRef` have, for actions run from either. */
+export type AppNavigator = Pick<AppNavigation, 'navigate' | 'dispatch'>;
 
 export type ScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, T>;
 

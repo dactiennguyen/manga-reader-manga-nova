@@ -12,7 +12,8 @@ import { GuestRefused, GuestSession, type GuestEndReason } from './guestSession'
 import { HostSession } from './hostSession';
 import { newToken } from './link';
 import { BLOB_IDLE_TIMEOUT, BlobAssembler, blobChunks, MAX_CHUNKS, CHUNK_CHARS } from './protocol';
-import { realClock, type Advert, type Clock, type Discovery, type Network } from './transport';
+import { realClock, type Advert, type Clock, type Discovery, type LocalNetworkAccess, type Network } from './transport';
+import { maskText } from './textFilter';
 import type { Activity, BlobProgress, JoinMode, Member, MemberId, Message, MessageType, NearbyRoom, RoomAddress, RoomBlob, RoomState } from './types';
 
 export type RoomStatus = 'idle' | 'hosting' | 'joining' | 'joined' | 'error';
@@ -40,6 +41,8 @@ export type RoomStoreState = {
   setJoinMode(joinMode: JoinMode): void;
   joinRoom(address: RoomAddress, name: string): Promise<void>;
   leaveRoom(): void;
+  /** Host only: takes a guest out of the room for good (they cannot rejoin it). False when it could not. */
+  removeMember(id: MemberId): boolean;
   send(message: Message, to?: MemberId): void;
   onMessage<T extends MessageType>(type: T | '*', handler: (message: Extract<Message, { t: T }>, from: MemberId) => void): () => void;
   sendBlob(kind: RoomBlob['kind'], base64: string, meta?: Record<string, unknown>, to?: MemberId): Promise<string>;
@@ -58,7 +61,7 @@ export type RoomStoreState = {
   onBlobProgress(handler: (progress: BlobProgress) => void): () => void;
   setActivity(activity: Activity, options?: Record<string, unknown>): void;
   /** Watches rooms announced nearby; for useNearbyRooms. A code-only room comes without its token. */
-  browse(onChange: (rooms: NearbyRoom[]) => void): () => void;
+  browse(onChange: (rooms: NearbyRoom[]) => void, onAccess?: (access: LocalNetworkAccess) => void): () => void;
   /** Clears an error so the hub can be used again. */
   reset(): void;
 };
@@ -68,7 +71,13 @@ export type OutgoingBlob = { id: string; done: Promise<string>; cancel(): void }
 /** The shape of a zustand state creator, spelled out so core does not depend on zustand. */
 export type RoomStateCreator = (set: (partial: Partial<RoomStoreState>) => void, get: () => RoomStoreState) => RoomStoreState;
 
-export type RoomDeps = { network: Network; discovery?: Discovery; clock?: Clock; newId?: () => string };
+/**
+ * This phone's safety key and block list (safety.ts), read when a room starts and when someone knocks.
+ * `rulesAccepted`: false until the person agreed to the Play together rules; no room is hosted or joined before.
+ */
+export type RoomSafety = { key(): string; blocked(key: string): boolean; rulesAccepted?(): boolean };
+
+export type RoomDeps = { network: Network; discovery?: Discovery; clock?: Clock; newId?: () => string; safety?: RoomSafety };
 
 /** A native step that never answers (a stuck socket or network query) must not leave the hub waiting forever. */
 const STEP_TIMEOUT_MS = 8000;
@@ -120,6 +129,10 @@ function endMessage(reason: GuestEndReason): string {
       return t('This room is full.');
     case 'started':
       return t('This room is in the middle of an activity. Try again in a moment.');
+    case 'removed':
+      return t("You can't join this room.");
+    case 'kicked':
+      return t('The host removed you from the room.');
     case 'unreachable':
       return t("Can't reach that room. Check that both phones are on the same Wi-Fi.");
     case 'lost':
@@ -208,10 +221,20 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
       }
     };
 
+    // Guideline 1.2: the rules (zero tolerance for objectionable content) come before any room.
+    const refuseWithoutRules = () => {
+      if (deps.safety?.rulesAccepted && !deps.safety.rulesAccepted()) {
+        const error = t('Agree to the Play together rules first.');
+        set({ error });
+        throw new Error(error);
+      }
+    };
+
     return {
       ...IDLE,
 
       async hostRoom(name, roomName, joinMode = 'code') {
+        refuseWithoutRules();
         teardown();
         set({ ...IDLE, status: 'hosting' });
         // Any failure on the way must end in 'error': a room stuck in 'hosting' with no room hides the hub.
@@ -230,9 +253,15 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
         }
         try {
           const token = newToken();
-          const me: Member = { id: newId(), name: name.trim() || t('Host'), color: 0, host: true };
-          const title = (roomName ?? name).trim() || me.name;
-          host = new HostSession(server, token, me, newId(), title, { deliver, room: room => set({ room }) }, clock, newId);
+          // Names are masked (textFilter.ts) on this phone too, so the host sees what the guests see.
+          const me: Member = { id: newId(), name: maskText(name.trim()) || t('Host'), color: 0, host: true };
+          const key = deps.safety?.key();
+          if (key) {
+            me.key = key;
+          }
+          const title = maskText((roomName ?? name).trim()) || me.name;
+          const policy = { blocked: (other: string) => deps.safety?.blocked(other) ?? false };
+          host = new HostSession(server, token, me, newId(), title, { deliver, room: room => set({ room }) }, clock, newId, policy);
           const address: RoomAddress = { host: ip, port: server.port, token, name: title };
           advertise(address, joinMode);
           startSweeper();
@@ -245,12 +274,13 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
       },
 
       async joinRoom(address, name) {
+        refuseWithoutRules();
         teardown();
         set({ ...IDLE, status: 'joining', address });
         const session = new GuestSession(
           deps.network,
           address,
-          name.trim().slice(0, 40),
+          maskText(name.trim().slice(0, 40)),
           {
             deliver,
             room: (room, meId) => set({ room, me: room.members.find(member => member.id === meId) ?? get().me }),
@@ -264,6 +294,7 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
             },
           },
           clock,
+          deps.safety?.key(),
         );
         guest = session;
         try {
@@ -276,6 +307,13 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
           }
           throw error;
         }
+        // A room hosted by someone this phone blocked: out again before anything is shared.
+        const roomHost = get().room?.members.find(member => member.host);
+        if (roomHost?.key && deps.safety?.blocked(roomHost.key)) {
+          teardown();
+          set({ ...IDLE, status: 'error', error: t('You blocked the host of this room.') });
+          throw new Error('blocked host');
+        }
         startSweeper();
         set({ status: 'joined' });
       },
@@ -283,6 +321,10 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
       leaveRoom() {
         teardown();
         set(IDLE);
+      },
+
+      removeMember(id) {
+        return host?.removeMember(id) ?? false;
       },
 
       reset() {
@@ -380,8 +422,8 @@ export function roomStateCreator(deps: RoomDeps): RoomStateCreator {
         host?.setRoom({ activity, options: options ?? {} });
       },
 
-      browse(onChange) {
-        return deps.discovery ? deps.discovery.browse(onChange) : () => undefined;
+      browse(onChange, onAccess) {
+        return deps.discovery ? deps.discovery.browse(onChange, onAccess) : () => undefined;
       },
     };
   };

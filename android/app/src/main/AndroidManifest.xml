@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -22,6 +23,12 @@
          when a room is hosted or the nearby list opens. NEARBY_WIFI_DEVICES is not needed: NSD and sockets
          on the current Wi-Fi do not use Wi-Fi Direct or scanning. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!-- Never needed: every file lives in the app's own folders, pictures come from the system photo picker or
+         the document picker, and exports go out through the share sheet. react-native-fs and
+         react-native-vision-camera would otherwise add these, and Google Play asks about storage access. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
 
     <!-- Listen to a chapter: Android 11 and later only let the app see the device's speech engines when asked. -->
     <queries>
@@ -65,6 +72,17 @@
             <data android:pathPattern=".*\\.mangaka" />
             <data android:pathPattern=".*\\..*\\.mangaka" />
         </intent-filter>
+        <!-- Opens shared sets of brushes and tones (.mnbrush). The content decides: a brush file is JSON, a story a zip. -->
+        <intent-filter android:label="@string/brush_file_label">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:scheme="content" />
+            <data android:scheme="file" />
+            <data android:host="*" />
+            <data android:mimeType="*/*" />
+            <data android:pathPattern=".*\\.mnbrush" />
+            <data android:pathPattern=".*\\..*\\.mnbrush" />
+        </intent-filter>
         <!-- Play together: manganova://join (room QR codes) and manganova://friend (mangaka cards). -->
         <intent-filter>
             <action android:name="android.intent.action.VIEW" />
@@ -84,6 +102,21 @@
         <intent-filter>
             <action android:name="android.intent.action.BOOT_COMPLETED" />
         </intent-filter>
+      </receiver>
+      <!-- The home screen widget: the drawing streak and today's prompt. It redraws when the app sends new data,
+           at local midnight (its own alarm), and when the clock or time zone changes. -->
+      <receiver
+        android:name=".StreakWidgetProvider"
+        android:exported="false"
+        android:label="@string/widget_name">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            <action android:name="android.intent.action.TIME_SET" />
+            <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        </intent-filter>
+        <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/widget_streak_info" />
       </receiver>
       <!-- Shares exported files (PDF, CBZ, images) through the Android share sheet. -->
       <provider

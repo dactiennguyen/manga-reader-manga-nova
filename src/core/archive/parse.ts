@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
+import { cleanArt } from '../art/presets';
 import { msg, t } from '../i18n';
+import { ShownError } from '../util/errors';
 import type { ID, PanelArt } from '../model/types';
+import { cleanBoardBundles } from '../refBoards/archive';
 import type { ProjectBundle } from './bundle';
 
 const INVALID_MESSAGE = msg("This file can't be read or isn't a Manganova project");
@@ -75,25 +78,28 @@ export function parseProjectBundle(json: string): ProjectBundle {
   try {
     data = JSON.parse(json);
   } catch {
-    throw new Error(t(INVALID_MESSAGE));
+    throw new ShownError(t(INVALID_MESSAGE));
   }
   const parsed = bundle.safeParse(data);
   if (!parsed.success) {
-    throw new Error(t(INVALID_MESSAGE));
+    throw new ShownError(t(INVALID_MESSAGE));
   }
   const art: Record<ID, PanelArt> = {};
   for (const [panelId, value] of Object.entries(parsed.data.art ?? {})) {
     if (panelId !== '__proto__') {
-      art[panelId] = value as unknown as PanelArt;
+      // Old files have no brush and only a density, and come back as they were.
+      art[panelId] = cleanArt(value as unknown as PanelArt);
     }
   }
   const story = parsed.data as unknown as ProjectBundle;
   // Rows without a chapter were unreachable in the old app and would break the foreign keys here.
   const chapterIds = new Set(story.chapters.map(chapter => chapter.id));
+  const refBoards = (data as { refBoards?: unknown }).refBoards;
   return {
     ...story,
     scenes: story.scenes.filter(scene => chapterIds.has(scene.chapterId)),
     pages: story.pages.filter(page => chapterIds.has(page.chapterId)),
     art,
+    ...(refBoards === undefined ? {} : { refBoards: cleanBoardBundles(refBoards, Date.now()) }),
   };
 }
