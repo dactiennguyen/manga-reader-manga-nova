@@ -82,8 +82,7 @@
         "NativeFiles": "NativeFilesModule",
         "NativeReminder": "NativeReminderModule",
         "NativeScreen": "NativeScreenModule",
-        "NativeSpeech": "NativeSpeechModule",
-        "NativeWidget": "NativeWidgetModule"
+        "NativeSpeech": "NativeSpeechModule"
       }
     }
   }

@@ -13,13 +13,13 @@ Manganova: Manga Maker
 Subtitle (27/30):
 Draw, panel & letter comics
 
-Promotional text (167/170):
-Draw, lay out and letter your own manga, with guided lessons, reference boards, a chapter calendar, your own brush sets and Home Screen widgets. Works offline. No ads.
+Promotional text (146/170):
+Draw, lay out and letter your own manga, with guided lessons, reference boards, a chapter calendar and your own brush sets. Works offline. No ads.
 
 Keywords (95/100 bytes):
 webtoon,storyboard,sketch,drawing,doujinshi,screentone,anime,inking,script,4koma,artist,pen,ink
 
-Description (3863/4000):
+Description (3844/4000):
 Manganova is a manga studio for your iPhone and iPad. Start drawing on a blank page, split a page into panels, or plan your story first. Then letter it, read it like a real book and export it. There is no account and no subscription, and your work stays on your device.
 
 START THE WAY YOU LIKE
@@ -64,7 +64,7 @@ PLAN YOUR STORY
 KEEP DRAWING EVERY DAY
 • 18 short guided lessons: lines, eyes, faces, hands, perspective and manga effects.
 • Creation statistics: strokes, drawing days, streaks, pages finished and words written.
-• A daily prompt, a daily reminder and Home Screen and Lock Screen widgets for your streak.
+• A daily prompt and a daily drawing reminder to keep your streak going.
 
 PLAY TOGETHER NEARBY
 Devices on the same Wi-Fi can draw one page together, play a panel relay, a speed battle, a guessing game or Fill the bubbles, write a script together, or send a story. No internet is needed. Everyone agrees to the room rules first, the host can remove anyone, and you can block or report a person.
@@ -83,14 +83,14 @@ No ads, no analytics and no sign-in. Nothing leaves your device unless you send 
 
 The app is in English, Vietnamese, Japanese, Korean, Simplified and Traditional Chinese, Spanish, Portuguese, Indonesian and Thai. Made for first-time creators, webtoon artists, doujinshi circles and students of manga.
 
-What's New in version 1.0 (474/4000). App Store Connect shows no
+What's New in version 1.0 (452/4000). App Store Connect shows no
 What's New box for the first version; use this for TestFlight and 1.0.1:
 First release of Manganova on the App Store.
 • Draw with G-pen, pencil, brush, screentone and layers
 • Perspective rulers, symmetry and ready-made backgrounds
 • Lay out panels, letter with bubbles, narration and SFX
 • Guided drawing lessons, creation statistics and a creation calendar with chapter deadlines
-• Reference boards, your own brush and tone library, and Home Screen widgets
+• Reference boards and your own brush and tone library
 • Play together with friends on the same Wi-Fi
 • Export PDF, PNG, CBZ or a webtoon image
 

@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import type { Locale } from '../../core/i18n';
 import { dayKey, dayKeyToDate } from '../../core/util/time';
 import { widgetSnapshot } from '../../core/widget/snapshot';
-import { updateWidget } from '../../native/widget';
+import { HAS_HOME_SCREEN_WIDGET, updateWidget } from '../../native/widget';
 import { useActivity } from '../../state/useActivity';
 import { useSettings } from '../../state/useSettings';
 import { useStory } from '../../state/useStory';
@@ -48,9 +48,13 @@ function msUntilTomorrow(): number {
 /**
  * Keeps the home screen widget in step with the streak, today's strokes, the daily goal, today's prompt, the
  * theme and the language. Starts again when the language changes, because the widget's text is made here.
+ * Does nothing on iOS, which has no widget.
  */
 export function useWidgetSync(locale: Locale): void {
   useEffect(() => {
+    if (!HAS_HOME_SCREEN_WIDGET) {
+      return;
+    }
     let timer: ReturnType<typeof setTimeout> | null = null;
     let midnight: ReturnType<typeof setTimeout> | null = null;
     const later = () => {

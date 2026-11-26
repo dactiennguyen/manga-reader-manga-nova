@@ -9,9 +9,7 @@ Thư mục này chứa mọi thứ cần đưa lên App Store Connect. Từng ô
 | Chính sách quyền riêng tư | https://manganova.pages.dev/privacy |
 | Điều khoản sử dụng | https://manganova.pages.dev/terms |
 | Email liên hệ | mangamarker@gmail.com |
-| Bundle ID của app | `com.manganova.manga.reader.org` |
-| Bundle ID của widget | `com.manganova.manga.reader.org.widget` |
-| App Group | `group.com.manganova.manga.reader.org` |
+| Bundle ID của app iOS | `com.manga.nova.manga.reader.org`. Khác package Android `com.manganova.manga.reader.org` |
 
 ## 1. Tài sản có sẵn
 
@@ -23,7 +21,7 @@ Yêu cầu ảnh tra ngày 16/11/2026 trên [trang Screenshot specifications c�
 | Ảnh iPhone 6.9" | `screenshots/iphone-6.9/*.png` | 9 ảnh 1320×2868 (01–07 như bộ Play, 08 lịch sáng tác, 09 bài tập vẽ) | Ô "iPhone with Dynamic Island (large display)": 1320×2868, 1290×2796 hoặc 1260×2736 dọc |
 | Ảnh iPhone 6.3" | `screenshots/iphone-6.3/*.png` | 9 ảnh 1206×2622, cùng thứ tự | Ô "iPhone with Dynamic Island (medium display)": 1206×2622 hoặc 1179×2556 dọc. **Đây là ô Apple ghi là bắt buộc** |
 | Ảnh iPad 13" | `screenshots/ipad-13/*.png` | 8 ảnh 2064×2752 (01–08, không có 09) | Ô "13-inch display": 2064×2752 hoặc 2048×2732 dọc. Bắt buộc vì app chạy trên iPad |
-| Mô tả | `descriptions.txt` | Tên 22/30, phụ đề 27/30, quảng bá 167/170, từ khóa 95/100 byte, mô tả 3983/4000 | 30 / 30 / 170 / 100 byte / 4000 |
+| Mô tả | `descriptions.txt` | Tên 22/30, phụ đề 27/30, quảng bá 146/170, từ khóa 95/100 byte, mô tả 3844/4000 | 30 / 30 / 170 / 100 byte / 4000 |
 | Truyện mẫu | `android/app/src/main/assets/sample/lantern.manganova` | | Nằm sẵn trong app, mở từ Home để chụp lại ảnh |
 
 Mỗi ô nhận từ 1 tới 10 ảnh, PNG hoặc JPEG, không có kênh alpha. Ảnh trong thư mục này đã bỏ alpha.
@@ -37,12 +35,11 @@ Các ô nhỏ hơn (iPhone 6.5", 5.5", iPad 11", 12.9"…) Apple tự thu nhỏ 
 1. **Apple Developer Program.** 99 USD mỗi năm. Tài khoản cá nhân thì tên người bán trên App Store là họ tên thật của bạn. Muốn hiện tên công ty thì phải đăng ký tổ chức, cần số D-U-N-S.
 
 2. **Chứng chỉ, App ID và profile.** Làm đúng thứ tự ở [14-ios.md](../14-ios.md#việc-của-bạn):
-   - Tạo App Group `group.com.manganova.manga.reader.org`.
-   - Tạo hai App ID: app và widget. Bật **App Groups** cho cả hai, chọn cùng group.
+   - Một App ID `com.manga.nova.manga.reader.org` (đã đăng ký). Không cần bật capability nào, không cần App Group.
    - Tạo chứng chỉ **Apple Distribution**, xuất file `.p12`.
-   - Tạo hai profile loại **App Store**: một cho app, một cho widget. Tạo **sau khi** bật App Groups.
+   - Tạo một profile loại **App Store** cho App ID đó.
    - Tạo API key của App Store Connect, quyền App Manager.
-   - Đưa tất cả vào GitHub Secrets theo bảng ở [14-ios.md](../14-ios.md#github-secrets). Workflow `.github/workflows/build-ios.yml`, `mode: testflight`, cần đủ `IOS_DIST_CERT_P12_BASE64`, `IOS_DIST_CERT_PASSWORD`, `IOS_TEAM_ID`, `IOS_PROVISIONING_PROFILE_BASE64`, `IOS_WIDGET_PROFILE_BASE64`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`.
+   - Đưa tất cả vào GitHub Secrets theo bảng ở [14-ios.md](../14-ios.md#github-secrets). Workflow `.github/workflows/build-ios.yml`, `mode: testflight`, cần đủ `IOS_DIST_CERT_P12_BASE64`, `IOS_DIST_CERT_PASSWORD`, `IOS_TEAM_ID`, `IOS_PROVISIONING_PROFILE_BASE64`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`.
    - Phần ký và đẩy lên TestFlight chưa chạy thật lần nào. Lần đầu có thể phải sửa.
 
 3. **Trang hỗ trợ và email: xong.** Email `mangamarker@gmail.com`. Apple bắt buộc Support URL có cách liên hệ (điều 1.5), và app có nội dung người dùng gửi cho nhau phải công khai thông tin liên hệ (điều 1.2). Trang hỗ trợ https://manganova.pages.dev/support (`website/support.html`) và `SUPPORT_EMAIL` trong `src/core/model/constants.ts` đã có email. Còn hai việc:
@@ -51,7 +48,7 @@ Các ô nhỏ hơn (iPhone 6.5", 5.5", iPad 11", 12.9"…) Apple tự thu nhỏ 
 
 4. **Trang chính sách và điều khoản cho iOS: xong.** Đã sửa cho cả iOS và có email. Deploy lại website cùng lúc với việc 3. Trước khi nộp, đọc lại một lượt để chắc không còn câu chỉ nói về Android: "Android settings", "Android share sheet", "Google Play may collect data", và hai quyền chỉ có trên Android (chạy khi khởi động, rung). Trang chủ `index.html` cũng nên có nút App Store khi app lên store.
 
-5. **Mã hóa (Export Compliance).** `ios/Manganova/Info.plist` đã có `ITSAppUsesNonExemptEncryption = false`. App chỉ dùng HTTPS của hệ thống, nên được miễn. Với khóa này, App Store Connect không hỏi gì khi tải build lên. Nếu sau này thêm mã hóa riêng (ví dụ TLS cho Chơi cùng nhau) thì vẫn là mã hóa chuẩn, thường vẫn được miễn, nhưng phải đọc lại câu hỏi của Apple. Extension widget không cần khóa này.
+5. **Mã hóa (Export Compliance).** `ios/Manganova/Info.plist` đã có `ITSAppUsesNonExemptEncryption = false`. App chỉ dùng HTTPS của hệ thống, nên được miễn. Với khóa này, App Store Connect không hỏi gì khi tải build lên. Nếu sau này thêm mã hóa riêng (ví dụ TLS cho Chơi cùng nhau) thì vẫn là mã hóa chuẩn, thường vẫn được miễn, nhưng phải đọc lại câu hỏi của Apple.
 
 6. **Không cần Sign in with Apple.** App không có tài khoản, không đăng nhập bằng Google hay Facebook. Điều 4.8 chỉ áp dụng khi có đăng nhập bằng bên thứ ba. Cũng không cần nút xóa tài khoản (điều 5.1.1(v)).
 
@@ -127,7 +124,7 @@ Bảng câu hỏi mới của Apple (từ 2025) có các mức 4+, 9+, 13+, 16+,
 3. Export Compliance: App Store Connect không hỏi, vì `ITSAppUsesNonExemptEncryption = false`. Nếu vẫn hỏi, xem bước 7 trong [huong-dan-dien.html](huong-dan-dien.html).
 4. **Internal Testing:** tạo nhóm, thêm chính bạn (tối đa 100 người trong team). Không cần Apple duyệt.
 5. Cài app **TestFlight** trên iPhone, iPad, nhận lời mời, cài Manganova.
-6. Thử trước khi nộp: mở truyện mẫu, vẽ bằng ngón tay và bằng Apple Pencil, xuất PDF, thêm widget, bật nhắc vẽ, Chơi cùng nhau giữa hai máy (chặn, báo cáo, mời ra).
+6. Thử trước khi nộp: mở truyện mẫu, vẽ bằng ngón tay và bằng Apple Pencil, xuất PDF, bật nhắc vẽ, Chơi cùng nhau giữa hai máy (chặn, báo cáo, mời ra).
 7. **External Testing** (người ngoài team, tối đa 10.000) cần Apple duyệt bản beta. Phần "Test Information" có sẵn ở [huong-dan-dien.html](huong-dan-dien.html).
 
 ## 8. Cách chụp lại bộ ảnh
@@ -163,7 +160,7 @@ xcrun simctl shutdown $U && xcrun simctl boot $U && xcrun simctl bootstatus $U -
 xcrun simctl ui $U appearance light
 xcrun simctl status_bar $U override --time 9:41 --batteryState discharging --batteryLevel 100 \
   --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
-xcrun simctl install $U $APP && xcrun simctl launch $U com.manganova.manga.reader.org
+xcrun simctl install $U $APP && xcrun simctl launch $U com.manga.nova.manga.reader.org
 ```
 
 `--batteryState charged` vẽ thêm tia sét sạc pin, nên dùng `discharging` với mức 100.

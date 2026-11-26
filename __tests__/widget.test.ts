@@ -120,3 +120,36 @@ describe('widget links', () => {
     }
   });
 });
+
+describe('widget bridge', () => {
+  const load = (os: 'ios' | 'android') => {
+    const update = jest.fn();
+    let bridge: typeof import('../src/native/widget') | undefined;
+    jest.isolateModules(() => {
+      jest.doMock('../specs/NativeWidget', () => ({ __esModule: true, default: { update } }));
+      const { Platform } = require('react-native');
+      jest.replaceProperty(Platform, 'OS', os);
+      bridge = require('../src/native/widget');
+    });
+    return { bridge: bridge!, update };
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.dontMock('../specs/NativeWidget');
+  });
+
+  it('updates the widget on Android', () => {
+    const { bridge, update } = load('android');
+    expect(bridge.HAS_HOME_SCREEN_WIDGET).toBe(true);
+    bridge.updateWidget('{}');
+    expect(update).toHaveBeenCalledWith('{}');
+  });
+
+  it('does nothing on iOS, which has no widget', () => {
+    const { bridge, update } = load('ios');
+    expect(bridge.HAS_HOME_SCREEN_WIDGET).toBe(false);
+    bridge.updateWidget('{}');
+    expect(update).not.toHaveBeenCalled();
+  });
+});
