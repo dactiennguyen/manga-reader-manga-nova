@@ -99,6 +99,8 @@
 	<string>Manganova uses your Wi-Fi to find friends' rooms nearby and play together, with no internet and no server.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Manganova uses the microphone only when you record a voice for a speech bubble in Dub together.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Manganova shows the photos you pick so you can import one onto a layer or a reference board. It never reads your library on its own.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Manganova saves a picture to your Photos only when you choose Save Image after exporting a page.</string>
 	<key>RCTNewArchEnabled</key>

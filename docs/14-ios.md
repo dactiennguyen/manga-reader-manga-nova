@@ -128,7 +128,7 @@ Phần `adhoc` và `testflight` chưa chạy thật lần nào. Bước kiểm t
 - Privacy Nutrition Labels: khai giống Data safety của Google Play.
 - `ITSAppUsesNonExemptEncryption` đã đặt `false`, vì app chỉ dùng HTTPS của hệ thống.
 - `PrivacyInfo.xcprivacy`: UserDefaults chỉ khai lý do `CA92.1` (của riêng app). App không còn App Group nên không khai `1C8F.1`.
-- Các quyền: camera, micro, mạng nội bộ (kèm `NSBonjourServices`) và `NSPhotoLibraryAddUsageDescription`. Quyền cuối cần vì bảng chia sẻ có nút "Lưu hình ảnh"; thiếu nó, iOS tắt app ngay khi người dùng bấm. Chọn ảnh dùng PHPicker nên không cần quyền đọc thư viện Ảnh.
+- Các quyền: camera, micro, mạng nội bộ (kèm `NSBonjourServices`) và `NSPhotoLibraryAddUsageDescription`. Quyền cuối cần vì bảng chia sẻ có nút "Lưu hình ảnh"; thiếu nó, iOS tắt app ngay khi người dùng bấm. Chọn ảnh dùng PHPicker nên app không bao giờ hỏi quyền đọc thư viện Ảnh. Dù vậy Info.plist vẫn phải có `NSPhotoLibraryUsageDescription`: react-native-image-picker có code gọi API Photos, và Apple từ chối build thiếu câu này (lỗi ITMS-90683, gặp ở lần tải lên đầu tiên). Có câu giải thích không làm iOS hiện hộp hỏi quyền.
 - `UIViewControllerBasedStatusBarAppearance` là `false`, để component `StatusBar` của React Native quyết màu chữ thanh trạng thái (chữ sáng trên màn vẽ tối).
 
 ## Chưa làm
