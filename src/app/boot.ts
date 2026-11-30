@@ -13,7 +13,7 @@ import { createStoryRepo } from '../data/storyRepo';
 import { createThreadRepo } from '../data/threads';
 import { removeProjectExports } from '../features/export/exportFiles';
 import { DIRS, RNFS, removeFile, storeRefFile } from '../native/files';
-import { initAds } from '../native/ads';
+import { AppLovinService } from '../native/AppLovinService';
 import { checkForOtaUpdate } from '../native/otaUpdate';
 import { configureRender } from '../render/config';
 import { connectArt, exportArt, importArt, loadArt } from '../state/artStore';
@@ -138,7 +138,7 @@ export async function boot(): Promise<void> {
   // After the stories and the trash: it drops plans of deleted chapters and watches pages being marked done.
   connectPlanner(meta);
   // Off the boot path, in debug too so test ads can be checked. Without AppLovin keys this does nothing.
-  initAds();
+  AppLovinService.initialize();
   if (__DEV__) {
     console.log('GC dry run', collectGarbage(db, useStory.getState(), Date.now()));
   } else {

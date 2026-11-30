@@ -123,10 +123,10 @@ Android so bundle OTA với `versionCode`, iOS so với `MARKETING_VERSION`. M�
 
 ## Quảng cáo
 
-App dùng AppLovin MAX, chỉ một dạng Interstitial ([ads.ts](../src/native/ads.ts)).
+App dùng AppLovin MAX, chỉ một dạng Interstitial. Mọi lệnh gọi AppLovin đi qua class static [AppLovinService](../src/native/AppLovinService.ts): `initialize()` sau khi khởi động, `loadInterstitial()`, `isInterstitialReady()` và `showInterstitial(placement)`. AppLovin chỉ giữ một listener cho mỗi sự kiện, nên chỉ service này được gắn listener.
 
 - **Key** điền ở [adKeys.ts](../src/native/adKeys.ts): SDK key và một Ad Unit Interstitial cho mỗi nền tảng. Khi còn trống, SDK không được khởi tạo và app không hiện quảng cáo.
-- **Lúc hiện:** chỉ ở chỗ nghỉ tự nhiên, hiện là lúc xuất xong (`showInterstitialAtBreak('export_done')`). Hai lần cách nhau ít nhất 3 phút, và lần đầu cũng phải sau 3 phút kể từ khi mở app. Không bao giờ gọi trong lúc đang vẽ.
+- **Lúc hiện:** chỉ ở chỗ nghỉ tự nhiên, hiện là lúc xuất xong (`AppLovinService.showInterstitial('export_done')`). Hai lần cách nhau ít nhất 3 phút, và lần đầu cũng phải sau 3 phút kể từ khi mở app. Không bao giờ gọi trong lúc đang vẽ.
 - **Đồng ý của người dùng:** bật luồng Terms & Privacy Policy của AppLovin. Luồng này hỏi GDPR ở nơi luật yêu cầu và, trên iOS, hỏi quyền theo dõi (ATT) bằng `NSUserTrackingUsageDescription` trước khi tải quảng cáo đầu tiên. `Info.plist` có danh sách SKAdNetwork của AppLovin, lấy từ `skadnetwork-ids.applovin.com`.
 - **Android** thêm quyền `AD_ID` qua manifest của AppLovin.
 
