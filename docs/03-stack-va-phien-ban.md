@@ -38,8 +38,16 @@ Các giá trị này lấy từ template chính thức `@react-native-community/
 | SVG, icon | `react-native-svg`, `phosphor-react-native` | 15.16.1, 3.0.6 |
 | Camera, đọc mã QR | `react-native-vision-camera` + `jsqr` | 5.2.4 + 1.4.0 |
 | Style | `uniwind` + `tailwindcss` | 1.13.2 + 4.3.5 |
+| Cập nhật OTA | `react-native-app-core` (fork `dactiennguyen/react-native-update#94ff30b`) + `react-native-blob-util` + `react-native-device-info` | 2.4.71 + 1.2.0 + 15.0.2 |
+| Mua trong app | `react-native-iap` (Nitro) | 17.6.1 |
+| Quảng cáo Interstitial | `react-native-applovin-max` (AppLovin SDK 13.6.3) | 9.6.0 |
+| Trang web trong app | `react-native-webview` | 14.0.1 |
 
 Không dùng Google ML Kit (`react-native-vision-camera-barcode-scanner`): nó kéo theo Google Play services và gửi chẩn đoán về Google. iOS đọc QR bằng bộ đọc của hệ thống, Android đọc ảnh chụp nhanh khung xem trước bằng `jsqr`. Chi tiết ở [18-choi-cung-nhau.md](18-choi-cung-nhau.md).
+
+`react-native-blob-util` dùng bản 1.x vì 0.24.9 (bản ola dùng) gọi `proguard-android.txt`, file mà Android Gradle Plugin của dự án không còn nhận. Cách dùng OTA ở [10-kiem-thu-va-phat-hanh.md](10-kiem-thu-va-phat-hanh.md#cập-nhật-ota).
+
+`react-native-applovin-max` 9.6.0 còn `#import <React/RCTImageView.h>`, header mà RN 0.88 đã bỏ cùng kiến trúc cũ. Thư viện không dùng gì trong đó, nên [patches/](../patches/) xoá dòng này. Bản Android cần thêm `-dontwarn com.amazon.privacypass.**` trong `proguard-rules.pro` vì SDK OMID đi kèm gọi tới một gói Amazon tùy chọn.
 
 `perfect-freehand` 1.2.3 không cài qua npm mà chép mã nguồn vào `src/core/art/freehand.ts`, giữ giấy phép MIT. Lý do ở [07-canvas.md](07-canvas.md).
 

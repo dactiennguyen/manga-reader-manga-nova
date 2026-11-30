@@ -82,3 +82,6 @@ yarn-error.log
 
 # Agent worktrees
 .claude/worktrees/
+
+# OTA publish token for scripts/ota-release.sh
+.ota-token

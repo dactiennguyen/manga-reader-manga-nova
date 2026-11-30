@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native-app-core/react-native-app-core.podspec b/node_modules/react-native-app-core/react-native-app-core.podspec
+index 603e6e0..ff8bfde 100644
+--- a/node_modules/react-native-app-core/react-native-app-core.podspec
++++ b/node_modules/react-native-app-core/react-native-app-core.podspec
+@@ -25,7 +25,7 @@ Pod::Spec.new do |s|
+   s.resource_bundles = {
+     'RNAppCorePrivacyInfo' => ['ios/PrivacyInfo.xcprivacy'],
+   }
+-  s.dependency 'SSZipArchive', '~> 2.4.3'
++  s.dependency 'SSZipArchive', '~> 2.4'
+   if ENV['RCT_NEW_ARCH_ENABLED'] == '0'
+     s.exclude_files = "ios/generated"
+   end

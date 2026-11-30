@@ -1,0 +1,12 @@
+diff --git a/node_modules/react-native-applovin-max/ios/AppLovinMAXNativeAdView.mm b/node_modules/react-native-applovin-max/ios/AppLovinMAXNativeAdView.mm
+index c80f0c3..6bba846 100644
+--- a/node_modules/react-native-applovin-max/ios/AppLovinMAXNativeAdView.mm
++++ b/node_modules/react-native-applovin-max/ios/AppLovinMAXNativeAdView.mm
+@@ -6,7 +6,6 @@
+ //
+ 
+ #import <React/RCTUIManagerUtils.h>
+-#import <React/RCTImageView.h>
+ #import <AppLovinSDK/AppLovinSDK.h>
+ #import "AppLovinMAX.h"
+ #import "AppLovinMAXNativeAdView.h"

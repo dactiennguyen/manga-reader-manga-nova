@@ -6,3 +6,4 @@
 "NSPhotoLibraryAddUsageDescription" = "Manganova hanya menyimpan gambar ke Foto saat kamu memilih Simpan Gambar setelah mengekspor halaman.";
 /* The name of a .mnbrush file (a shared set of brushes and tones) in Files and the share sheet. */
 "Manganova brushes" = "Kuas Manganova";
+"NSUserTrackingUsageDescription" = "Manganova gratis karena iklan. Izinkan agar jaringan iklan menampilkan iklan yang lebih cocok untukmu. Gambar dan ceritamu tidak pernah keluar dari perangkatmu karena ini.";

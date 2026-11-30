@@ -41,13 +41,14 @@ Chỉ so sánh nội dung trang. Giao diện app đổi hoàn toàn nên không 
 
 ## CI
 
-GitHub Actions. Có ba workflow:
+GitHub Actions. Có bốn workflow:
 
 | Workflow | Chạy khi nào | Làm gì |
 | --- | --- | --- |
 | `check.yml` | Mỗi lần đẩy code hoặc mở PR | `tsc`, `eslint`, `jest` |
 | `build-android.yml` | Bấm tay ở tab Actions, chọn **Build Android (manual)** | Kiểm tra như trên, build APK hoặc AAB, và đẩy AAB lên Google Play nếu chọn |
 | `build-ios.yml` | Bấm tay, chọn **Build iOS (manual)** | Build cho simulator, hoặc ký và đẩy lên TestFlight. Xem [14-ios.md](14-ios.md) |
+| `ota-release.yml` | Bấm tay, chọn **OTA release (manual)** | Build bundle JS cho Android và iOS rồi đăng bản cập nhật OTA. Xem [Cập nhật OTA](#cập-nhật-ota) |
 
 Tham số của `build-android.yml`:
 
@@ -75,6 +76,7 @@ Vào **Settings → Secrets and variables → Actions** của repo và thêm:
 | `MANGANOVA_KEY_ALIAS` | `manganova-upload` |
 | `MANGANOVA_KEY_PASSWORD` | Mật khẩu khóa |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Toàn bộ nội dung file khóa JSON của service account. Chỉ cần khi đẩy lên Google Play |
+| `OTA_TOKEN` | GitHub token có quyền tạo release trên repo OTA. Chỉ cần cho `ota-release.yml` |
 
 ### Đẩy lên Google Play
 
@@ -93,6 +95,46 @@ Lưu ý:
 - `version_code` phải lớn hơn mọi bản đã tải lên, kể cả bản tải bằng tay. Số lần chạy workflow có thể nhỏ hơn, khi đó hãy điền `version_code`.
 - Chọn `production` với `completed` là phát hành ngay cho mọi người dùng. Nên đẩy lên `internal` trước, thử xong mới chuyển lên production ngay trong Play Console.
 - Workflow kiểm tra secret trước khi build, nên thiếu khóa hoặc khóa sai dạng sẽ dừng trong vài giây thay vì sau 20 phút.
+
+## Cập nhật OTA
+
+App dùng `react-native-app-core` để cập nhật phần JS và ảnh mà không qua store, giống project ola.
+
+**Cách chạy trên máy người dùng.** Bản release mở bundle OTA đã tải nếu nó được build cho đúng bản app đang cài, nếu không thì mở bundle gốc ([MainApplication.kt](../android/app/src/main/java/com/manganova/manga/reader/org/MainApplication.kt), [SceneDelegate.swift](../ios/Manganova/SceneDelegate.swift)). Sau khi `boot()` xong, [otaUpdate.ts](../src/native/otaUpdate.ts) đọc `manifest.json` của release mới nhất trên repo OTA. Có bundle mới hơn cho bản app này thì tải ngầm, chỉ khi đang dùng Wi-Fi (mỗi bundle khoảng 20 MB vì gồm cả ảnh), và bundle đó chạy từ lần mở app sau. Bản debug không kiểm tra.
+
+Nếu bundle OTA crash trong 2 giây đầu, Android tự quay về bundle trước. Bộ bắt crash này chỉ bật khi đang chạy bundle OTA.
+
+**Đăng bản cập nhật.** Chạy workflow **OTA release (manual)**, hoặc trên máy Mac:
+
+```sh
+GH_TOKEN=... bash scripts/ota-release.sh 1.0.0 "sửa lỗi ..."
+```
+
+- `app_version` là bản đang có trên store, ví dụ `1.0.0`. Phải khớp `versionName` của Android và `MARKETING_VERSION` của iOS.
+- Script build bundle Hermes cho cả hai nền tảng, gộp vào `manifest.json` cũ, rồi tạo release `vN` trên repo OTA. Mỗi bản store đang dùng giữ mục riêng trong manifest.
+
+**Chỉ dùng OTA cho thay đổi JS.** Thêm thư viện native, quyền mới hay sửa code trong `android/`, `ios/` thì phải build và nộp bản store mới. Bundle mới mà gọi code native không có trong bản cài sẽ crash. Với iOS, OTA chỉ dùng để sửa lỗi và chỉnh nhỏ, không đổi mục đích chính của app (App Store Review Guideline 2.5.2 và 3.3.1(B) của thỏa thuận nhà phát triển).
+
+**Repo OTA** đặt ở `OTA_REPO` trong [otaUpdate.ts](../src/native/otaUpdate.ts), [ota-release.sh](../scripts/ota-release.sh) và [ota-release.yml](../.github/workflows/ota-release.yml). Repo phải là public, vì app tải bundle mà không có token.
+
+**Thư viện đi kèm.** App core khai báo `react-native-fs` và `isomorphic-git` làm peer cho chế độ cập nhật qua git, nên npm tự cài hai gói này. App không dùng chế độ đó: [react-native.config.js](../react-native.config.js) không link `react-native-fs`, còn [metro.config.js](../metro.config.js) thay cả hai bằng module rỗng. Podspec của app core đòi `SSZipArchive ~> 2.4.3`, trong khi app dùng 2.6, nên [patches/](../patches/) nới điều kiện thành `~> 2.4`. `postinstall` tự áp các patch trong thư mục đó.
+
+Android so bundle OTA với `versionCode`, iOS so với `MARKETING_VERSION`. Mỗi bản store mới phải tăng `versionName`, nếu không, máy Android vừa cập nhật từ store có thể tải lại bundle cũ của cùng `versionName`.
+
+## Quảng cáo
+
+App dùng AppLovin MAX, chỉ một dạng Interstitial ([ads.ts](../src/native/ads.ts)).
+
+- **Key** điền ở [adKeys.ts](../src/native/adKeys.ts): SDK key và một Ad Unit Interstitial cho mỗi nền tảng. Khi còn trống, SDK không được khởi tạo và app không hiện quảng cáo.
+- **Lúc hiện:** chỉ ở chỗ nghỉ tự nhiên, hiện là lúc xuất xong (`showInterstitialAtBreak('export_done')`). Hai lần cách nhau ít nhất 3 phút, và lần đầu cũng phải sau 3 phút kể từ khi mở app. Không bao giờ gọi trong lúc đang vẽ.
+- **Đồng ý của người dùng:** bật luồng Terms & Privacy Policy của AppLovin. Luồng này hỏi GDPR ở nơi luật yêu cầu và, trên iOS, hỏi quyền theo dõi (ATT) bằng `NSUserTrackingUsageDescription` trước khi tải quảng cáo đầu tiên. `Info.plist` có danh sách SKAdNetwork của AppLovin, lấy từ `skadnetwork-ids.applovin.com`.
+- **Android** thêm quyền `AD_ID` qua manifest của AppLovin.
+
+Quảng cáo là code native, nên bật hay đổi phải nộp bản store mới. Trước khi nộp bản có key:
+
+1. App Store Connect: sửa mô tả (bỏ câu "No ads"), cập nhật App Privacy (dữ liệu dùng để theo dõi và quảng cáo).
+2. Google Play: bật "Chứa quảng cáo", khai báo dùng mã nhận dạng quảng cáo, cập nhật Data safety.
+3. Website: sửa trang chính sách quyền riêng tư.
 
 ## Ký app
 

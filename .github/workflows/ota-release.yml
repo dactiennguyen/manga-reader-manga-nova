@@ -1,0 +1,46 @@
+name: OTA release (manual)
+
+run-name: OTA · ${{ inputs.app_version }} · ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: 'Bản app trên store mà bundle này áp dụng. Phải khớp versionName Android / MARKETING_VERSION iOS đã cài, ví dụ 1.0.0'
+        required: true
+        type: string
+      notes:
+        description: 'Ghi chú thay đổi'
+        required: true
+        type: string
+
+# One queue: parallel runs would compute the same tag and overwrite each other's manifest.
+concurrency:
+  group: ota-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-ota:
+    runs-on: ubuntu-24.04
+    env:
+      OTA_REPO: dactiennguyen/manga-nova-ota
+      GH_TOKEN: ${{ secrets.OTA_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build bundles and publish the OTA release
+        env:
+          APP_VERSION: ${{ inputs.app_version }}
+          NOTES: ${{ inputs.notes }}
+        run: bash scripts/ota-release.sh "$APP_VERSION" "$NOTES"

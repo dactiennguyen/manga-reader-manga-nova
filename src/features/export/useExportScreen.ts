@@ -7,6 +7,7 @@ import { translationProgress } from '../../core/lettering/translation';
 import type { ID } from '../../core/model/types';
 import { shownMessage } from '../../core/util/errors';
 import { toAbsolute } from '../../core/util/paths';
+import { showInterstitialAtBreak } from '../../native/ads';
 import { RNFS, saveToDevice, shareFile } from '../../native/files';
 import { useChapters, useProject } from '../../state/hooks';
 import { useSettings } from '../../state/useSettings';
@@ -133,6 +134,8 @@ export function useExportScreen(projectId: ID, chapterId: ID | undefined, onDone
       setHistory(recordExport(projectId, result));
       setPhase({ kind: 'done', result });
       onDone();
+      // A finished export is a natural break. It is capped to one interstitial every few minutes.
+      showInterstitialAtBreak('export_done');
     } catch (error) {
       if (cancelRef.current || error instanceof ExportCancelled) {
         setPhase({ kind: 'idle' });

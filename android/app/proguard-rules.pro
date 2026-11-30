@@ -8,3 +8,6 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+# AppLovin bundles the OMID SDK, whose optional attestation calls Amazon Privacy Pass. The app does not ship it.
+-dontwarn com.amazon.privacypass.**

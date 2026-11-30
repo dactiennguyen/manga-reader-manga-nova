@@ -6,3 +6,4 @@
 "NSPhotoLibraryAddUsageDescription" = "Manganova chỉ lưu ảnh vào Ảnh khi bạn chọn Lưu hình ảnh sau khi xuất một trang.";
 /* The name of a .mnbrush file (a shared set of brushes and tones) in Files and the share sheet. */
 "Manganova brushes" = "Bút Manganova";
+"NSUserTrackingUsageDescription" = "Manganova miễn phí nhờ quảng cáo. Cho phép để mạng quảng cáo hiện quảng cáo hợp với bạn hơn. Tranh và truyện của bạn không bao giờ rời máy vì việc này.";
