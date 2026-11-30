@@ -13,8 +13,8 @@ Manga Nova - Manga Maker
 Subtitle (27/30):
 Draw, panel & letter comics
 
-Promotional text (146/170):
-Draw, lay out and letter your own manga, with guided lessons, reference boards, a chapter calendar and your own brush sets. Works offline. No ads.
+Promotional text (138/170):
+Draw, lay out and letter your own manga, with guided lessons, reference boards, a chapter calendar and your own brush sets. Works offline.
 
 Keywords (95/100 bytes):
 webtoon,storyboard,sketch,drawing,doujinshi,screentone,anime,inking,script,4koma,artist,pen,ink
@@ -79,9 +79,14 @@ OPTIONAL WRITING HELP
 Connect an AI server of your own for help with the words: shape a story from an idea, plan chapters or find plot holes. Without a server, the tools show sample answers marked as samples. It helps with text only and never draws for you.
 
 PRIVATE BY DESIGN
-No ads, no analytics and no sign-in. Nothing leaves your device unless you send it to someone nearby or set up a server yourself.
+No analytics and no sign-in. Nothing leaves your device unless you send it to someone nearby or set up a server yourself.
 
-The app is in English, Vietnamese, Japanese, Korean, Simplified and Traditional Chinese, Spanish, Portuguese, Indonesian and Thai. Made for first-time creators, webtoon artists, doujinshi circles and students of manga.
+MANGA NOVA PRO
+Optional subscription (1, 6 or 12 months) for 2400 px export and no ads. It renews automatically unless cancelled at least 24 hours before the period ends.
+Terms of Use: https://manganova.pages.dev/terms
+Privacy Policy: https://manganova.pages.dev/privacy
+
+Available in 10 languages. Made for first-time creators, webtoon artists and doujinshi circles.
 
 What's New in version 1.0 (452/4000). App Store Connect shows no
 What's New box for the first version; use this for TestFlight and 1.0.1:
