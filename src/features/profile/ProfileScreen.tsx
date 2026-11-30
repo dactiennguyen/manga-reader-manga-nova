@@ -29,6 +29,7 @@ import {
   TranslateIcon,
   BlockPersonIcon,
   PlayTogetherIcon,
+  ProIcon,
 } from '../../ui/icons';
 
 import { ARCHIVE_EXTENSION } from '../../core/archive/bundle';
@@ -38,10 +39,12 @@ import { initialOf } from '../../core/model/selectors';
 import { storyStats } from '../../core/story/stats';
 import { formatBytes } from '../../core/util/format';
 import { DIRS, dirSize } from '../../native/files';
+import { SubscriptionService } from '../../native/SubscriptionService';
 import { useAppNavigation } from '../../state/navigation';
 import { useAiReports } from '../../state/useAiReports';
 import { useArtPresets } from '../../state/useArtPresets';
 import { useNearbySafety } from '../../state/useNearbySafety';
+import { usePro } from '../../state/usePro';
 import { useAiConsentGiven, useSettings, type CreatorRole, type Handedness, type ThemeMode } from '../../state/useSettings';
 import { useStory } from '../../state/useStory';
 import {
@@ -128,6 +131,7 @@ export function ProfileScreen() {
   const [rulesSheet, setRulesSheet] = useState(false);
   const blockedCount = useNearbySafety(s => s.blocked.length);
   const brushCount = useArtPresets(s => s.brushes.length);
+  const isPro = usePro(s => s.isPro);
   const toneCount = useArtPresets(s => s.tones.length);
   const [usedBytes, setUsedBytes] = useState<number | null>(null);
   const { importing, onImport } = useImportArchive();
@@ -200,6 +204,19 @@ export function ProfileScreen() {
           </Card>
         ))}
       </View>
+
+      {SubscriptionService.isAvailable && (
+        <Section>
+          <ListItem
+            icon={ProIcon}
+            iconColor="accent"
+            title={t('Manga Nova Pro')}
+            subtitle={isPro ? t('Active. Thank you for your support!') : t('No ads and high quality export')}
+            chevron
+            onPress={() => navigation.navigate('Pro')}
+          />
+        </Section>
+      )}
 
       <StreakCard />
 

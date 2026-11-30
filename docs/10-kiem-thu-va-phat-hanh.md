@@ -136,6 +136,41 @@ Quảng cáo là code native, nên bật hay đổi phải nộp bản store m�
 2. Google Play: bật "Chứa quảng cáo", khai báo dùng mã nhận dạng quảng cáo, cập nhật Data safety.
 3. Website: sửa trang chính sách quyền riêng tư.
 
+## Manga Nova Pro (subscription)
+
+Chỉ làm cho iOS ở nhánh `ios`. Google Play làm ở nhánh khác. Trên Android, `SubscriptionService.isAvailable` là `false`: Profile không có dòng Pro và mức 2400 px vẫn miễn phí.
+
+Pro bỏ quảng cáo và mở mức xuất 2400 px. Mọi công cụ vẽ vẫn miễn phí. Ba gói tự gia hạn trong subscription group "Manga Nova Pro", không có dùng thử:
+
+| Level | Gói | Giá (USD) | Product id |
+| --- | --- | --- | --- |
+| 1 | 12 tháng | 14.99 | `com.manga.nova.manga.reader.org.pro.yearly` |
+| 2 | 6 tháng | 8.99 | `com.manga.nova.manga.reader.org.pro.6months` |
+| 3 | 1 tháng | 1.99 | `com.manga.nova.manga.reader.org.pro.monthly` |
+
+Id đặt theo bundle id, khai báo ở [plans.ts](../src/core/pro/plans.ts). App Store giữ id vĩnh viễn, kể cả khi đã xoá.
+
+**Code.** `react-native-iap` chạy trên StoreKit 2. Mọi lệnh gọi đi qua class static [SubscriptionService](../src/native/SubscriptionService.ts): `initialize`, `fetchPlans`, `purchase`, `restore`, `refresh`, `manage`. Service gắn listener đúng một lần, gọi `finishTransaction` cho mỗi giao dịch, rồi báo trạng thái về [usePro](../src/state/usePro.ts). `usePro` lưu trạng thái cuối cùng vào bảng `meta`, hết hạn theo ngày kết thúc kỳ, để Pro vẫn giữ khi mở app lúc không có mạng. StoreKit 2 tự xác minh giao dịch trên máy, nên không cần server.
+
+**Màn mua** [ProScreen](../src/features/pro/ProScreen.tsx) mở từ dòng Manga Nova Pro trong Profile và khi chọn 2400 px ở màn Export. Màn gồm:
+
+- tranh riso `proHero` và hai sticker `proNoAds`, `proHd`, vẽ bằng Codex (`image_gen`) theo tranh mẫu của app;
+- ba gói, kèm giá theo tháng, phần trăm tiết kiệm và nhãn "Best value";
+- nút Subscribe, kèm dòng "Cancel anytime";
+- bảng Free / Pro, nút Restore purchases;
+- điều khoản gia hạn, liên kết Điều khoản và Chính sách (Guideline 3.1.2).
+
+Người dùng Pro không khởi tạo SDK quảng cáo (`AppLovinService.setAdFree`).
+
+**Thử mua không cần App Store Connect.** Scheme Manganova trỏ tới [Manganova.storekit](../ios/Manganova/Manganova.storekit), có đủ ba gói. Mở `ios/Manganova.xcworkspace` trong Xcode và bấm Run: mua, gia hạn, huỷ và hoàn tiền đều thử được trong **Debug → StoreKit → Manage Transactions**. File này chỉ dùng khi chạy từ Xcode. Bản TestFlight và App Store dùng sản phẩm thật.
+
+Trước khi nộp bản có subscription:
+
+1. Ký Paid Apps Agreement, điền ngân hàng và thuế trong App Store Connect.
+2. Tạo group và ba gói đúng id ở bảng trên, kèm tên hiển thị, mô tả và ảnh chụp màn mua.
+3. Gắn ba gói vào phiên bản app khi gửi duyệt. Lần đầu, Apple duyệt subscription cùng với app.
+4. Thêm liên kết Điều khoản sử dụng (EULA) vào mô tả App Store.
+
 ## Ký app
 
 Keystore `android/app/manganova-upload.keystore` nằm trong repo public theo quyết định của chủ dự án. Mật khẩu thì không bao giờ commit: nó chỉ nằm ở GitHub Secrets và trên máy phát triển. Ai có cả file lẫn mật khẩu là ký được bản nộp, nên lộ mật khẩu thì phải đổi khóa ngay.

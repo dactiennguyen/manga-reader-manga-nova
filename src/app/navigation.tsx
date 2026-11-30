@@ -28,6 +28,7 @@ import { ChapterPlanScreen } from '../features/planner/ChapterPlanScreen';
 import { WeekSummaryScreen } from '../features/planner/WeekSummaryScreen';
 import { PreviewScreen } from '../features/preview/PreviewScreen';
 import { AboutScreen } from '../features/profile/AboutScreen';
+import { ProScreen } from '../features/pro/ProScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { TrashScreen } from '../features/profile/TrashScreen';
 import { BattleScreen } from '../features/nearby/BattleScreen';
@@ -150,6 +151,7 @@ export function RootNavigator() {
       <Stack.Screen name="Export" component={ExportScreen} />
       <Stack.Screen name="Trash" component={TrashScreen} />
       <Stack.Screen name="About" component={AboutScreen} />
+      <Stack.Screen name="Pro" component={ProScreen} />
       <Stack.Screen name="Journey" component={JourneyScreen} />
       <Stack.Screen name="Club" component={ClubScreen} />
       <Stack.Screen name="Mailbox" component={MailboxScreen} />

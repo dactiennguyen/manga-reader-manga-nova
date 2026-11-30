@@ -15,6 +15,7 @@ import { removeProjectExports } from '../features/export/exportFiles';
 import { DIRS, RNFS, removeFile, storeRefFile } from '../native/files';
 import { AppLovinService } from '../native/AppLovinService';
 import { checkForOtaUpdate } from '../native/otaUpdate';
+import { SubscriptionService } from '../native/SubscriptionService';
 import { configureRender } from '../render/config';
 import { connectArt, exportArt, importArt, loadArt } from '../state/artStore';
 import { usePage, useProjectOfPage } from '../state/hooks';
@@ -31,6 +32,7 @@ import { connectDubClips } from '../state/useDubClips';
 import { aiRoute, connectSettings, useSettings } from '../state/useSettings';
 import { connectNearbyShare, dropBorrowedStories } from '../state/useNearbyShare';
 import { connectPlanner } from '../state/usePlanner';
+import { connectPro, usePro } from '../state/usePro';
 import { connectStory, importEntities, useStory } from '../state/useStory';
 import { connectStats } from '../state/useStats';
 import { connectStudio } from '../state/useStudio';
@@ -45,6 +47,7 @@ const archiveStory: ArchiveStory = {
 };
 
 const SAMPLE_NOTE_GAP_MS = 20000;
+let stopWatchingPro: (() => void) | null = null;
 let sampleNotedAt = 0;
 
 /** Sample answers must never pass for real ones, but a toast on every answer is noise. */
@@ -137,6 +140,16 @@ export async function boot(): Promise<void> {
   useStory.getState().purgeTrash();
   // After the stories and the trash: it drops plans of deleted chapters and watches pages being marked done.
   connectPlanner(meta);
+  // The last known Pro status first, so a subscriber never meets the ads SDK, even offline.
+  connectPro(meta);
+  AppLovinService.setAdFree(() => usePro.getState().isPro);
+  // Off the boot path: the store reports the real status, then again on every purchase and renewal.
+  SubscriptionService.initialize(status => usePro.getState().setStatus(status));
+  // Ads start when Pro ends during a session too. Replaced, not added, when boot runs again after "Try again".
+  stopWatchingPro?.();
+  stopWatchingPro = usePro.subscribe((state, previous) => {
+    if (previous.isPro && !state.isPro) AppLovinService.initialize();
+  });
   // Off the boot path, in debug too so test ads can be checked. Without AppLovin keys this does nothing.
   AppLovinService.initialize();
   if (__DEV__) {

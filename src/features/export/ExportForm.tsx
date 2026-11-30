@@ -5,6 +5,9 @@ import type { ExportFormat, ExportOptions, ExportQuality, LongWidth, SocialShape
 import { msg, t, tn } from '../../core/i18n';
 import { chapterLabel } from '../../core/model/selectors';
 import type { Chapter, ID, Page, Project } from '../../core/model/types';
+import { SubscriptionService } from '../../native/SubscriptionService';
+import { useAppNavigation } from '../../state/navigation';
+import { usePro } from '../../state/usePro';
 import { useStory } from '../../state/useStory';
 import {
   Card,
@@ -184,6 +187,9 @@ export function OptionsForm({
   withInfo: boolean;
   onChange: (patch: Partial<ExportOptions>) => void;
 }) {
+  // Where Pro is not sold, high quality stays free.
+  const isPro = usePro(state => state.isPro) || !SubscriptionService.isAvailable;
+  const navigation = useAppNavigation();
   if (form.format === 'long') {
     return (
       <Section title={t('Options')}>
@@ -242,10 +248,12 @@ export function OptionsForm({
         <Segmented<ExportQuality>
           options={[
             { value: 1, label: '1x · 1200 px' },
-            { value: 2, label: '2x · 2400 px' },
+            { value: 2, label: isPro ? '2x · 2400 px' : t('2400 px · Pro') },
           ]}
-          value={form.quality}
-          onChange={quality => onChange({ quality })}
+          // Without Pro the export runs at 1x, so the control shows 1x even if 2x was chosen before Pro ended.
+          value={isPro ? form.quality : 1}
+          // High quality is part of Manga Nova Pro: without it, the choice opens the plans.
+          onChange={quality => (quality === 2 && !isPro ? navigation.navigate('Pro') : onChange({ quality }))}
         />
       </OptionRow>
       {form.format === 'pdf' && (

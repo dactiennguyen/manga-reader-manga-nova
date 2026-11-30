@@ -9,7 +9,9 @@ import { shownMessage } from '../../core/util/errors';
 import { toAbsolute } from '../../core/util/paths';
 import { AppLovinService } from '../../native/AppLovinService';
 import { RNFS, saveToDevice, shareFile } from '../../native/files';
+import { SubscriptionService } from '../../native/SubscriptionService';
 import { useChapters, useProject } from '../../state/hooks';
+import { usePro } from '../../state/usePro';
 import { useSettings } from '../../state/useSettings';
 import { useStory } from '../../state/useStory';
 import { confirm, toast } from '../../ui';
@@ -90,7 +92,9 @@ export function useExportScreen(projectId: ID, chapterId: ID | undefined, onDone
   );
   const unfinished = pageIds.filter(id => !pages[id].done).length;
   const languages = project?.languages ?? [];
-  const options = resolveOptions(form, languages);
+  const isPro = usePro(state => state.isPro) || !SubscriptionService.isAvailable;
+  // High quality needs Pro where it is sold, also when it was chosen before Pro ended.
+  const options = resolveOptions(isPro ? form : { ...form, quality: 1 }, languages);
   const translated = options.lang
     ? translationProgress(
         pageIds.flatMap(id => pages[id]?.bubbles ?? []),

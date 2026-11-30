@@ -1,0 +1,112 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "en_US",
+        "policyText": "",
+        "policyURL": "https://manganova.pages.dev/privacy"
+      }
+    ]
+  },
+  "identifier": "5E7A0C91",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_askToBuyEnabled": false,
+    "_billingGracePeriodEnabled": false,
+    "_billingIssuesEnabled": false,
+    "_disableDialogs": false,
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_renewalBillingIssuesEnabled": false,
+    "_storefront": "USA",
+    "_storeKitErrors": [],
+    "_timeRate": 0
+  },
+  "subscriptionGroups": [
+    {
+      "id": "7C1A2B3D",
+      "localizations": [
+        {
+          "description": "No ads and high quality export.",
+          "displayName": "Manga Nova Pro",
+          "locale": "en_US"
+        }
+      ],
+      "name": "Manga Nova Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "14.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "A1000001",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "No ads and high quality export.",
+              "displayName": "Pro \u00b7 12 months",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.manga.nova.manga.reader.org.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Pro yearly",
+          "subscriptionGroupID": "7C1A2B3D",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "8.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "A1000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "No ads and high quality export.",
+              "displayName": "Pro \u00b7 6 months",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.manga.nova.manga.reader.org.pro.6months",
+          "recurringSubscriptionPeriod": "P6M",
+          "referenceName": "Pro 6 months",
+          "subscriptionGroupID": "7C1A2B3D",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "1.99",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "A1000003",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "No ads and high quality export.",
+              "displayName": "Pro \u00b7 1 month",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.manga.nova.manga.reader.org.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Pro monthly",
+          "subscriptionGroupID": "7C1A2B3D",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

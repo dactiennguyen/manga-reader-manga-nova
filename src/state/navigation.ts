@@ -33,6 +33,8 @@ export type RootStackParamList = {
   Export: { projectId: ID; chapterId?: ID };
   Trash: undefined;
   About: undefined;
+  /** Manga Nova Pro: the plans and restore. */
+  Pro: undefined;
   Journey: undefined;
   Club: { chapterId?: ID } | undefined;
   Mailbox: undefined;

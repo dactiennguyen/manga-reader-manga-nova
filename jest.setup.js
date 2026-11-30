@@ -34,3 +34,16 @@ jest.mock('react-native-applovin-max', () => ({
     addAdFailedToDisplayEventListener: jest.fn(),
   },
 }));
+// The store is native only. Each test sets the answers it needs.
+jest.mock('react-native-iap', () => ({
+  initConnection: jest.fn(async () => true),
+  endConnection: jest.fn(async () => true),
+  fetchProducts: jest.fn(async () => []),
+  requestPurchase: jest.fn(async () => null),
+  finishTransaction: jest.fn(async () => undefined),
+  getActiveSubscriptions: jest.fn(async () => []),
+  restorePurchases: jest.fn(async () => undefined),
+  deepLinkToSubscriptions: jest.fn(async () => undefined),
+  purchaseUpdatedListener: jest.fn(() => ({ remove: jest.fn() })),
+  purchaseErrorListener: jest.fn(() => ({ remove: jest.fn() })),
+}));

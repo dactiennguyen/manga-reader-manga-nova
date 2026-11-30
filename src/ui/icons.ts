@@ -116,6 +116,7 @@ export { StampIcon as PresetsIcon } from 'phosphor-react-native/src/icons/Stamp'
 export { SkipBackIcon as PreviousLineIcon } from 'phosphor-react-native/src/icons/SkipBack';
 export { EyeIcon as PreviewIcon } from 'phosphor-react-native/src/icons/Eye';
 export { ShieldCheckIcon as PrivacyIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
+export { CrownSimpleIcon as ProIcon } from 'phosphor-react-native/src/icons/CrownSimple';
 export { QrCodeIcon as QrCodeIcon } from 'phosphor-react-native/src/icons/QrCode';
 export { BookOpenIcon as ReadIcon } from 'phosphor-react-native/src/icons/BookOpen';
 export { RectangleIcon as RectIcon } from 'phosphor-react-native/src/icons/Rectangle';
@@ -161,6 +162,7 @@ export { SmileyMeltingIcon as StickerWowIcon } from 'phosphor-react-native/src/i
 export { ChartBarIcon as StatsIcon } from 'phosphor-react-native/src/icons/ChartBar';
 export { StopCircleIcon as StopIcon } from 'phosphor-react-native/src/icons/StopCircle';
 export { FlameIcon as StreakIcon } from 'phosphor-react-native/src/icons/Flame';
+export { ReceiptIcon as SubscriptionIcon } from 'phosphor-react-native/src/icons/Receipt';
 export { TagIcon as TagIcon } from 'phosphor-react-native/src/icons/Tag';
 export { SquaresFourIcon as TemplatesIcon } from 'phosphor-react-native/src/icons/SquaresFour';
 export { ClockIcon as TimeIcon } from 'phosphor-react-native/src/icons/Clock';

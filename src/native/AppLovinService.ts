@@ -27,6 +27,8 @@ export class AppLovinService {
   private static lastShownAt = 0;
   /** Settles the interstitial on screen: true once it closes, false if it could not show. */
   private static settleShown: ((shown: boolean) => void) | null = null;
+  /** Whether this person has paid not to see ads. Set once at boot. */
+  private static adFree: () => boolean = () => false;
 
   /** The interstitial ad unit for this platform. */
   static get interstitialId(): string {
@@ -36,6 +38,11 @@ export class AppLovinService {
   /** Whether ads can run at all: an SDK key and an interstitial unit for this platform. */
   static isConfigured(): boolean {
     return APPLOVIN_SDK_KEY !== '' && AppLovinService.interstitialId !== '';
+  }
+
+  /** Tells the service who sees no ads, such as Manga Nova Pro. Checked before every start and show. */
+  static setAdFree(adFree: () => boolean): void {
+    AppLovinService.adFree = adFree;
   }
 
   static isInitialized(): boolean {
@@ -55,7 +62,8 @@ export class AppLovinService {
    * before the first ad loads.
    */
   static initialize(): Promise<boolean> {
-    if (!AppLovinService.isConfigured()) return Promise.resolve(false);
+    // No SDK, and so no consent or tracking prompt, for someone who sees no ads.
+    if (!AppLovinService.isConfigured() || AppLovinService.adFree()) return Promise.resolve(false);
     AppLovinService.initializing ??= AppLovinService.start();
     return AppLovinService.initializing;
   }
@@ -88,7 +96,7 @@ export class AppLovinService {
    * @returns True after the ad was shown and closed, false when nothing was shown.
    */
   static async showInterstitial(placement: string): Promise<boolean> {
-    if (!AppLovinService.initialized || AppLovinService.settleShown) return false;
+    if (!AppLovinService.initialized || AppLovinService.settleShown || AppLovinService.adFree()) return false;
     if (!AppLovinService.gapPassed(Date.now(), AppLovinService.lastShownAt)) return false;
     if (!(await AppLovinService.isInterstitialReady())) {
       AppLovinService.loadInterstitial();

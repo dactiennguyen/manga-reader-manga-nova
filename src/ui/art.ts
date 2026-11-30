@@ -23,6 +23,9 @@ export const ART = {
   tileNotes: require('../assets/art/tile-notes.webp'),
   tileAi: require('../assets/art/tile-ai.webp'),
   tileExport: require('../assets/art/tile-export.webp'),
+  proHero: require('../assets/art/pro-hero.webp'),
+  proNoAds: require('../assets/art/pro-no-ads.webp'),
+  proHd: require('../assets/art/pro-hd.webp'),
 } satisfies Record<string, ImageSourcePropType>;
 
 /** Doubles as the cover of a story with no image, so a new story already looks like a book. */
