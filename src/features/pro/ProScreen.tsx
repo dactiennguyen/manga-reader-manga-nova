@@ -13,17 +13,17 @@ function open(url: string) {
   Linking.openURL(url).catch(() => toast(t("This link can't be opened.")));
 }
 
-/** One benefit as a printed tile: the sticker, a title and one line. */
+/** The benefit as a printed tile: the sticker beside a title and one line. */
 function Benefit({ art, title, detail }: { art: ImageSourcePropType; title: string; detail: string }) {
   return (
-    <Card className="flex-1 items-center gap-1 px-3 pb-4 pt-3">
+    <Card className="flex-row items-center gap-4 p-4">
       <Image accessibilityIgnoresInvertColors source={art} className="rounded-md" style={{ width: STICKER, height: STICKER }} />
-      <Text variant="label" className="mt-1 text-center">
-        {title}
-      </Text>
-      <Text variant="caption" tone="secondary" className="text-center">
-        {detail}
-      </Text>
+      <View className="flex-1 gap-1">
+        <Text variant="label">{title}</Text>
+        <Text variant="caption" tone="secondary">
+          {detail}
+        </Text>
+      </View>
     </Card>
   );
 }
@@ -32,7 +32,6 @@ const COMPARE: { label: string; free: boolean }[] = [
   { label: msg('All drawing tools'), free: true },
   { label: msg('Export at 1200 px'), free: true },
   { label: msg('Export at 2400 px'), free: false },
-  { label: msg('No ads'), free: false },
 ];
 
 function Mark({ included, pro }: { included: boolean; pro?: boolean }) {
@@ -137,15 +136,12 @@ export function ProScreen() {
               </Text>
             </View>
             <Text variant="bodySmall" tone="onPaper">
-              {t('Your studio, without interruptions.')}
+              {t('Sharp pages, ready to print.')}
             </Text>
           </View>
         </ArtBanner>
 
-        <View className="flex-row gap-3">
-          <Benefit art={ART.proNoAds} title={t('No ads')} detail={t('Draw, read and export without interruptions.')} />
-          <Benefit art={ART.proHd} title={t('High quality export')} detail={t('Pages at 2400 px, sharp enough to print.')} />
-        </View>
+        <Benefit art={ART.proHd} title={t('High quality export')} detail={t('Pages at 2400 px, sharp enough to print.')} />
 
         {paywall.isPro ? (
           <Card className="gap-3 p-4">

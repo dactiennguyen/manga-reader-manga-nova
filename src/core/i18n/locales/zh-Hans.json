@@ -3474,8 +3474,6 @@
     "Apple Account": "Apple 账户",
     "Manga Nova Pro": "Manga Nova Pro",
     "Pro": "Pro",
-    "No ads": "无广告",
-    "Draw, read and export without interruptions.": "画画、阅读、导出，全程不被打扰。",
     "High quality export": "高清导出",
     "Pages at 2400 px, sharp enough to print.": "2400 px 宽的页面，清晰到可以打印。",
     "You're a Pro member": "你是 Pro 会员",
@@ -3493,8 +3491,6 @@
     "Pro restored.": "已恢复 Pro。",
     "No active subscription was found for this account.": "此账户没有有效的订阅。",
     "Active. Thank you for your support!": "已开通。感谢你的支持！",
-    "No ads and high quality export": "无广告，高清导出",
-    "Your studio, without interruptions.": "你的工作室，不被打扰。",
     "All drawing tools": "全部绘画工具",
     "Export at 1200 px": "导出 1200 px",
     "Export at 2400 px": "导出 2400 px",
@@ -3502,6 +3498,7 @@
     "Not included": "不包含",
     "Free": "免费",
     "Best value": "最划算",
-    "Cancel anytime": "随时可取消"
+    "Cancel anytime": "随时可取消",
+    "Sharp pages, ready to print.": "清晰页面，可直接打印。"
   }
 }

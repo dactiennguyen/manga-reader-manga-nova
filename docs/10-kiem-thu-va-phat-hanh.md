@@ -154,7 +154,7 @@ Id đặt theo bundle id, khai báo ở [plans.ts](../src/core/pro/plans.ts). Ap
 
 **Màn mua** [ProScreen](../src/features/pro/ProScreen.tsx) mở từ dòng Manga Nova Pro trong Profile và khi chọn 2400 px ở màn Export. Màn gồm:
 
-- tranh riso `proHero` và hai sticker `proNoAds`, `proHd`, vẽ bằng Codex (`image_gen`) theo tranh mẫu của app;
+- tranh riso `proHero` và sticker `proHd` (sticker `proNoAds` đã bỏ ở 1.1.0 vì bản này chưa có quảng cáo), vẽ bằng Codex (`image_gen`) theo tranh mẫu của app;
 - ba gói, kèm giá theo tháng, phần trăm tiết kiệm và nhãn "Best value";
 - nút Subscribe, kèm dòng "Cancel anytime";
 - bảng Free / Pro, nút Restore purchases;

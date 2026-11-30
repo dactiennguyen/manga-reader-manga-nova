@@ -34,7 +34,7 @@ export function parsePro(raw: string | null, now: number): ProState {
   }
 }
 
-/** Manga Nova Pro: no ads and high quality export. The store is the source of truth; this is its last answer. */
+/** Manga Nova Pro: high quality export, and no ads once the app shows them. The store is the source of truth; this is its last answer. */
 export const usePro = create<ProStore>()(set => ({
   ...FREE,
   setStatus: status => {

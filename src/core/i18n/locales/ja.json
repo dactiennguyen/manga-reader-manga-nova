@@ -3474,8 +3474,6 @@
     "Apple Account": "Appleアカウント",
     "Manga Nova Pro": "Manga Nova Pro",
     "Pro": "Pro",
-    "No ads": "広告なし",
-    "Draw, read and export without interruptions.": "中断なしで描いて、読んで、書き出せます。",
     "High quality export": "高画質で書き出し",
     "Pages at 2400 px, sharp enough to print.": "幅2400 pxのページ。印刷にも十分な精細さです。",
     "You're a Pro member": "Proメンバーです",
@@ -3493,8 +3491,6 @@
     "Pro restored.": "Proを復元しました。",
     "No active subscription was found for this account.": "このアカウントに有効なサブスクリプションは見つかりませんでした。",
     "Active. Thank you for your support!": "有効です。応援ありがとうございます！",
-    "No ads and high quality export": "広告なし・高画質書き出し",
-    "Your studio, without interruptions.": "中断のない、あなたのスタジオ。",
     "All drawing tools": "すべての描画ツール",
     "Export at 1200 px": "1200 pxで書き出し",
     "Export at 2400 px": "2400 pxで書き出し",
@@ -3502,6 +3498,7 @@
     "Not included": "含まれない",
     "Free": "無料",
     "Best value": "いちばんお得",
-    "Cancel anytime": "いつでも解約できます"
+    "Cancel anytime": "いつでも解約できます",
+    "Sharp pages, ready to print.": "印刷にも使える、くっきりしたページ。"
   }
 }

@@ -1,7 +1,7 @@
 import { msg } from '../i18n';
 
 /**
- * Manga Nova Pro: no ads and high quality (2400 px) export.
+ * Manga Nova Pro: high quality (2400 px) export. It also keeps ads off, once the app shows them.
  * Three auto-renewing App Store plans, no free trial. Google Play is built on another branch.
  * Product ids follow the bundle id and never change: the App Store keeps an id forever, even after it is deleted.
  */

@@ -3474,8 +3474,6 @@
     "Apple Account": "tài khoản Apple",
     "Manga Nova Pro": "Manga Nova Pro",
     "Pro": "Pro",
-    "No ads": "Không quảng cáo",
-    "Draw, read and export without interruptions.": "Vẽ, đọc và xuất truyện mà không bị gián đoạn.",
     "High quality export": "Xuất chất lượng cao",
     "Pages at 2400 px, sharp enough to print.": "Trang rộng 2400 px, đủ nét để in.",
     "You're a Pro member": "Bạn đang là thành viên Pro",
@@ -3493,8 +3491,6 @@
     "Pro restored.": "Đã khôi phục Pro.",
     "No active subscription was found for this account.": "Không tìm thấy gói đăng ký còn hiệu lực cho tài khoản này.",
     "Active. Thank you for your support!": "Đang hoạt động. Cảm ơn bạn đã ủng hộ!",
-    "No ads and high quality export": "Không quảng cáo và xuất chất lượng cao",
-    "Your studio, without interruptions.": "Xưởng vẽ của bạn, không bị gián đoạn.",
     "All drawing tools": "Mọi công cụ vẽ",
     "Export at 1200 px": "Xuất ảnh 1200 px",
     "Export at 2400 px": "Xuất ảnh 2400 px",
@@ -3502,6 +3498,7 @@
     "Not included": "Không có",
     "Free": "Miễn phí",
     "Best value": "Đáng giá nhất",
-    "Cancel anytime": "Huỷ bất cứ lúc nào"
+    "Cancel anytime": "Huỷ bất cứ lúc nào",
+    "Sharp pages, ready to print.": "Trang sắc nét, sẵn sàng để in."
   }
 }

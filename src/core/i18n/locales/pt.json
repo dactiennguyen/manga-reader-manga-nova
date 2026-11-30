@@ -3474,8 +3474,6 @@
     "Apple Account": "conta Apple",
     "Manga Nova Pro": "Manga Nova Pro",
     "Pro": "Pro",
-    "No ads": "Sem anúncios",
-    "Draw, read and export without interruptions.": "Desenhe, leia e exporte sem interrupções.",
     "High quality export": "Exportação em alta qualidade",
     "Pages at 2400 px, sharp enough to print.": "Páginas com 2400 px, nítidas o bastante para imprimir.",
     "You're a Pro member": "Você é membro Pro",
@@ -3493,8 +3491,6 @@
     "Pro restored.": "Pro restaurado.",
     "No active subscription was found for this account.": "Nenhuma assinatura ativa foi encontrada nesta conta.",
     "Active. Thank you for your support!": "Ativo. Obrigado pelo seu apoio!",
-    "No ads and high quality export": "Sem anúncios e exportação em alta qualidade",
-    "Your studio, without interruptions.": "Seu estúdio, sem interrupções.",
     "All drawing tools": "Todas as ferramentas de desenho",
     "Export at 1200 px": "Exportar em 1200 px",
     "Export at 2400 px": "Exportar em 2400 px",
@@ -3502,6 +3498,7 @@
     "Not included": "Não incluído",
     "Free": "Grátis",
     "Best value": "Melhor custo",
-    "Cancel anytime": "Cancele quando quiser"
+    "Cancel anytime": "Cancele quando quiser",
+    "Sharp pages, ready to print.": "Páginas nítidas, prontas para imprimir."
   }
 }

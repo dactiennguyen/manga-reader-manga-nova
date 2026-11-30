@@ -211,7 +211,7 @@ export function ProfileScreen() {
             icon={ProIcon}
             iconColor="accent"
             title={t('Manga Nova Pro')}
-            subtitle={isPro ? t('Active. Thank you for your support!') : t('No ads and high quality export')}
+            subtitle={isPro ? t('Active. Thank you for your support!') : t('High quality export')}
             chevron
             onPress={() => navigation.navigate('Pro')}
           />

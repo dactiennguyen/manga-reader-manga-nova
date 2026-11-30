@@ -3474,8 +3474,6 @@
     "Apple Account": "Akun Apple",
     "Manga Nova Pro": "Manga Nova Pro",
     "Pro": "Pro",
-    "No ads": "Tanpa iklan",
-    "Draw, read and export without interruptions.": "Menggambar, membaca, dan mengekspor tanpa gangguan.",
     "High quality export": "Ekspor kualitas tinggi",
     "Pages at 2400 px, sharp enough to print.": "Halaman 2400 px, cukup tajam untuk dicetak.",
     "You're a Pro member": "Kamu anggota Pro",
@@ -3493,8 +3491,6 @@
     "Pro restored.": "Pro dipulihkan.",
     "No active subscription was found for this account.": "Tidak ada langganan aktif untuk akun ini.",
     "Active. Thank you for your support!": "Aktif. Terima kasih atas dukunganmu!",
-    "No ads and high quality export": "Tanpa iklan dan ekspor kualitas tinggi",
-    "Your studio, without interruptions.": "Studiomu, tanpa gangguan.",
     "All drawing tools": "Semua alat gambar",
     "Export at 1200 px": "Ekspor 1200 px",
     "Export at 2400 px": "Ekspor 2400 px",
@@ -3502,6 +3498,7 @@
     "Not included": "Tidak termasuk",
     "Free": "Gratis",
     "Best value": "Paling hemat",
-    "Cancel anytime": "Batalkan kapan saja"
+    "Cancel anytime": "Batalkan kapan saja",
+    "Sharp pages, ready to print.": "Halaman tajam, siap dicetak."
   }
 }
