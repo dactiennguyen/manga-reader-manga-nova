@@ -82,7 +82,7 @@ PRIVATE BY DESIGN
 No analytics and no sign-in. Nothing leaves your device unless you send it to someone nearby or set up a server yourself.
 
 MANGA NOVA PRO
-Optional subscription (1, 6 or 12 months) for 2400 px export and no ads. It renews automatically unless cancelled at least 24 hours before the period ends.
+Optional subscription (1, 6 or 12 months) for export at 2400 px. It renews automatically unless cancelled at least 24 hours before the period ends.
 Terms of Use: https://manganova.pages.dev/terms
 Privacy Policy: https://manganova.pages.dev/privacy
 
