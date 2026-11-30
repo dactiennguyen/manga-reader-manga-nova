@@ -6,4 +6,3 @@
 "NSPhotoLibraryAddUsageDescription" = "Manganova จะบันทึกภาพลงในรูปภาพเฉพาะเมื่อคุณเลือกบันทึกภาพหลังจากส่งออกหน้าเท่านั้น";
 /* The name of a .mnbrush file (a shared set of brushes and tones) in Files and the share sheet. */
 "Manganova brushes" = "แปรง Manganova";
-"NSUserTrackingUsageDescription" = "Manganova ใช้ได้ฟรีเพราะมีโฆษณา หากอนุญาต เครือข่ายโฆษณาจะแสดงโฆษณาที่เหมาะกับคุณมากขึ้น ภาพวาดและเรื่องราวของคุณจะไม่ออกจากอุปกรณ์เพราะเรื่องนี้";

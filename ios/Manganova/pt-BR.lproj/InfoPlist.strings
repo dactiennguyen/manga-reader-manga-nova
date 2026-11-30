@@ -6,4 +6,3 @@
 "NSPhotoLibraryAddUsageDescription" = "O Manganova só salva uma imagem em Fotos quando você escolhe Salvar Imagem depois de exportar uma página.";
 /* The name of a .mnbrush file (a shared set of brushes and tones) in Files and the share sheet. */
 "Manganova brushes" = "Pincéis do Manganova";
-"NSUserTrackingUsageDescription" = "O Manganova é grátis por causa dos anúncios. Permitir isso deixa a rede de anúncios mostrar anúncios mais adequados a você. Seus desenhos e histórias nunca saem do seu aparelho por isso.";

@@ -6,4 +6,3 @@
 "NSPhotoLibraryAddUsageDescription" = "Manganova saves a picture to your Photos only when you choose Save Image after exporting a page.";
 /* The name of a .mnbrush file (a shared set of brushes and tones) in Files and the share sheet. */
 "Manganova brushes" = "Manganova brushes";
-"NSUserTrackingUsageDescription" = "Manganova is free because of ads. Allowing this lets the ad network show ads that fit you better. Your drawings and stories never leave your device for this.";

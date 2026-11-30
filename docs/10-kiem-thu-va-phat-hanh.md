@@ -127,7 +127,7 @@ App dùng AppLovin MAX, chỉ một dạng Interstitial. Mọi lệnh gọi AppL
 
 - **Key** điền ở [adKeys.ts](../src/native/adKeys.ts): SDK key và một Ad Unit Interstitial cho mỗi nền tảng. Khi còn trống, SDK không được khởi tạo và app không hiện quảng cáo.
 - **Lúc hiện:** chỉ ở chỗ nghỉ tự nhiên, hiện là lúc xuất xong (`AppLovinService.showInterstitial('export_done')`). Hai lần cách nhau ít nhất 3 phút, và lần đầu cũng phải sau 3 phút kể từ khi mở app. Không bao giờ gọi trong lúc đang vẽ.
-- **Đồng ý của người dùng:** bật luồng Terms & Privacy Policy của AppLovin. Luồng này hỏi GDPR ở nơi luật yêu cầu và, trên iOS, hỏi quyền theo dõi (ATT) bằng `NSUserTrackingUsageDescription` trước khi tải quảng cáo đầu tiên. `Info.plist` có danh sách SKAdNetwork của AppLovin, lấy từ `skadnetwork-ids.applovin.com`.
+- **Đồng ý của người dùng:** bật luồng Terms & Privacy Policy của AppLovin. Luồng này hỏi GDPR ở nơi luật yêu cầu và, trên iOS, hỏi quyền theo dõi (ATT) bằng `NSUserTrackingUsageDescription` trước khi tải quảng cáo đầu tiên. Bản 1.1.0 chưa có key AppLovin nên đã bỏ `NSUserTrackingUsageDescription` khỏi `Info.plist` và các `InfoPlist.strings`: App Store Connect không cho nộp build có câu này khi App Privacy khai không theo dõi. Khi bật quảng cáo, thêm lại câu này (bản dịch ở commit `06535ff`), khai tracking trong App Privacy và bật Advertising trong age rating. `Info.plist` có danh sách SKAdNetwork của AppLovin, lấy từ `skadnetwork-ids.applovin.com`.
 - **Android** thêm quyền `AD_ID` qua manifest của AppLovin.
 
 Quảng cáo là code native, nên bật hay đổi phải nộp bản store mới. Trước khi nộp bản có key:

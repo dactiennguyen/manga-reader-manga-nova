@@ -6,4 +6,3 @@
 "NSPhotoLibraryAddUsageDescription" = "仅当你在导出页面后选择“存储图像”时，Manganova 才会将图片保存到照片。";
 /* The name of a .mnbrush file (a shared set of brushes and tones) in Files and the share sheet. */
 "Manganova brushes" = "Manganova 画笔";
-"NSUserTrackingUsageDescription" = "Manganova 靠广告免费提供。允许后，广告网络会展示更适合你的广告。你的画作和故事绝不会因此离开你的设备。";

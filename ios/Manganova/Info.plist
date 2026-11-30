@@ -210,8 +210,6 @@
 			</dict>
 		</dict>
 	</array>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Manganova is free because of ads. Allowing this lets the ad network show ads that fit you better. Your drawings and stories never leave your device for this.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
