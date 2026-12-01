@@ -94,7 +94,7 @@ export function AddonDetailScreen() {
         <Section>
           <SwitchRow
             title="Tự chạy addon"
-            subtitle="Áp dụng cho mọi addon: mở site truyện đã thêm là chuyển sang giao diện native khi trang hỗ trợ"
+            subtitle="Áp dụng cho mọi addon: mở site truyện đã thêm là chuyển sang giao diện đọc của app khi site hỗ trợ"
             icon={Zap}
             value={autoRun}
             onValueChange={autoRunAddon => set({ autoRunAddon })}

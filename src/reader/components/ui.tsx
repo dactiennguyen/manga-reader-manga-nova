@@ -10,8 +10,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  ToastAndroid,
-  Alert,
   View,
   type StyleProp,
   type TextInputProps,
@@ -20,36 +18,46 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { toast as studioToast } from '../../ui/Toast';
+
 import { FAB_SHADOW, font, onBadge, radius, space, useTheme } from '../theme';
 import type { LucideIcon } from './icons';
 
+/** A short message in Manganova's snackbar (ToastHost in AppRoot), above the Dock when it shows. */
 export function toast(message: string): void {
-  if (Platform.OS === 'android') {
-    ToastAndroid.show(message, ToastAndroid.SHORT);
-  } else {
-    Alert.alert(message);
-  }
+  studioToast(message);
 }
 
-export function confirm(
-  title: string,
-  message?: string,
-  options: { confirmText?: string; destructive?: boolean; cancelText?: string } = {},
-): Promise<boolean> {
+export type ConfirmOptions = { confirmText?: string; destructive?: boolean; cancelText?: string };
+
+export type ConfirmRequest = { title: string; message?: string; options: ConfirmOptions; resolve: (ok: boolean) => void };
+
+let confirmRequest: ConfirmRequest | null = null;
+const confirmListeners = new Set<() => void>();
+
+/** The pending question, for ConfirmHost (components/Confirm.tsx). */
+export const confirmStore = {
+  get: () => confirmRequest,
+  subscribe: (listener: () => void) => {
+    confirmListeners.add(listener);
+    return () => {
+      confirmListeners.delete(listener);
+    };
+  },
+  answer: (ok: boolean) => {
+    const current = confirmRequest;
+    confirmRequest = null;
+    confirmListeners.forEach(listener => listener());
+    current?.resolve(ok);
+  },
+};
+
+/** Asks a yes/no question in a Studio dialog (ConfirmHost draws it), not the system alert. */
+export function confirm(title: string, message?: string, options: ConfirmOptions = {}): Promise<boolean> {
   return new Promise(resolve => {
-    Alert.alert(
-      title,
-      message,
-      [
-        { text: options.cancelText ?? 'Huỷ', style: 'cancel', onPress: () => resolve(false) },
-        {
-          text: options.confirmText ?? 'OK',
-          style: options.destructive ? 'destructive' : 'default',
-          onPress: () => resolve(true),
-        },
-      ],
-      { cancelable: true, onDismiss: () => resolve(false) },
-    );
+    confirmRequest?.resolve(false);
+    confirmRequest = { title, message, options, resolve };
+    confirmListeners.forEach(listener => listener());
   });
 }
 
@@ -112,7 +120,11 @@ export function Header({
       <View style={[styles.flex, styles.headerTitle, noBack && { paddingLeft: space.md }]}>
         {children ?? (
           <>
-            <Text numberOfLines={1} style={[font.appBarTitle, { color: c.onAppBar }]}>
+            <Text
+              numberOfLines={1}
+              accessibilityRole="header"
+              style={[noBack ? font.display : font.appBarTitle, { color: c.onAppBar }]}
+            >
               {title}
             </Text>
             {!!subtitle && (
@@ -310,6 +322,7 @@ export function ChipRow({ children, style }: { children: ReactNode; style?: Styl
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      style={styles.chipScroll}
       contentContainerStyle={[styles.chipRow, style]}
     >
       {children}
@@ -686,7 +699,7 @@ export function SwitchRow({
 }
 
 /** Manganova's switch: a filled coral track with a paper knob when on, an outline with a muted knob when off. */
-function StudioSwitch({
+export function StudioSwitch({
   value,
   onValueChange,
   disabled,
@@ -899,6 +912,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   chipLabel: { fontSize: 14, lineHeight: 20, fontFamily: 'Inter-Medium' },
+  // A horizontal ScrollView grows to fill a column; a chip row keeps its own height.
+  chipScroll: { flexGrow: 0, flexShrink: 0 },
   chipRow: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
   segmented: { flexDirection: 'row', gap: 4, padding: 4, minHeight: 48, borderRadius: radius.md },
   segment: {

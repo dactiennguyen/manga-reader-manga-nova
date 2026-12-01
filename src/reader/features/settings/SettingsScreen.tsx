@@ -66,7 +66,6 @@ import {
   type NovelThemeId,
 } from '../novel/novelThemes';
 import { DIRECTION_OPTIONS, VIEW_MODE_HINTS, VIEW_MODE_NAMES, VIEW_MODE_OPTIONS } from '../reader/viewerPrefs';
-import { StatsSummaryCard } from '../stats/StatsSummaryCard';
 import { folderSize } from './ClearDataScreen';
 import { SelectRow, type Option } from './OptionSheet';
 import { StartPageDialog } from './StartPageDialog';
@@ -195,35 +194,14 @@ export function SettingsScreen() {
     <Screen>
       <Header title="Cài đặt" />
       <ScrollView contentContainerStyle={styles.content}>
-        <StatsSummaryCard onPress={() => navigation.navigate('ReadingStats')} />
-
         <Section title="Chung">
           <SelectRow
-            title="Công cụ tìm kiếm mặc định"
-            sheetTitle="Chọn công cụ tìm kiếm"
-            icon={Search}
-            options={SEARCH_ENGINE_OPTIONS}
-            value={s.searchEngine}
-            onChange={searchEngine => set({ searchEngine })}
-          />
-          <Divider inset={52} />
-          <SelectRow
-            title="Hạng mục tìm kiếm mặc định"
-            sheetTitle="Chọn hạng mục tìm kiếm mặc định"
-            icon={Globe}
-            options={SEARCH_CATEGORY_OPTIONS}
-            value={s.searchCategory}
-            onChange={searchCategory => set({ searchCategory })}
-          />
-          <Divider inset={52} />
-          <SelectRow
-            title="Tìm kiếm an toàn"
-            sheetTitle="Chọn mức tìm kiếm an toàn"
-            sheetSubtitle="Áp dụng cho kết quả của công cụ tìm kiếm mặc định"
-            icon={ShieldCheck}
-            options={SAFE_SEARCH_OPTIONS}
-            value={s.safeSearch}
-            onChange={safeSearch => set({ safeSearch })}
+            title="Giao diện"
+            sheetTitle="Chọn giao diện"
+            icon={Palette}
+            options={THEME_OPTIONS}
+            value={s.themeMode}
+            onChange={themeMode => set({ themeMode })}
           />
           <Divider inset={52} />
           <SelectRow
@@ -239,117 +217,22 @@ export function SettingsScreen() {
           <Divider inset={52} />
           <ListItem
             title="Tuỳ chỉnh trang chủ"
-            subtitle="Widget, thứ tự và lối tắt truy cập nhanh"
+            subtitle="Chọn và sắp xếp các mục trên Trang chủ"
             icon={House}
             chevron
             onPress={() => navigation.navigate('CustomizeHomepage')}
           />
           <Divider inset={52} />
-          <SelectRow
-            title="Tự đóng tab"
-            sheetTitle="Tự đóng tab không dùng"
-            sheetSubtitle="Tab không mở lại trong khoảng thời gian này sẽ được đóng khi khởi động"
-            icon={Timer}
-            options={AUTO_CLOSE_OPTIONS}
-            value={s.autoCloseTabs}
-            onChange={autoCloseTabs => set({ autoCloseTabs })}
-          />
-          <Divider inset={52} />
-          <SelectRow
-            title="Giao diện"
-            sheetTitle="Chọn giao diện"
-            icon={Palette}
-            options={THEME_OPTIONS}
-            value={s.themeMode}
-            onChange={themeMode => set({ themeMode })}
-          />
-          <Divider inset={52} />
-          <SelectRow
-            title="Mở ứng dụng khác từ trang web"
-            sheetTitle="Cho phép trang web mở ứng dụng khác"
-            icon={SquareArrowOutUpRight}
-            options={APP_LINK_OPTIONS}
-            value={s.appLinks}
-            onChange={appLinks => set({ appLinks })}
-          />
-          <Divider inset={52} />
           <SwitchRow
-            title="Mở link từ màn native trong tab mới"
-            subtitle="Ví dụ nút “Xem trang gốc” ở chi tiết truyện"
-            icon={AppWindow}
-            value={s.openNativeLinksInNewTab}
-            onValueChange={openNativeLinksInNewTab => set({ openNativeLinksInNewTab })}
+            title="Ẩn thanh trạng thái"
+            subtitle="Áp dụng cho cả trình duyệt và khi đọc truyện"
+            icon={PanelTop}
+            value={s.hideStatusBar}
+            onValueChange={hideStatusBar => set({ hideStatusBar })}
           />
         </Section>
 
-        <Section
-          title="Quyền riêng tư & bảo mật"
-          footer="Chống chụp màn hình: cần bản build có hỗ trợ native để có hiệu lực. Khi tắt nội dung 18+, nguồn 18+ bị ẩn và ảnh bìa truyện 18+ được làm mờ."
-        >
-          <ListItem
-            title="Xoá dữ liệu duyệt web"
-            subtitle={
-              cacheSize === null
-                ? 'Lịch sử, cookie, bộ nhớ đệm…'
-                : `Bộ nhớ đệm ${formatBytes(cacheSize)} · lịch sử, cookie…`
-            }
-            icon={Eraser}
-            chevron
-            onPress={() => navigation.navigate('ClearData')}
-          />
-          <Divider inset={52} />
-          <ListItem
-            title="Sao lưu & khôi phục"
-            subtitle="Bookmark, lịch sử, cài đặt"
-            icon={DatabaseBackup}
-            chevron
-            onPress={() => navigation.navigate('BackupRestore')}
-          />
-          <Divider inset={52} />
-          <SwitchRow
-            title="Chống chụp màn hình"
-            subtitle="Chặn chụp và quay màn hình trong app"
-            icon={ScreenShareOff}
-            value={s.preventCapture}
-            onValueChange={preventCapture => set({ preventCapture })}
-          />
-          <Divider inset={52} />
-          <SwitchRow
-            title="Chống theo dõi"
-            subtitle="Chặn tracker và script thống kê của bên thứ ba"
-            icon={EyeOff}
-            value={s.trackingProtection}
-            onValueChange={trackingProtection => set({ trackingProtection })}
-          />
-        </Section>
-
-        <Section title="Chặn quảng cáo">
-          <ListItem
-            title="Chặn quảng cáo"
-            subtitle={s.adblock ? 'Đang bật' : 'Đang tắt'}
-            icon={ShieldBan}
-            chevron
-            onPress={() => navigation.navigate('AdblockSettings')}
-          />
-          <Divider inset={52} />
-          <SwitchRow
-            title="Chặn popup"
-            subtitle="Chặn trang tự mở cửa sổ mới"
-            icon={Ban}
-            value={s.blockPopups}
-            onValueChange={blockPopups => set({ blockPopups })}
-          />
-        </Section>
-
-        <Section title="Trình xem truyện">
-          <SelectRow
-            title="Bố cục thư viện mặc định"
-            icon={LayoutGrid}
-            options={LAYOUT_OPTIONS}
-            value={s.libraryLayout}
-            onChange={libraryLayout => set({ libraryLayout })}
-          />
-          <Divider inset={52} />
+        <Section title="Đọc truyện tranh">
           <SelectRow
             title="Chế độ xem mặc định"
             icon={GalleryVertical}
@@ -376,22 +259,6 @@ export function SettingsScreen() {
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Ẩn thanh trạng thái"
-            subtitle="Áp dụng cho cả trình duyệt và khi đọc truyện"
-            icon={PanelTop}
-            value={s.hideStatusBar}
-            onValueChange={hideStatusBar => set({ hideStatusBar })}
-          />
-          <Divider inset={52} />
-          <SwitchRow
-            title="Tắt menu nhấn giữ"
-            subtitle="Không hiện menu khi nhấn giữ liên kết hoặc ảnh"
-            icon={MousePointerClick}
-            value={s.disableLongPressMenu}
-            onValueChange={disableLongPressMenu => set({ disableLongPressMenu })}
-          />
-          <Divider inset={52} />
-          <SwitchRow
             title="Ảnh độ phân giải cao"
             subtitle="Hiển thị ảnh gốc, nét hơn nhưng tốn bộ nhớ"
             icon={Image}
@@ -406,68 +273,6 @@ export function SettingsScreen() {
             chevron
             onPress={() => navigation.navigate('ViewerSettings')}
           />
-          <Divider inset={52} />
-          <SwitchRow
-            title="Tự kiểm tra chương mới khi mở app"
-            subtitle="Kiểm tra truyện đã bookmark, tối đa mỗi 6 giờ một lần"
-            icon={RefreshCw}
-            value={s.checkUpdatesOnLaunch}
-            onValueChange={checkUpdatesOnLaunch => set({ checkUpdatesOnLaunch })}
-          />
-          {backgroundUpdatesSupported && (
-            <>
-              <Divider inset={52} />
-              <SwitchRow
-                title="Thông báo chương mới"
-                subtitle="Kiểm tra truyện đã bookmark ở nền khoảng 6 giờ một lần và báo khi có chương mới"
-                icon={Bell}
-                value={s.notifyUpdates}
-                onValueChange={async notifyUpdates => {
-                  if (notifyUpdates && !(await ensureNotificationPermission())) {
-                    toast('Cần cho phép thông báo trong cài đặt máy để nhận tin chương mới');
-                    return;
-                  }
-                  set({ notifyUpdates });
-                }}
-              />
-            </>
-          )}
-          <Divider inset={52} />
-          <SwitchRow
-            title="Gợi ý bookmark khi đọc"
-            subtitle="Đọc vài chương của truyện chưa bookmark thì hỏi có muốn bookmark không"
-            icon={BookmarkPlus}
-            value={s.promptBookmark}
-            onValueChange={promptBookmark => set({ promptBookmark })}
-          />
-          <Divider inset={52} />
-          <SwitchRow
-            title="Thông báo chuỗi ngày đọc"
-            subtitle="Chúc mừng chuỗi ngày đọc khi rời trình đọc, mỗi ngày một lần"
-            icon={Flame}
-            value={s.streakPopup}
-            onValueChange={streakPopup => set({ streakPopup })}
-          />
-          <Divider inset={52} />
-          <SwitchRow
-            title="Tự chạy addon trên site đã thêm"
-            subtitle="Mở site truyện đã thêm là chuyển sang giao diện native khi trang hỗ trợ"
-            icon={Zap}
-            value={s.autoRunAddon}
-            onValueChange={autoRunAddon => set({ autoRunAddon })}
-          />
-          <Divider inset={52} />
-          <ListItem
-            title="Add-ons"
-            subtitle="Phiên bản addon, cập nhật từ kho addon"
-            icon={Puzzle}
-            chevron
-            onPress={() => navigation.navigate('AddonManager')}
-          />
-          <Divider inset={52} />
-          <ListItem title="Site được hỗ trợ" icon={Globe} chevron onPress={() => navigation.navigate('Addons')} />
-          <Divider inset={52} />
-          <ListItem title="Tải xuống" icon={Download} chevron onPress={() => navigation.navigate('Downloads')} />
         </Section>
 
         <Section title="Đọc tiểu thuyết">
@@ -509,13 +314,206 @@ export function SettingsScreen() {
           />
         </Section>
 
+        <Section title="Thư viện">
+          <SelectRow
+            title="Bố cục thư viện mặc định"
+            icon={LayoutGrid}
+            options={LAYOUT_OPTIONS}
+            value={s.libraryLayout}
+            onChange={libraryLayout => set({ libraryLayout })}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Kiểm tra chương mới khi mở app"
+            subtitle="Kiểm tra truyện đã bookmark, tối đa mỗi 6 giờ một lần"
+            icon={RefreshCw}
+            value={s.checkUpdatesOnLaunch}
+            onValueChange={checkUpdatesOnLaunch => set({ checkUpdatesOnLaunch })}
+          />
+          {backgroundUpdatesSupported && (
+            <>
+              <Divider inset={52} />
+              <SwitchRow
+                title="Thông báo chương mới"
+                subtitle="Kiểm tra truyện đã bookmark ở nền khoảng 6 giờ một lần và báo khi có chương mới"
+                icon={Bell}
+                value={s.notifyUpdates}
+                onValueChange={async notifyUpdates => {
+                  if (notifyUpdates && !(await ensureNotificationPermission())) {
+                    toast('Cần cho phép thông báo trong cài đặt máy để nhận tin chương mới');
+                    return;
+                  }
+                  set({ notifyUpdates });
+                }}
+              />
+            </>
+          )}
+          <Divider inset={52} />
+          <SwitchRow
+            title="Gợi ý bookmark khi đọc"
+            subtitle="Đọc vài chương của truyện chưa bookmark thì hỏi có muốn bookmark không"
+            icon={BookmarkPlus}
+            value={s.promptBookmark}
+            onValueChange={promptBookmark => set({ promptBookmark })}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Thông báo chuỗi ngày đọc"
+            subtitle="Chúc mừng chuỗi ngày đọc khi rời trình đọc, mỗi ngày một lần"
+            icon={Flame}
+            value={s.streakPopup}
+            onValueChange={streakPopup => set({ streakPopup })}
+          />
+          <Divider inset={52} />
+          <ListItem title="Tải xuống" icon={Download} chevron onPress={() => navigation.navigate('Downloads')} />
+        </Section>
+
+        <Section title="Nguồn truyện">
+          <ListItem title="Site được hỗ trợ" icon={Globe} chevron onPress={() => navigation.navigate('Addons')} />
+          <Divider inset={52} />
+          <ListItem
+            title="Add-ons"
+            subtitle="Phiên bản addon, cập nhật từ kho addon"
+            icon={Puzzle}
+            chevron
+            onPress={() => navigation.navigate('AddonManager')}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Tự chạy addon trên site đã thêm"
+            subtitle="Mở site truyện đã thêm là chuyển sang giao diện đọc của app khi site hỗ trợ"
+            icon={Zap}
+            value={s.autoRunAddon}
+            onValueChange={autoRunAddon => set({ autoRunAddon })}
+          />
+        </Section>
+
+        <Section title="Trình duyệt">
+          <SelectRow
+            title="Công cụ tìm kiếm mặc định"
+            sheetTitle="Chọn công cụ tìm kiếm"
+            icon={Search}
+            options={SEARCH_ENGINE_OPTIONS}
+            value={s.searchEngine}
+            onChange={searchEngine => set({ searchEngine })}
+          />
+          <Divider inset={52} />
+          <SelectRow
+            title="Hạng mục tìm kiếm mặc định"
+            sheetTitle="Chọn hạng mục tìm kiếm mặc định"
+            icon={Globe}
+            options={SEARCH_CATEGORY_OPTIONS}
+            value={s.searchCategory}
+            onChange={searchCategory => set({ searchCategory })}
+          />
+          <Divider inset={52} />
+          <SelectRow
+            title="Tìm kiếm an toàn"
+            sheetTitle="Chọn mức tìm kiếm an toàn"
+            sheetSubtitle="Áp dụng cho kết quả của công cụ tìm kiếm mặc định"
+            icon={ShieldCheck}
+            options={SAFE_SEARCH_OPTIONS}
+            value={s.safeSearch}
+            onChange={safeSearch => set({ safeSearch })}
+          />
+          <Divider inset={52} />
+          <SelectRow
+            title="Tự đóng tab"
+            sheetTitle="Tự đóng tab không dùng"
+            sheetSubtitle="Tab không mở lại trong khoảng thời gian này sẽ được đóng khi khởi động"
+            icon={Timer}
+            options={AUTO_CLOSE_OPTIONS}
+            value={s.autoCloseTabs}
+            onChange={autoCloseTabs => set({ autoCloseTabs })}
+          />
+          <Divider inset={52} />
+          <SelectRow
+            title="Mở ứng dụng khác từ trang web"
+            sheetTitle="Cho phép trang web mở ứng dụng khác"
+            icon={SquareArrowOutUpRight}
+            options={APP_LINK_OPTIONS}
+            value={s.appLinks}
+            onChange={appLinks => set({ appLinks })}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Mở link gốc trong tab mới"
+            subtitle="Ví dụ nút “Xem trang gốc” ở chi tiết truyện"
+            icon={AppWindow}
+            value={s.openNativeLinksInNewTab}
+            onValueChange={openNativeLinksInNewTab => set({ openNativeLinksInNewTab })}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Tắt menu nhấn giữ"
+            subtitle="Không hiện menu khi nhấn giữ liên kết hoặc ảnh"
+            icon={MousePointerClick}
+            value={s.disableLongPressMenu}
+            onValueChange={disableLongPressMenu => set({ disableLongPressMenu })}
+          />
+          <Divider inset={52} />
+          <ListItem
+            title="Chặn quảng cáo"
+            subtitle={s.adblock ? 'Đang bật' : 'Đang tắt'}
+            icon={ShieldBan}
+            chevron
+            onPress={() => navigation.navigate('AdblockSettings')}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Chặn popup"
+            subtitle="Chặn trang tự mở cửa sổ mới"
+            icon={Ban}
+            value={s.blockPopups}
+            onValueChange={blockPopups => set({ blockPopups })}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Chống theo dõi"
+            subtitle="Chặn tracker và script thống kê của bên thứ ba"
+            icon={EyeOff}
+            value={s.trackingProtection}
+            onValueChange={trackingProtection => set({ trackingProtection })}
+          />
+        </Section>
+
+        <Section title="Dữ liệu & quyền riêng tư">
+          <ListItem
+            title="Sao lưu & khôi phục"
+            subtitle="Bookmark, lịch sử, cài đặt"
+            icon={DatabaseBackup}
+            chevron
+            onPress={() => navigation.navigate('BackupRestore')}
+          />
+          <Divider inset={52} />
+          <ListItem
+            title="Xoá dữ liệu duyệt web"
+            subtitle={
+              cacheSize === null
+                ? 'Lịch sử, cookie, bộ nhớ đệm…'
+                : `Bộ nhớ đệm ${formatBytes(cacheSize)} · lịch sử, cookie…`
+            }
+            icon={Eraser}
+            chevron
+            onPress={() => navigation.navigate('ClearData')}
+          />
+          <Divider inset={52} />
+          <SwitchRow
+            title="Chống chụp màn hình"
+            subtitle="Chặn chụp và quay màn hình trong app"
+            icon={ScreenShareOff}
+            value={s.preventCapture}
+            onValueChange={preventCapture => set({ preventCapture })}
+          />
+        </Section>
+
         <Section title="Giới thiệu">
           <ListItem
             title="Xem lại hướng dẫn"
             icon={CircleHelp}
             onPress={() => {
               set({ tourDone: false });
-              toast('Hướng dẫn sẽ hiện lại ở trang chủ');
+              toast('Hướng dẫn sẽ hiện lại khi mở trình duyệt');
             }}
           />
           <Divider inset={52} />
@@ -527,7 +525,6 @@ export function SettingsScreen() {
             right={<Text style={[font.caption, { color: c.muted }]}>Manganova {packageJson.version}</Text>}
           />
         </Section>
-
       </ScrollView>
 
       <StartPageDialog

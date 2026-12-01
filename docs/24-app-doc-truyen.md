@@ -39,13 +39,18 @@ Luật lint trong `.eslintrc.js`:
 
 ## Style và điều hướng
 
-Màn hình, tính năng và chữ (tiếng Việt) giữ như repo cũ; phần nhìn là của Manganova:
+Màn hình, tính năng và chữ (tiếng Việt) giữ như repo cũ; phần nhìn và bố cục là của Manganova:
 
-- **Màu, chữ, bo góc**: `src/reader/theme/index.ts` giữ tên token cũ (`c.bg`, `c.accent`, `font.body`, …) nhưng giá trị là token Studio trong `global.css`, cả sáng lẫn tối. Chữ là Inter, mỗi độ đậm một file (`fontWeight` đã đổi hết sang `fontFamily`).
-- **Icon**: `src/reader/components/icons.tsx` giữ tên kiểu Lucide nhưng vẽ bằng Phosphor qua `src/ui/icons.ts` (thêm 91 tên vào registry). Không còn font MaterialIcons.
+- **Dock**: dùng chung `Dock` của Manganova (`src/ui/Tools.tsx`, tham số `action` cho nút giữa). Bốn tab: **Trang chủ**, **Thư viện**, nút giữa **Tìm truyện** (tìm trên mọi nguồn), **Lịch sử**, **Cài đặt**. Màn trong Dock có tiêu đề lớn (`font.display`) và không có nút quay lại.
+- **Trang chủ** (`src/reader/features/home/HomeScreen.tsx`): ô tìm truyện, bốn lối tắt (Trình duyệt, Nguồn, Tải xuống, Thống kê), rồi các mục về truyện theo thứ tự trong "Tuỳ chỉnh trang chủ": Đọc tiếp, Site truyện đã lưu, Truyện tranh đã lưu, Tiểu thuyết đã lưu (ẩn khi trống). Mỗi mục có "Xem tất cả" và một nút ⋯ (giới thiệu, số mục, thu gọn).
+- **Trình duyệt** là một màn trong stack, không phải tab: mở từ Trang chủ hoặc từ mọi chỗ "mở trên web" (`openInBrowser`, `backToBrowser` quay lại trình duyệt nếu đang mở bên dưới, không thì mở mới). Trang bắt đầu của trình duyệt chỉ có Truy cập nhanh, Site truyện đã lưu và Trang đã đánh dấu. Back ở trang bắt đầu là rời trình duyệt. Cài đặt "Trang mở khi khởi động" khác "Trang chủ" thì app mở thẳng vào trình duyệt.
+- **Thư viện, Lịch sử, Tải xuống**: hàng chip thay cho menu thả xuống (như bộ lọc trong Thư viện của Manganova). Thư viện có thêm hàng chip nhóm (giữ để đổi tên) và dòng "N truyện · Sắp xếp".
+- **Cài đặt** chia nhóm: Chung, Đọc truyện tranh, Đọc tiểu thuyết, Thư viện, Nguồn truyện, Trình duyệt, Dữ liệu & quyền riêng tư, Giới thiệu.
+- **Hộp xác nhận, thông báo ngắn**: `confirm()` vẽ bằng Dialog Studio (`components/Confirm.tsx`, gắn trong AppRoot), `toast()` dùng snackbar của Manganova (`src/ui/Toast.tsx`), nằm trên Dock khi Dock hiện.
+- **Màu, chữ, bo góc**: `src/reader/theme/index.ts` giữ tên token cũ (`c.bg`, `c.accent`, `font.body`, …) nhưng giá trị là token Studio trong `global.css`, cả sáng lẫn tối. Chữ là Inter, mỗi độ đậm một file. Thẻ truyện: chữ căn trái, tối thiểu 12dp.
+- **Icon**: `src/reader/components/icons.tsx` giữ tên kiểu Lucide nhưng vẽ bằng Phosphor qua `src/ui/icons.ts`. Không còn font MaterialIcons.
 - **Component chung** (`src/reader/components/ui.tsx`): Header, Button, Chip, Segmented, ListItem, Section, công tắc, ô nhập, EmptyState theo số đo Studio (vùng chạm 48dp, chip đặc khi chọn, thẻ `surface` không viền).
-- **Dock**: dùng chung `Dock` của Manganova (`src/ui/Tools.tsx`, thêm tham số `action` cho nút giữa). Tab: Trang chủ (trình duyệt), Thư viện, **Tìm truyện** ở giữa, Lịch sử, Cài đặt. Trình duyệt ẩn Dock khi đang xem trang web hoặc gõ địa chỉ (`src/reader/store/useDock.ts`). Màn trong Dock không có nút quay lại.
-- Tên route cũ giữ nguyên; `NavigationContainer` bật `navigationInChildEnabled` nên `navigate('History')` từ bất kỳ màn nào vẫn sang đúng tab. Về trình duyệt dùng `backToBrowser(navigation)`.
+- Tên route cũ giữ nguyên; `NavigationContainer` bật `navigationInChildEnabled` nên `navigate('History')` từ bất kỳ màn nào vẫn sang đúng tab.
 - Theme sáng/tối theo cài đặt của app đọc truyện, truyền thẳng cho `Uniwind.setTheme` (kể cả `'system'`).
 - Giữ nguyên có chủ ý: lớp phủ tối của trình đọc manga và các nền giấy đọc novel do người dùng chọn.
 
@@ -65,6 +70,8 @@ Màn hình, tính năng và chữ (tiếng Việt) giữ như repo cũ; phần n
 | MangaDex | Ảnh gửi user agent trình duyệt | Ảnh gửi user agent của addon | MangaDex chặn ảnh với user agent giả trình duyệt |
 | Trang webtoon dài | Android giải mã thu nhỏ, chữ vỡ | Phát hiện ảnh bị thu nhỏ, tải lại đủ độ phân giải nếu dưới 60 MB | Chữ đọc được |
 | Khởi động | | Tắt splash của Manganova, kiểm tra OTA ở bản release | Splash chỉ tắt khi JS gọi |
+| Trang chủ | Trình duyệt kèm widget | Trang chủ riêng cho truyện, trình duyệt là màn riêng | Dock dẫn tới các phần chính của app đọc truyện |
+| Hướng dẫn | Hiện lại mỗi lần mở cho tới khi xem | "Để sau" là thôi hỏi; xem lại trong Cài đặt | Không làm phiền mỗi lần mở trình duyệt |
 
 Thư viện native thêm vào `package.json`: `react-native-mmkv`, `@preeternal/react-native-cookie-manager`, `@react-native-clipboard/clipboard`. Font trong `android/app/src/main/assets/fonts`: 6 font đọc novel (OFL, xem `FONT-LICENSES.txt`).
 

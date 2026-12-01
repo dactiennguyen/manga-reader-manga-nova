@@ -140,7 +140,7 @@ export function AddonsScreen() {
     <EmptyState
       icon={Puzzle}
       title="Chưa có site nào"
-      message="Thêm domain của site dùng theme được hỗ trợ để đọc truyện bằng giao diện native."
+      message="Thêm domain của site dùng theme được hỗ trợ để đọc truyện bằng giao diện của app."
       action={{ label: 'Thêm site', icon: Plus, onPress: () => addSite() }}
     />
   );
@@ -160,7 +160,7 @@ export function AddonsScreen() {
       )}
       <Text style={[font.caption, styles.explain, { color: c.muted }]}>
         Mỗi addon hiểu cấu trúc HTML của một loại theme: khi bạn mở các site này trong trình duyệt, app hiển thị danh
-        sách, thông tin truyện và ảnh chương bằng giao diện native, không quảng cáo. Đánh dấu để ghim site vào trang
+        sách, thông tin truyện và ảnh chương bằng giao diện của app, không quảng cáo. Đánh dấu để ghim site vào trang
         chủ và Bookmark › Site truyện; nhấn giữ để mở cài đặt nguồn. Site không có trong danh sách nhưng dùng cùng
         theme thì thêm bằng nút bên dưới.
       </Text>

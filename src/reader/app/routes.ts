@@ -8,7 +8,7 @@ import { useBrowser } from '../store/useBrowser';
 /** The four screens in the Dock. Their names also stay in RootStackParamList, and NavigationContainer has
  * navigationInChildEnabled, so navigate('History') from any screen still lands on the tab. */
 export type TabParamList = {
-  Browser: undefined;
+  Home: undefined;
   Bookmarks: { tab?: 'media' | 'web' | 'sites' } | undefined;
   History: { tab?: 'reading' | 'web' } | undefined;
   Settings: undefined;
@@ -16,6 +16,8 @@ export type TabParamList = {
 
 export type RootStackParamList = {
   Main: NavigatorScreenParams<TabParamList> | undefined;
+  Home: undefined;
+  /** The web browser: a full screen above the Dock, opened from Home or from any "open in browser" action. */
   Browser: undefined;
   Tabs: undefined;
   Bookmarks: { tab?: 'media' | 'web' | 'sites' } | undefined;
@@ -64,7 +66,11 @@ export function openInBrowser(
   backToBrowser(navigation);
 }
 
-/** Closes every screen above the Dock and shows the browser tab. */
+/** Shows the browser: goes back to it when it is open below, or opens it above the Dock. */
 export function backToBrowser(navigation: AppNavigation): void {
-  navigation.popTo('Main', { screen: 'Browser' });
+  if (navigation.getState()?.routes.some(route => route.name === 'Browser')) {
+    navigation.popTo('Browser');
+  } else {
+    navigation.push('Browser');
+  }
 }

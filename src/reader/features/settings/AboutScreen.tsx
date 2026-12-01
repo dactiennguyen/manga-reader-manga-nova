@@ -46,7 +46,7 @@ export function AboutScreen() {
           <Divider inset={52} />
           <Paragraph icon={<Puzzle size={20} color={c.accent} />}>
             Với các site đã thêm vào addon, addon đọc nội dung của chính trang đó (danh sách truyện,
-            chương, ảnh) rồi hiển thị lại bằng giao diện native gọn gàng, có bookmark, lịch sử, tải
+            chương, ảnh) rồi hiển thị lại bằng giao diện gọn gàng của app, có bookmark, lịch sử, tải
             chương và thống kê đọc.
           </Paragraph>
         </Section>

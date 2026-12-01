@@ -12,7 +12,7 @@ import {
   Settings2,
   Share2,
 } from '../../components/icons';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppNavigation } from '../../app/routes';
@@ -20,7 +20,7 @@ import { Sheet } from '../../components/Sheet';
 import type { LucideIcon } from '../../components/icons';
 import { Divider, ListItem } from '../../components/ui';
 import { displayUrl } from '../../lib/url';
-import { useTheme } from '../../theme';
+import { font, useTheme } from '../../theme';
 
 export function ToolButton({
   icon: Icon,
@@ -29,6 +29,7 @@ export function ToolButton({
   color,
   disabled,
   accessibilityLabel,
+  label,
   style,
 }: {
   icon: LucideIcon;
@@ -37,6 +38,8 @@ export function ToolButton({
   color?: string;
   disabled?: boolean;
   accessibilityLabel: string;
+  /** A short caption under the icon, as in a Studio action bar. */
+  label?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
@@ -51,7 +54,12 @@ export function ToolButton({
       android_ripple={{ color: c.border, borderless: true, radius: 24 }}
       style={[styles.tool, disabled && styles.disabled, style]}
     >
-      <Icon size={24} color={tint} fill={filled ? tint : 'none'} />
+      <Icon size={label ? 22 : 24} color={tint} fill={filled ? tint : 'none'} />
+      {!!label && (
+        <Text numberOfLines={1} style={[font.caption, styles.toolLabel, { color: tint }]}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -88,6 +96,7 @@ export function DetailBottomBar({
         disabled={locked}
         onPress={onBookmark}
         accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
+        label={bookmarked ? 'Đã lưu' : 'Lưu'}
         style={styles.barItem}
       />
       <ToolButton
@@ -95,6 +104,7 @@ export function DetailBottomBar({
         disabled={locked || !hasChapters}
         onPress={onDownload}
         accessibilityLabel="Tải chương"
+        label="Tải"
         style={styles.barItem}
       />
       <ToolButton
@@ -102,6 +112,7 @@ export function DetailBottomBar({
         disabled={locked || !hasChapters}
         onPress={onUpdateProgress}
         accessibilityLabel="Cập nhật tiến độ đọc"
+        label="Tiến độ"
         style={styles.barItem}
       />
       <ToolButton
@@ -109,6 +120,7 @@ export function DetailBottomBar({
         disabled={locked || !hasChapters}
         onPress={onToggleOrder}
         accessibilityLabel={ascending ? 'Xếp chương mới trước' : 'Xếp chương cũ trước'}
+        label={ascending ? 'Cũ trước' : 'Mới trước'}
         style={styles.barItem}
       />
     </View>
@@ -176,8 +188,9 @@ export function DetailMenu({
 }
 
 const styles = StyleSheet.create({
-  tool: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  tool: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.35 },
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
-  barItem: { flex: 1, height: 56 },
+  barItem: { flex: 1, height: 64, gap: 2 },
+  toolLabel: { fontFamily: 'Inter-Medium' },
 });

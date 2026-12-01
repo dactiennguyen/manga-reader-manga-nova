@@ -5,14 +5,17 @@ import {
   useNavigationContainerRef,
   type Theme,
 } from '@react-navigation/native';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
 import { checkForOtaUpdate } from '../../native/otaUpdate';
+import { ToastHost } from '../../ui/Toast';
+import { DOCK_GAP, DOCK_HEIGHT } from '../../ui/tokens';
 import { hideSplash } from '../../native/screen';
 import { ADDON_CHECK_KEY, checkAddonUpdates } from '../addons/updater';
+import { ConfirmHost } from '../components/Confirm';
 import { toast } from '../components/ui';
 import { startDownloader } from '../features/downloads/downloader';
 import { applyUpdateSchedule } from '../features/library/backgroundUpdates';
@@ -27,9 +30,11 @@ import { configureSources } from '../sources/runtime';
 import { useBrowser } from '../store/useBrowser';
 import { useLibrary } from '../store/useLibrary';
 import { useSettings } from '../store/useSettings';
-import { useTheme } from '../theme';
+import { useIsWide, useTheme } from '../theme';
 import { RootNavigator } from './navigation';
 import type { RootStackParamList } from './routes';
+
+const DOCK_ROUTES = new Set<string>(['Home', 'Bookmarks', 'History', 'Settings']);
 
 const LAST_UPDATE_CHECK = 'updates:lastRun';
 const UPDATE_CHECK_INTERVAL = 6 * 60 * 60 * 1000;
@@ -129,6 +134,9 @@ export function AppRoot() {
   }, [themeMode]);
   const hideStatusBar = useSettings(s => s.hideStatusBar);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const wide = useIsWide();
+  // Snackbars sit above the Dock on its four screens, and at the bottom everywhere else.
+  const [dockShown, setDockShown] = useState(true);
   useBootstrap();
 
   const navigationTheme = useMemo<Theme>(() => {
@@ -150,10 +158,23 @@ export function AppRoot() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} hidden={hideStatusBar} />
-      <NavigationContainer ref={navigationRef} theme={navigationTheme} navigationInChildEnabled>
+      <NavigationContainer
+        ref={navigationRef}
+        theme={navigationTheme}
+        navigationInChildEnabled
+        onReady={() => {
+          // "Tab gần nhất" and "Trang tuỳ chọn" start in the browser; "Trang chủ" starts on Home.
+          if (useSettings.getState().startPage !== 'home') {
+            navigationRef.navigate('Browser');
+          }
+        }}
+        onStateChange={() => setDockShown(DOCK_ROUTES.has(navigationRef.getCurrentRoute()?.name ?? 'Home'))}
+      >
         <RootNavigator />
       </NavigationContainer>
       <StreakCelebration navigation={navigationRef} />
+      <ToastHost bottomOffset={dockShown && !wide ? DOCK_HEIGHT + DOCK_GAP : 0} />
+      <ConfirmHost />
     </SafeAreaProvider>
   );
 }

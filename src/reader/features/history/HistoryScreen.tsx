@@ -3,11 +3,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { openInBrowser, useAppNavigation, type RootStackParamList } from '../../app/routes';
-import { DropdownButton } from '../../components/Dropdown';
 import { Dialog, Sheet } from '../../components/Sheet';
 import { BookOpen, Globe, SearchX, Trash2 } from '../../components/icons';
 import {
   Checkbox,
+  Chip,
+  ChipRow,
   EmptyState,
   Header,
   IconButton,
@@ -29,11 +30,6 @@ import { refreshUnread } from '../library/updates';
 import { ReadingHistoryItem, WebHistoryItem } from './HistoryItems';
 
 type Tab = 'reading' | 'web';
-
-const VIEW_OPTIONS = [
-  { value: 'reading', label: 'Đọc truyện' },
-  { value: 'web', label: 'Duyệt web' },
-] as const;
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -65,20 +61,25 @@ export function HistoryScreen() {
       <Header
         title="Lịch sử"
         right={
-          <>
-            <View style={styles.dropdown}>
-              <DropdownButton value={tab} options={VIEW_OPTIONS} onChange={changeTab} />
-            </View>
-            <IconButton
-              icon={Trash2}
-              color={c.onAppBar}
-              disabled={!hasItems}
-              onPress={() => (tab === 'reading' ? setClearReadingOpen(true) : setClearWebOpen(true))}
-              accessibilityLabel={tab === 'reading' ? 'Xoá lịch sử đọc' : 'Xoá lịch sử duyệt web'}
-            />
-          </>
+          <IconButton
+            icon={Trash2}
+            color={c.onAppBar}
+            disabled={!hasItems}
+            onPress={() => (tab === 'reading' ? setClearReadingOpen(true) : setClearWebOpen(true))}
+            accessibilityLabel={tab === 'reading' ? 'Xoá lịch sử đọc' : 'Xoá lịch sử duyệt web'}
+          />
         }
       />
+      <ChipRow>
+        <Chip
+          label="Đọc truyện"
+          icon={BookOpen}
+          count={readingCount}
+          selected={tab === 'reading'}
+          onPress={() => changeTab('reading')}
+        />
+        <Chip label="Duyệt web" icon={Globe} count={webCount} selected={tab === 'web'} onPress={() => changeTab('web')} />
+      </ChipRow>
       {hasItems && (
         <View style={styles.search}>
           <SearchField
@@ -101,7 +102,9 @@ function SectionHeader({ title }: { title: string }) {
   const { c } = useTheme();
   return (
     <View style={[styles.sectionHeader, { backgroundColor: c.bg }]}>
-      <Text style={[font.label, { color: c.accent }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[font.heading, { color: c.text }]}>
+        {title}
+      </Text>
     </View>
   );
 }
@@ -306,8 +309,7 @@ function ClearWebSheet({ visible, onClose }: { visible: boolean; onClose: () => 
 }
 
 const styles = StyleSheet.create({
-  dropdown: { marginRight: space.xs },
-  search: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs },
+  search: { paddingHorizontal: space.lg, paddingBottom: space.xs },
   sectionHeader: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm },
   list: { paddingBottom: space.xl },
 });

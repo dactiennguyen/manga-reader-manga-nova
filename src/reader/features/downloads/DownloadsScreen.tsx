@@ -5,12 +5,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAppNavigation, type RootStackParamList } from '../../app/routes';
-import { DropdownButton } from '../../components/Dropdown';
 import { Favicon } from '../../components/Favicon';
 import { Dialog, Sheet } from '../../components/Sheet';
 import { SideTabs } from '../../components/SideTabs';
 import { BookOpen, Download, FileText, Pause, Play, Trash2 } from '../../components/icons';
-import { Button, Checkbox, EmptyState, Header, IconButton, Screen, confirm, toast } from '../../components/ui';
+import { Button, Checkbox, Chip, ChipRow, EmptyState, Header, IconButton, Screen, confirm, toast } from '../../components/ui';
 import { formatBytes } from '../../lib/format';
 import { formatDate } from '../../lib/time';
 import { displayUrl } from '../../lib/url';
@@ -36,10 +35,10 @@ import { FileDownloads } from './FileDownloads';
 type DownloadView = ContentType | 'web' | 'files';
 
 const VIEW_OPTIONS = [
-  { value: 'files', label: 'Tệp & media' },
-  { value: 'web', label: 'Trang web' },
   { value: 'manga', label: 'Truyện tranh' },
   { value: 'novel', label: 'Tiểu thuyết' },
+  { value: 'web', label: 'Trang web' },
+  { value: 'files', label: 'Tệp & media' },
 ] as const;
 
 const CONTENT_NAME: Record<ContentType, string> = { manga: 'truyện tranh', novel: 'tiểu thuyết' };
@@ -95,11 +94,6 @@ export function DownloadsScreen() {
         title="Tải xuống"
         right={
           <>
-            {!wide && (
-              <View style={styles.dropdown}>
-                <DropdownButton value={view} options={VIEW_OPTIONS} onChange={setView} />
-              </View>
-            )}
             {active.length > 0 && (
               <IconButton
                 icon={Pause}
@@ -125,7 +119,19 @@ export function DownloadsScreen() {
           <View style={styles.pane}>{body}</View>
         </View>
       ) : (
-        body
+        <>
+          <ChipRow>
+            {VIEW_OPTIONS.map(option => (
+              <Chip
+                key={option.value}
+                label={option.label}
+                selected={view === option.value}
+                onPress={() => setView(option.value)}
+              />
+            ))}
+          </ChipRow>
+          {body}
+        </>
       )}
     </Screen>
   );
@@ -404,7 +410,6 @@ function SavedPages() {
 }
 
 const styles = StyleSheet.create({
-  dropdown: { marginRight: space.sm },
   split: { flex: 1, flexDirection: 'row' },
   pane: { flex: 1 },
   list: { paddingVertical: space.xs, paddingBottom: space.xl },

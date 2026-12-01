@@ -143,6 +143,8 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 
 /** Studio type: Inter, one file per weight (Android picks the face by family, not by fontWeight). */
 export const font = {
+  /** The big title of a screen in the Dock, like Manganova's Library. */
+  display: { fontFamily: 'Inter-Bold', fontSize: 28, lineHeight: 34 },
   appBarTitle: { fontFamily: 'Inter-SemiBold', fontSize: 20, lineHeight: 26 },
   title: { fontFamily: 'Inter-Bold', fontSize: 20, lineHeight: 26 },
   heading: { fontFamily: 'Inter-SemiBold', fontSize: 16, lineHeight: 22 },

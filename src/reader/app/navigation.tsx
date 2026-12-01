@@ -12,6 +12,7 @@ import { AddonsScreen } from '../features/addons/AddonsScreen';
 import { AddSiteScreen } from '../features/addons/AddSiteScreen';
 import { SourceSettingsScreen } from '../features/addons/SourceSettingsScreen';
 import { BrowserScreen } from '../features/browser/BrowserScreen';
+import { HomeScreen } from '../features/home/HomeScreen';
 import { QRScannerScreen } from '../features/browser/QRScannerScreen';
 import { SavedPageScreen } from '../features/browser/SavedPageScreen';
 import { TabsScreen } from '../features/browser/TabsScreen';
@@ -35,14 +36,13 @@ import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { ReadingStatsScreen } from '../features/stats/ReadingStatsScreen';
 import { VerifyScreen } from '../features/verify/VerifyScreen';
 import { useTheme } from '../theme';
-import { useDock } from '../store/useDock';
 import { useAppNavigation, type RootStackParamList, type TabParamList } from './routes';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const TAB_META = {
-  Browser: { label: 'Trang chủ', icon: HomeIcon },
+  Home: { label: 'Trang chủ', icon: HomeIcon },
   Bookmarks: { label: 'Thư viện', icon: LibraryIcon },
   History: { label: 'Lịch sử', icon: HistoryIcon },
   Settings: { label: 'Cài đặt', icon: SettingsIcon },
@@ -51,10 +51,6 @@ const TAB_META = {
 /** Manganova's Dock: four tabs and, in the middle, the search across every source. */
 function ReaderDock({ state, navigation }: BottomTabBarProps) {
   const root = useAppNavigation();
-  const hidden = useDock(s => s.hidden);
-  if (hidden) {
-    return null;
-  }
   return (
     <Dock
       action={{ label: 'Tìm truyện', icon: SearchIcon }}
@@ -84,7 +80,6 @@ const renderDock = (props: BottomTabBarProps) => <ReaderDock {...props} />;
 function Tabs() {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
-  const hidden = useDock(s => s.hidden);
   const rail = width >= 600;
   return (
     <Tab.Navigator
@@ -94,12 +89,12 @@ function Tabs() {
         // Screens end above the floating Dock (or beside the rail on a tablet), so nothing hides under it.
         sceneStyle: {
           backgroundColor: c.bg,
-          paddingLeft: rail && !hidden ? DOCK_RAIL_WIDTH : 0,
-          paddingBottom: rail || hidden ? 0 : DOCK_HEIGHT + DOCK_GAP * 2,
+          paddingLeft: rail ? DOCK_RAIL_WIDTH : 0,
+          paddingBottom: rail ? 0 : DOCK_HEIGHT + DOCK_GAP * 2,
         },
       }}
     >
-      <Tab.Screen name="Browser" component={BrowserScreen} />
+      <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Bookmarks" component={BookmarksScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
@@ -119,6 +114,7 @@ export function RootNavigator() {
       }}
     >
       <Stack.Screen name="Main" component={Tabs} />
+      <Stack.Screen name="Browser" component={BrowserScreen} />
       <Stack.Screen name="Tabs" component={TabsScreen} options={{ animation: 'fade_from_bottom' }} />
       <Stack.Screen name="Downloads" component={DownloadsScreen} />
       <Stack.Screen name="Addons" component={AddonsScreen} />

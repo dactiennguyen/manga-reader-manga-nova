@@ -85,7 +85,7 @@ export function MediaSitesTab() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={[font.caption, { color: c.muted }]}>
-            Mở site để xem danh sách truyện bằng giao diện native.
+            Bấm một site để xem truyện của site đó.
             {notes.length ? ` (${notes.join(', ')})` : ''}
           </Text>
           <View style={styles.actions}>

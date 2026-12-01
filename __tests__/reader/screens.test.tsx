@@ -98,7 +98,9 @@ function seedData() {
 
 type Visit = { [K in keyof RootStackParamList]: [K, RootStackParamList[K]] }[keyof RootStackParamList];
 
+// Home is the first tab, so it renders when the navigator mounts; there is nothing below it to go back to.
 const VISITS: Visit[] = [
+  ['Browser', undefined],
   ['Tabs', undefined],
   ['Bookmarks', { tab: 'media' }],
   ['Bookmarks', { tab: 'web' }],

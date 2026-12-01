@@ -135,7 +135,8 @@ type SettingsActions = {
   set: (patch: Partial<AppSettings>) => void;
   setNovel: (patch: Partial<NovelSettings>) => void;
   updateHomeWidget: (id: HomeWidgetId, patch: Partial<Omit<HomeWidget, 'id'>>) => void;
-  moveHomeWidget: (id: HomeWidgetId, delta: -1 | 1) => void;
+  /** Swaps a widget with its neighbour; with `within`, the next widget of that group (Home or browser). */
+  moveHomeWidget: (id: HomeWidgetId, delta: -1 | 1, within?: readonly HomeWidgetId[]) => void;
   resetHomeWidgets: () => void;
   reset: () => void;
 };
@@ -150,11 +151,14 @@ export const useSettings = create<AppSettings & SettingsActions>()(
         set(state => ({
           homeWidgets: state.homeWidgets.map(w => (w.id === id ? { ...w, ...patch } : w)),
         })),
-      moveHomeWidget: (id, delta) =>
+      moveHomeWidget: (id, delta, within) =>
         set(state => {
           const list = [...state.homeWidgets];
           const from = list.findIndex(w => w.id === id);
-          const to = from + delta;
+          let to = from + delta;
+          while (within && to >= 0 && to < list.length && !within.includes(list[to].id)) {
+            to += delta;
+          }
           if (from < 0 || to < 0 || to >= list.length) {
             return state;
           }

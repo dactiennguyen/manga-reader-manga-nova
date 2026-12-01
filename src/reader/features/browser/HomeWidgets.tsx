@@ -2,18 +2,9 @@ import { Children, useMemo, useState, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAppNavigation } from '../../app/routes';
-import { Cover, CoverOverlays, MangaGridItem, type CoverRibbon } from '../../components/MangaCard';
+import { MangaGridItem } from '../../components/MangaCard';
 import { Dialog, Sheet } from '../../components/Sheet';
-import {
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  CircleHelp,
-  Pencil,
-  Plus,
-  Settings,
-  Trash2,
-} from '../../components/icons';
+import { ChevronDown, ChevronUp, Ellipsis, Info, ListOrdered, Pencil, Plus, Trash2 } from '../../components/icons';
 import { Button, IconButton, ListItem } from '../../components/ui';
 import { displayUrl } from '../../lib/url';
 import { getEngine, type ContentType, type SourceConfig } from '../../sources';
@@ -61,51 +52,57 @@ export function WidgetSection({
 }) {
   const { c } = useTheme();
   const updateHomeWidget = useSettings(s => s.updateHomeWidget);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [limitOpen, setLimitOpen] = useState(false);
   const collapsed = !!widget.collapsed;
+  const fromMenu = (action: () => void) => () => {
+    setMenuOpen(false);
+    action();
+  };
 
+  // Studio section: a heading, "Xem tất cả" when the section has its own screen, and one ⋯ for the rest.
   return (
     <View ref={ref} collapsable={false} style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Pressable
-          onPress={onTitlePress}
-          disabled={!onTitlePress}
-          accessibilityRole={onTitlePress ? 'button' : 'header'}
-          style={({ pressed }) => [styles.titleButton, pressed && styles.pressed]}
-        >
-          <Text numberOfLines={1} style={[styles.sectionTitle, { color: c.text }]}>
-            {title}
-          </Text>
-          {onTitlePress && <ChevronRight size={20} color={c.muted} />}
-        </Pressable>
+        <Text numberOfLines={1} accessibilityRole="header" style={[font.heading, styles.sectionTitle, { color: c.text }]}>
+          {title}
+        </Text>
+        {onTitlePress && !collapsed && (
+          <Pressable
+            onPress={onTitlePress}
+            accessibilityRole="button"
+            accessibilityLabel={`Xem tất cả ${title}`}
+            hitSlop={8}
+            style={({ pressed }) => [styles.seeAll, pressed && styles.pressed]}
+          >
+            <Text style={[font.label, { color: c.accent }]}>Xem tất cả</Text>
+          </Pressable>
+        )}
         <IconButton
-          icon={CircleHelp}
+          icon={collapsed ? ChevronDown : Ellipsis}
           size={20}
-          color={c.muted}
-          onPress={() => setHelpOpen(true)}
-          accessibilityLabel={`Giới thiệu ${title}`}
-          style={styles.headerButton}
-        />
-        <IconButton
-          icon={Settings}
-          size={20}
-          color={c.muted}
-          onPress={() => setLimitOpen(true)}
-          accessibilityLabel={`Số mục hiển thị của ${title}`}
-          style={styles.headerButton}
-        />
-        <IconButton
-          icon={collapsed ? ChevronUp : ChevronDown}
-          size={22}
-          color={c.muted}
-          onPress={() => updateHomeWidget(widget.id, { collapsed: !collapsed })}
-          accessibilityLabel={collapsed ? `Mở rộng ${title}` : `Thu gọn ${title}`}
-          style={styles.headerButton}
+          color={c.textSecondary}
+          onPress={collapsed ? () => updateHomeWidget(widget.id, { collapsed: false }) : () => setMenuOpen(true)}
+          accessibilityLabel={collapsed ? `Mở rộng ${title}` : `Tuỳ chọn ${title}`}
         />
       </View>
       {!collapsed && <View style={[styles.box, flush && styles.flush, { backgroundColor: c.surface }]}>{children}</View>}
 
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title={title}>
+        <ListItem icon={Info} title="Giới thiệu" onPress={fromMenu(() => setHelpOpen(true))} />
+        <ListItem
+          icon={ListOrdered}
+          title="Số mục hiển thị"
+          subtitle={`${widget.limit} mục`}
+          onPress={fromMenu(() => setLimitOpen(true))}
+        />
+        <ListItem
+          icon={ChevronUp}
+          title="Thu gọn"
+          onPress={fromMenu(() => updateHomeWidget(widget.id, { collapsed: true }))}
+        />
+      </Sheet>
       <Dialog
         visible={helpOpen}
         onClose={() => setHelpOpen(false)}
@@ -156,13 +153,13 @@ function TileGrid({ children }: { children: ReactNode }) {
   );
 }
 
-type AddTileProps = { label: string; cover?: boolean; onPress: () => void };
+type AddTileProps = { label: string; onPress: () => void };
 
 function addTiles(count: number, props: AddTileProps) {
   return Array.from({ length: count }, (_, i) => <AddTile key={`add-${i}`} {...props} />);
 }
 
-function AddTile({ label, cover, onPress }: AddTileProps) {
+function AddTile({ label, onPress }: AddTileProps) {
   const { c } = useTheme();
   return (
     <Pressable
@@ -171,7 +168,7 @@ function AddTile({ label, cover, onPress }: AddTileProps) {
       accessibilityLabel={label}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
-      <View style={[cover ? styles.coverAdd : styles.iconTile, styles.addTile, { borderColor: c.border }]}>
+      <View style={[styles.iconTile, styles.addTile, { borderColor: c.border }]}>
         <Plus size={22} color={c.muted} />
       </View>
     </Pressable>
@@ -394,7 +391,6 @@ export function MediaSitesWidget({ widget, tourRef }: { widget: HomeWidget; tour
 
 
 export function BookmarksWidget({ widget, content }: { widget: HomeWidget; content: ContentType }) {
-  const { c } = useTheme();
   const navigation = useAppNavigation();
   const bookmarks = useLibrary(s => s.bookmarks);
   const sort = useLibrary(s => s.sort);
@@ -411,6 +407,10 @@ export function BookmarksWidget({ widget, content }: { widget: HomeWidget; conte
   );
   const novel = content === 'novel';
   const findMore = () => navigation.navigate('MangaSearch');
+  // An empty novel shelf says nothing the manga shelf does not already say.
+  if (novel && !list.length) {
+    return null;
+  }
 
   return (
     <WidgetSection
@@ -418,31 +418,30 @@ export function BookmarksWidget({ widget, content }: { widget: HomeWidget; conte
       title={novel ? 'Tiểu thuyết đã lưu' : 'Truyện tranh đã lưu'}
       help={`${novel ? 'Tiểu thuyết' : 'Truyện tranh'} bạn đã bookmark, dấu ở góc bìa cho biết có chương mới hoặc chương chưa đọc. Mở trang truyện và bấm bookmark để thêm vào đây.`}
       onTitlePress={() => navigation.navigate('Bookmarks', { tab: 'media' })}
+      flush={list.length > 0}
     >
       {list.length ? (
-        <TileGrid>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
           {list.map(b => {
-            const ribbon: CoverRibbon | undefined = b.newChapters ? 'new' : b.unread ? 'unread' : undefined;
+            const info = sourceInfo(b.sourceId);
             return (
-              <Pressable
-                key={b.key}
-                onPress={() =>
-                  navigation.navigate('MangaDetail', { sourceId: b.sourceId, url: b.url, title: b.title, cover: b.cover })
-                }
-                style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-              >
-                <View style={styles.coverTile}>
-                  <Cover uri={b.cover} headers={sourceInfo(b.sourceId)?.headers} blur={!!b.nsfw && !allowNsfw} />
-                  <CoverOverlays ribbon={ribbon} />
-                </View>
-                <Text numberOfLines={2} style={[styles.coverLabel, { color: c.text }]}>
-                  {b.title}
-                </Text>
-              </Pressable>
+              <View key={b.key} style={styles.coverCard}>
+                <MangaGridItem
+                  title={b.title}
+                  subtitle={b.newChapters ? `${b.newChapters} chương mới` : b.unread ? `${b.unread} chưa đọc` : undefined}
+                  cover={b.cover}
+                  headers={info?.headers}
+                  siteLabel={info?.name}
+                  ribbon={b.newChapters ? 'new' : b.unread ? 'unread' : undefined}
+                  blur={!!b.nsfw && !allowNsfw}
+                  onPress={() =>
+                    navigation.navigate('MangaDetail', { sourceId: b.sourceId, url: b.url, title: b.title, cover: b.cover })
+                  }
+                />
+              </View>
             );
           })}
-          {addTiles(gridFill(list.length, limit), { cover: true, label: 'Tìm truyện', onPress: findMore })}
-        </TileGrid>
+        </ScrollView>
       ) : (
         <EmptyHint
           text={
@@ -491,10 +490,9 @@ export function WebBookmarksWidget({ widget, onOpenUrl }: { widget: HomeWidget; 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   section: { gap: space.xs },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.lg, paddingRight: space.sm },
-  titleButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 36 },
-  sectionTitle: { flexShrink: 1, fontSize: 16, lineHeight: 22, fontFamily: 'Inter-SemiBold' },
-  headerButton: { width: 34, height: 34, borderRadius: 17 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.lg, paddingRight: space.xs },
+  sectionTitle: { flex: 1 },
+  seeAll: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.xs },
   // A Studio card: a surface one step lighter than the page, no outline.
   box: {
     marginHorizontal: space.lg,
@@ -515,16 +513,6 @@ const styles = StyleSheet.create({
   },
   addTile: { borderWidth: 1.5, borderStyle: 'dashed' },
   tileLabel: { alignSelf: 'stretch', fontSize: 12, textAlign: 'center' },
-  coverTile: { width: '100%', maxWidth: 120 },
-  coverAdd: {
-    width: '100%',
-    maxWidth: 120,
-    aspectRatio: 2 / 3,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  coverLabel: { alignSelf: 'stretch', fontSize: 11, lineHeight: 14, fontFamily: 'Inter-SemiBold', textAlign: 'center' },
   hList: { padding: space.xs },
   coverCard: { width: 108 },
   siteType: {

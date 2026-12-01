@@ -237,7 +237,7 @@ export function AppDrawer({
 
         <ScrollView style={styles.flex} contentContainerStyle={styles.list} bounces={false}>
           {showOriginal && <DrawerItem icon={Globe} label="Xem trang web gốc" onPress={run('openWeb')} />}
-          {page && <DrawerItem icon={House} label="Trang chủ" onPress={run('home')} />}
+          {page && <DrawerItem icon={House} label="Trang bắt đầu" onPress={run('home')} />}
           <DrawerItem icon={Plus} label="Tab mới" onPress={run('newTab')} />
           <DrawerItem icon={VenetianMask} label="Tab ẩn danh mới" onPress={run('newIncognitoTab')} />
           <DrawerItem icon={ScanQrCode} label="Quét mã QR" onPress={run('qr')} />

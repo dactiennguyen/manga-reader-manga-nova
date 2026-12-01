@@ -217,8 +217,9 @@ const styles = StyleSheet.create({
   },
   selected: { borderWidth: 3 },
   grid: { flex: 1, padding: space.xs + 2 },
-  gridTitle: { marginTop: 6, fontSize: 13, lineHeight: 17, fontFamily: 'Inter-Bold', textAlign: 'center' },
-  gridSubtitle: { fontSize: 11, marginTop: 2, textAlign: 'center' },
+  // Studio card text, as in Manganova's Library grid: left-aligned, title then a muted line.
+  gridTitle: { marginTop: space.sm, fontSize: 14, lineHeight: 18, fontFamily: 'Inter-SemiBold' },
+  gridSubtitle: { fontSize: 12, lineHeight: 16, marginTop: 2, fontFamily: 'Inter-Regular' },
   ribbonWrap: { position: 'absolute', top: 0, left: 0, width: 34, height: 34 },
   ribbon: {
     width: 0,
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.sm,
   },
-  siteText: { color: '#fff', fontSize: 10, fontFamily: 'Inter-Bold' },
+  siteText: { color: '#fff', fontSize: 12, lineHeight: 16, fontFamily: 'Inter-SemiBold' },
   type: {
     position: 'absolute',
     right: 5,
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
   typeText: { color: '#fff', fontSize: 12, fontFamily: 'Inter-Bold' },
   badges: { position: 'absolute', top: 6, left: 6, right: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   badge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.sm },
-  badgeText: { color: '#fff', fontSize: 10, fontFamily: 'Inter-Bold' },
+  badgeText: { color: '#fff', fontSize: 12, lineHeight: 16, fontFamily: 'Inter-SemiBold' },
   list: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm },
   listCover: { width: 64 },
   listBody: { flex: 1, gap: 3, justifyContent: 'center' },

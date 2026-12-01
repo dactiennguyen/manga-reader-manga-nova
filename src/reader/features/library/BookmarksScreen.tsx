@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { RootStackParamList } from '../../app/routes';
 import { Header, Screen } from '../../components/ui';
 import { useLibrary } from '../../store/useLibrary';
-import { LibraryBar, LibrarySheet, libraryLabel, type BookmarkView } from './LibraryFilter';
+import { LibraryChips, type BookmarkView } from './LibraryFilter';
 import { MediaBookmarksTab } from './MediaBookmarksTab';
 import { MediaSitesTab } from './MediaSitesTab';
 import { QuickAccessTab } from './QuickAccessTab';
@@ -24,7 +24,6 @@ export function BookmarksScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'Bookmarks'>>();
   const tabParam = route.params?.tab;
   const [view, setView] = useState<BookmarkView>(() => viewFromParam(tabParam));
-  const [libraryOpen, setLibraryOpen] = useState(false);
 
   useEffect(() => {
     if (tabParam) {
@@ -39,16 +38,10 @@ export function BookmarksScreen() {
       ) : (
         <>
           <Header title="Thư viện" />
-          <LibraryBar label={libraryLabel(view)} onPress={() => setLibraryOpen(true)} />
+          <LibraryChips view={view} onChange={setView} />
           {view === 'web' && <WebBookmarksTab />}
           {view === 'sites' && <MediaSitesTab />}
           {view === 'quick' && <QuickAccessTab />}
-          <LibrarySheet
-            visible={libraryOpen}
-            onClose={() => setLibraryOpen(false)}
-            view={view}
-            onViewChange={setView}
-          />
         </>
       )}
     </Screen>

@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useAppNavigation } from '../../app/routes';
-import { BookOpen, VenetianMask } from '../../components/icons';
+import { Globe, VenetianMask } from '../../components/icons';
 import { useSettings, type HomeWidget } from '../../store/useSettings';
 import { font, radius, space, useTheme } from '../../theme';
 import {
@@ -13,6 +13,8 @@ import {
   WebBookmarksWidget,
 } from './HomeWidgets';
 import type { TourRegister } from './Tour';
+
+const BROWSER_WIDGETS = new Set<HomeWidget['id']>(['quickAccess', 'mediaSites', 'webBookmarks']);
 
 export const HomePage = memo(function BrowserHome({
   incognito,
@@ -59,10 +61,10 @@ export const HomePage = memo(function BrowserHome({
             {incognito ? (
               <VenetianMask size={26} color={c.onIncognito} />
             ) : (
-              <BookOpen size={26} color={c.onPrimaryContainer} />
+              <Globe size={26} color={c.onPrimaryContainer} />
             )}
           </View>
-          <Text numberOfLines={1} style={[styles.appName, { color: c.text }]}>Manganova</Text>
+          <Text numberOfLines={1} style={[styles.appName, { color: c.text }]}>Trình duyệt</Text>
         </View>
         {incognito && (
           <View style={[styles.notice, { backgroundColor: c.incognito }]}>
@@ -74,7 +76,8 @@ export const HomePage = memo(function BrowserHome({
         )}
       </View>
 
-      {widgets.filter(w => w.enabled).map(renderWidget)}
+      {/* Stories live on the app's Home; the browser's start page keeps the web widgets and the saved sites. */}
+      {widgets.filter(w => w.enabled && BROWSER_WIDGETS.has(w.id)).map(renderWidget)}
 
       <Pressable
         onPress={() => navigation.navigate('CustomizeHomepage')}

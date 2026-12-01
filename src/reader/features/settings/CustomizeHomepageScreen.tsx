@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import {
@@ -17,7 +17,19 @@ import {
   Zap,
   type LucideIcon,
 } from '../../components/icons';
-import { Button, Divider, Header, IconButton, ListItem, Screen, Section, Stepper, confirm, toast } from '../../components/ui';
+import {
+  Button,
+  Divider,
+  Header,
+  IconButton,
+  ListItem,
+  Screen,
+  Section,
+  Stepper,
+  StudioSwitch,
+  confirm,
+  toast,
+} from '../../components/ui';
 import { displayUrl } from '../../lib/url';
 import { useBrowser, type QuickAccessItem } from '../../store/useBrowser';
 import { HOME_WIDGET_LIMITS, useSettings, type HomeWidget, type HomeWidgetId } from '../../store/useSettings';
@@ -33,6 +45,22 @@ const WIDGET_INFO: Record<HomeWidgetId, { title: string; icon: LucideIcon }> = {
   novelBookmarks: { title: 'Tiểu thuyết đã lưu', icon: ScrollText },
   webBookmarks: { title: 'Trang đã đánh dấu', icon: Bookmark },
 };
+
+/** Home shows the story widgets; the browser's start page shows the web ones (and the saved sites). */
+const WIDGET_GROUPS: { title: string; footer: string; ids: readonly HomeWidgetId[] }[] = [
+  {
+    title: 'Trang chủ',
+    footer: 'Các mục trên tab Trang chủ, theo thứ tự này.',
+    ids: ['continueReading', 'mediaSites', 'mangaBookmarks', 'novelBookmarks'],
+  },
+  // Saved sites also show on the browser's start page, with the setting above: listing them twice would let a
+  // move in one group reorder the other.
+  {
+    title: 'Trang bắt đầu của trình duyệt',
+    footer: 'Hiện khi mở trình duyệt hoặc tab mới, cùng Site truyện đã lưu theo cài đặt ở trên.',
+    ids: ['quickAccess', 'webBookmarks'],
+  },
+];
 
 const MIN_ITEMS = HOME_WIDGET_LIMITS[0];
 const MAX_ITEMS = HOME_WIDGET_LIMITS[HOME_WIDGET_LIMITS.length - 1];
@@ -92,24 +120,26 @@ export function CustomizeHomepageScreen() {
     <Screen>
       <Header title="Tuỳ chỉnh trang chủ" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Section
-          title="Widget trang chủ"
-          footer="Bật/tắt, sắp xếp và chọn số mục hiển thị cho từng widget."
-        >
-          {homeWidgets.map((widget, index) => (
-            <View key={widget.id}>
-              {index > 0 && <Divider />}
-              <WidgetRow
-                widget={widget}
-                first={index === 0}
-                last={index === homeWidgets.length - 1}
-                onToggle={enabled => updateHomeWidget(widget.id, { enabled })}
-                onLimit={limit => updateHomeWidget(widget.id, { limit })}
-                onMove={delta => moveHomeWidget(widget.id, delta)}
-              />
-            </View>
-          ))}
-        </Section>
+        {WIDGET_GROUPS.map(group => {
+          const list = homeWidgets.filter(w => group.ids.includes(w.id));
+          return (
+            <Section key={group.title} title={group.title} footer={group.footer}>
+              {list.map((widget, index) => (
+                <View key={widget.id}>
+                  {index > 0 && <Divider />}
+                  <WidgetRow
+                    widget={widget}
+                    first={index === 0}
+                    last={index === list.length - 1}
+                    onToggle={enabled => updateHomeWidget(widget.id, { enabled })}
+                    onLimit={limit => updateHomeWidget(widget.id, { limit })}
+                    onMove={delta => moveHomeWidget(widget.id, delta, group.ids)}
+                  />
+                </View>
+              ))}
+            </Section>
+          );
+        })}
         <Button
           title="Khôi phục widget mặc định"
           icon={RotateCcw}
@@ -118,7 +148,7 @@ export function CustomizeHomepageScreen() {
           style={styles.inlineButton}
         />
 
-        <Section title="Truy cập nhanh" footer="Lối tắt hiện ở widget Truy cập nhanh trên trang chủ.">
+        <Section title="Lối tắt Truy cập nhanh" footer="Lối tắt hiện trên trang bắt đầu của trình duyệt.">
           {quickAccess.length === 0 && (
             <Text style={[font.body, styles.emptyText, { color: c.muted }]}>Chưa có lối tắt nào.</Text>
           )}
@@ -194,9 +224,14 @@ function WidgetRow({
     <View style={styles.widget}>
       <View style={styles.widgetHead}>
         <Icon size={20} color={widget.enabled ? c.accent : c.muted} />
-        <Text style={[font.body, styles.flex, { color: c.text }]} numberOfLines={1}>
+        <Text style={[font.body, styles.flex, { color: c.text }]} numberOfLines={2}>
           {info.title}
         </Text>
+        <StudioSwitch value={widget.enabled} onValueChange={onToggle} label={`Hiện ${info.title}`} />
+      </View>
+      <View style={[styles.widgetLimit, !widget.enabled && styles.dimmed]} pointerEvents={widget.enabled ? 'auto' : 'none'}>
+        <Stepper value={widget.limit} min={MIN_ITEMS} max={MAX_ITEMS} step={ITEM_STEP} onChange={onLimit} />
+        <Text style={[font.caption, styles.flex, { color: c.muted }]}>mục</Text>
         <IconButton
           icon={ChevronUp}
           size={20}
@@ -211,17 +246,6 @@ function WidgetRow({
           onPress={() => onMove(1)}
           accessibilityLabel={`Đưa ${info.title} xuống`}
         />
-        <Switch
-          value={widget.enabled}
-          onValueChange={onToggle}
-          trackColor={{ true: c.accent, false: c.border }}
-          thumbColor={Platform.OS === 'android' ? c.surface : undefined}
-          accessibilityLabel={`Hiện ${info.title}`}
-        />
-      </View>
-      <View style={[styles.widgetLimit, !widget.enabled && styles.dimmed]} pointerEvents={widget.enabled ? 'auto' : 'none'}>
-        <Text style={[font.caption, styles.flex, { color: c.muted }]}>Số mục hiển thị</Text>
-        <Stepper value={widget.limit} min={MIN_ITEMS} max={MAX_ITEMS} step={ITEM_STEP} onChange={onLimit} />
       </View>
     </View>
   );
@@ -232,7 +256,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   widget: { paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },
   widgetHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  widgetLimit: { flexDirection: 'row', alignItems: 'center', paddingLeft: 28, paddingBottom: space.xs },
+  widgetLimit: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: 28 },
   dimmed: { opacity: 0.4 },
   rowActions: { flexDirection: 'row' },
   inlineButton: { alignSelf: 'center', marginTop: -space.xs },

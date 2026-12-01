@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
 import { backToBrowser, useAppNavigation } from '../../app/routes';
-import { useDock } from '../../store/useDock';
 import { AppDrawer, useAppDrawerActions, type DrawerAction } from '../../components/AppDrawer';
 import { PreviewSheet } from '../../components/PreviewSheet';
 import { Dialog } from '../../components/Sheet';
@@ -138,14 +137,6 @@ export function BrowserScreen() {
   const pageStats = blockStats[tab.id] ?? ZERO_STATS;
 
   const [editing, setEditing] = useState(false);
-  // The Dock shows on the browser's home page only: a web page or the address bar gets the whole screen.
-  const dockHidden = !showingHome || editing;
-  useFocusEffect(
-    useCallback(() => {
-      useDock.getState().setHidden(dockHidden);
-      return () => useDock.getState().setHidden(false);
-    }, [dockHidden]),
-  );
   const [query, setQuery] = useState('');
   const [find, setFind] = useState<{ tabId: string; result: FindResult } | null>(null);
   const findOpen = !!find && find.tabId === tab.id && !showingHome;
@@ -597,14 +588,7 @@ export function BrowserScreen() {
       showHome(false);
       return true;
     }
-    if (useBrowser.getState().tabs.length > 1) {
-      const id = tab.id;
-      confirm('Bạn đã ở trang đầu của tab này, đóng tab hiện tại?', undefined, {
-        confirmText: 'Đóng tab',
-        destructive: true,
-      }).then(ok => ok && useBrowser.getState().closeTab(id));
-      return true;
-    }
+    // On the start page, Back leaves the browser for the screen below (Home, or the one that opened it).
     return false;
   });
 
@@ -1006,9 +990,11 @@ export function BrowserScreen() {
         actions={[
           {
             label: 'Để sau',
+            // "Later" means not on every visit: the tour stays one tap away in Settings › Xem lại hướng dẫn.
             onPress: () => {
               setTourPrompt(false);
               setPromptDismissed(true);
+              settings.set({ tourDone: true });
             },
           },
           { label: 'Bắt đầu', onPress: startTour, variant: 'primary' },

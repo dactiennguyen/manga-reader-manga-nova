@@ -277,7 +277,7 @@ export function AddSiteScreen() {
             <Info size={20} color={c.accent} />
             <Text style={[font.body, styles.flex, { color: c.textSecondary }]}>
               App sẽ tải trang chủ để nhận diện theme WordPress (Madara hoặc MangaThemesia), tên site, ngôn ngữ và
-              thư mục danh sách truyện. Site dùng đúng theme thì đọc được bằng giao diện native.
+              thư mục danh sách truyện. Site dùng đúng theme thì đọc được bằng giao diện của app.
             </Text>
           </View>
         )}

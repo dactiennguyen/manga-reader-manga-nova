@@ -44,7 +44,7 @@ import { useSources, withCatalog } from '../../store/useSources';
 import { font, space, useTheme } from '../../theme';
 import { BookmarkGrid, type BookmarkSourceInfo } from './BookmarkGrid';
 import { EditGroupDialog, GroupSheet, NewGroupDialog } from './GroupSheet';
-import { LibraryBar, LibrarySheet, libraryLabel, type BookmarkView, type GroupFilter } from './LibraryFilter';
+import { GroupChips, LibraryChips, type BookmarkView, type GroupFilter, type LibraryGroups } from './LibraryFilter';
 import { runLibraryUpdateCheck } from './runUpdateCheck';
 import { refreshUnread, useUpdateCheck } from './updates';
 
@@ -91,7 +91,6 @@ export function MediaBookmarksTab({
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [menuOpen, setMenuOpen] = useState(false);
-  const [libraryOpen, setLibraryOpen] = useState(false);
   const [groupSheet, setGroupSheet] = useState(false);
   const [groupKeys, setGroupKeys] = useState<string[]>([]);
   const [newGroup, setNewGroup] = useState(false);
@@ -258,33 +257,21 @@ export function MediaBookmarksTab({
     }
   };
 
-  const library = (
-    <LibrarySheet
-      visible={libraryOpen}
-      onClose={() => setLibraryOpen(false)}
-      view={content}
-      onViewChange={onViewChange}
-      groups={
-        all.length
-          ? {
-              names: groups,
-              counts: groupCounts,
-              total: all.length,
-              active: activeGroup,
-              onSelect: setGroupFilter,
-              onEdit: setEditingGroup,
-              onNew: () => setNewGroup(true),
-            }
-          : undefined
-      }
-    />
-  );
+  const groupFilter: LibraryGroups = {
+    names: groups,
+    counts: groupCounts,
+    total: all.length,
+    active: activeGroup,
+    onSelect: setGroupFilter,
+    onEdit: setEditingGroup,
+    onNew: () => setNewGroup(true),
+  };
 
   if (!all.length) {
     return (
       <>
-        <Header title="Bookmark" />
-        <LibraryBar label={libraryLabel(content)} onPress={() => setLibraryOpen(true)} />
+        <Header title="Thư viện" />
+        <LibraryChips view={content} onChange={onViewChange} />
         <View style={styles.flex}>
           <EmptyState
             icon={content === 'novel' ? ScrollText : BookOpen}
@@ -305,14 +292,12 @@ export function MediaBookmarksTab({
             style={styles.emptySecondary}
           />
         </View>
-        {library}
+        <NewGroupDialog visible={newGroup} onClose={() => setNewGroup(false)} />
       </>
     );
   }
 
   const sortLabel = SORT_OPTIONS.find(o => o.value === sort)?.label;
-  const filterLabel =
-    activeGroup === null ? libraryLabel(content) : `${libraryLabel(content)} · ${activeGroup || 'Không nhóm'}`;
 
   let header: ReactNode;
   if (selecting) {
@@ -347,9 +332,10 @@ export function MediaBookmarksTab({
   } else {
     header = (
       <Header
-        title="Bookmark"
+        title="Thư viện"
         right={
           <>
+            <IconButton icon={Search} color={c.onAppBar} onPress={() => setSearching(true)} accessibilityLabel="Tìm trong thư viện" />
             <RefreshButton running={update.running} onPress={refresh} />
             <IconButton
               icon={EllipsisVertical}
@@ -367,21 +353,19 @@ export function MediaBookmarksTab({
     <>
       {header}
 
-      <LibraryBar
-        label={filterLabel}
-        onPress={() => setLibraryOpen(true)}
-        right={
-          <>
-            <Text style={[font.caption, { color: c.muted }]}>Sắp xếp</Text>
-            <DropdownButton
-              value={sort}
-              options={SORT_OPTIONS}
-              onChange={setSort}
-              accessibilityLabel={`Sắp xếp: ${sortLabel}`}
-            />
-          </>
-        }
-      />
+      {!selecting && !searching && <LibraryChips view={content} onChange={onViewChange} />}
+      {!selecting && <GroupChips groups={groupFilter} />}
+      <View style={styles.countRow}>
+        <Text style={[font.label, styles.flex, { color: c.textSecondary }]}>
+          {items.length} {CONTENT_NAME[content]}
+        </Text>
+        <DropdownButton
+          value={sort}
+          options={SORT_OPTIONS}
+          onChange={setSort}
+          accessibilityLabel={`Sắp xếp: ${sortLabel}`}
+        />
+      </View>
 
       {update.running && (
         <View style={styles.progress}>
@@ -427,8 +411,7 @@ export function MediaBookmarksTab({
         </View>
       )}
 
-      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="Bookmark">
-        <ListItem title="Tìm trong bookmark" icon={Search} onPress={closeMenuThen(() => setSearching(true))} />
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="Thư viện">
         <ListItem
           title={layout === 'grid' ? 'Xem dạng danh sách' : 'Xem dạng lưới'}
           icon={layout === 'grid' ? List : LayoutGrid}
@@ -444,7 +427,6 @@ export function MediaBookmarksTab({
         <ListItem title="Nhóm mới" icon={FolderPlus} onPress={closeMenuThen(() => setNewGroup(true))} />
       </Sheet>
 
-      {library}
       <GroupSheet visible={groupSheet} onClose={() => setGroupSheet(false)} keys={groupKeys} onApply={applyGroups} />
       <NewGroupDialog visible={newGroup} onClose={() => setNewGroup(false)} />
       <EditGroupDialog
@@ -540,6 +522,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.4 },
   headerSearch: { marginRight: space.sm, minHeight: 42 },
   progress: { paddingHorizontal: space.lg, paddingVertical: space.sm },
+  countRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.lg, paddingRight: space.md },
   emptyFill: { flex: 0, marginTop: space.xl * 2 },
   emptySecondary: { alignSelf: 'center' },
   actionBar: {
