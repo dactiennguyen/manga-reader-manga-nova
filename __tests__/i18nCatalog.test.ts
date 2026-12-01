@@ -14,7 +14,8 @@ function sourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const path = `${dir}/${entry.name}`;
     if (entry.isDirectory()) {
-      return path.endsWith('/core/i18n') ? [] : sourceFiles(path);
+      // The reader app (src/reader) is Vietnamese only, like manga-reader-manga-android, and has no catalog.
+      return path.endsWith('/core/i18n') || path.endsWith('/src/reader') ? [] : sourceFiles(path);
     }
     return /\.tsx?$/.test(entry.name) ? [path] : [];
   });

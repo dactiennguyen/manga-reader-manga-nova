@@ -5,11 +5,31 @@ const layer = (files, patterns) => ({
 
 const group = (names, message) => ({ group: names, message });
 
+const MANGANOVA_ONLY = ['core', 'core/**', 'data', 'data/**', 'state', 'state/**', 'render', 'render/**', 'features/**', 'app/**', 'assets/**'];
+const READER_RULE = 'The reader app only reaches Manganova through src/ui (shared Studio style), src/native, src/mode and the shared QR camera.';
+
 module.exports = {
   root: true,
   extends: '@react-native',
-  ignorePatterns: ['android/', 'docs/', 'src/uniwind-types.d.ts'],
+  ignorePatterns: ['android/', 'docs/', 'dist/', 'src/uniwind-types.d.ts', 'src/reader/addons/builtin.generated.ts'],
   overrides: [
+    // Two apps share the APK (see App.tsx and src/mode/appMode.ts). Manganova never imports the reader.
+    {
+      files: ['src/**'],
+      excludedFiles: ['src/reader/**'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          { patterns: [group(['**/reader', '**/reader/**'], 'Manganova and the reader app stay separate; only App.tsx picks one.')] },
+        ],
+      },
+    },
+    // The reader app reaches Manganova only through src/ui (it wears the Studio style), src/native, src/mode and the shared QR camera.
+    layer(['src/reader/*/*.{ts,tsx}'], [group(MANGANOVA_ONLY.map(dir => `../../${dir}`), READER_RULE)]),
+    layer(['src/reader/*/*/*.{ts,tsx}'], [group(MANGANOVA_ONLY.map(dir => `../../../${dir}`), READER_RULE)]),
+    { files: ['src/reader/lib/base64.ts', 'src/reader/lib/id.ts', 'src/reader/lib/sha256.ts'], rules: { 'no-bitwise': 'off' } },
+    { files: ['src/reader/addons/registry.ts', '__tests__/reader/browserScripts.test.ts'], rules: { 'no-new-func': 'off' } },
+    { files: ['__tests__/reader/browserScripts.test.ts'], rules: { 'no-script-url': 'off' } },
     layer(
       ['src/core/**'],
       [

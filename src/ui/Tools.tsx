@@ -14,13 +14,16 @@ export const PANEL_SHADOW = '0 6px 20px rgba(0,0,0,0.35)';
 
 export type DockItem = { key: string; label: string; icon: IconGlyph; selected: boolean; onPress: () => void };
 
+/** The raised button in the middle of the Dock. Manganova's is "New story"; another app can name its own. */
+export type DockAction = { label: string; icon: IconGlyph };
+
 export function useDockInset(): number {
   const { width } = useWindowDimensions();
   return width >= 600 ? 0 : DOCK_HEIGHT + DOCK_GAP * 2;
 }
 
 /** The floating tab bar. At 600dp and wider it becomes a rail on the left. */
-export function Dock({ items, onCreate }: { items: DockItem[]; onCreate: () => void }) {
+export function Dock({ items, onCreate, action }: { items: DockItem[]; onCreate: () => void; action?: DockAction }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const rail = width >= 600;
@@ -45,12 +48,12 @@ export function Dock({ items, onCreate }: { items: DockItem[]; onCreate: () => v
   const create = (
     <Pressable
       key="create"
-      accessibilityLabel={t('New story')}
+      accessibilityLabel={action?.label ?? t('New story')}
       hapticOnPress
       onPress={onCreate}
       className="h-12 w-12 items-center justify-center overflow-hidden rounded-lg bg-accent"
     >
-      <Icon icon={PlusIcon} size={ICON.lg} color="on-accent" weight="bold" />
+      <Icon icon={action?.icon ?? PlusIcon} size={ICON.lg} color="on-accent" weight="bold" />
     </Pressable>
   );
   if (rail) {

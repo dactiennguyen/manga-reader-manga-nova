@@ -11,7 +11,10 @@ src/
 ├── ui/         Bộ thành phần Studio và theme
 ├── features/   Màn hình, mỗi nhóm một thư mục
 ├── native/     Gọi TurboModule
-└── app/        Điểm ghép: khởi động, điều hướng, nối port với adapter
+├── app/        Điểm ghép: khởi động, điều hướng, nối port với adapter
+├── mode/       appMode.ts: biến APP_MODE chọn chạy Manganova hay app đọc truyện
+└── reader/     App đọc truyện bằng addon, tách hẳn khỏi Manganova (xem 24-app-doc-truyen.md)
+App.tsx         Đọc mode rồi nạp đúng một app: src/app hoặc src/reader
 specs/          Khai báo TurboModule
 android/        Kotlin
 ```
@@ -26,7 +29,8 @@ Quy tắc phụ thuộc:
 | `state` | `core` | `data` trực tiếp. Đi qua port |
 | `ui` | `core` (chỉ kiểu) | `state`, `data`, `render`, `features` |
 | `features` | `core`, `state`, `render`, `ui`, `native` | `data`, `@op-engineering/op-sqlite` |
-| `app` | Tất cả | |
+| `app` | Tất cả trừ `reader` | `reader` |
+| `reader` | Chính nó, `ui`, `native`, `mode` (và `ScanCamera` của Nearby) | `core`, `data`, `state`, `render`, `features`, `app`. Manganova cũng không import `reader` |
 
 Mỗi thư mục có khối `no-restricted-imports` trong `.eslintrc.js`, nên CI báo lỗi khi vi phạm. Ngoài ra thêm luật chặn mã màu dạng `#...`, `fontFamily`, `fontSize` số trong `src/features`, trừ các file bảng màu vẽ khai báo riêng.
 

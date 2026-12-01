@@ -47,3 +47,90 @@ jest.mock('react-native-iap', () => ({
   purchaseUpdatedListener: jest.fn(() => ({ remove: jest.fn() })),
   purchaseErrorListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
+
+
+// ---- Reader app (src/reader): native modules it uses, as mocked in manga-reader-manga-android. ----
+jest.mock('react-native-mmkv', () => ({
+  createMMKV: () => {
+    const map = new Map();
+    return {
+      set: (key, value) => map.set(key, value),
+      getString: key => (typeof map.get(key) === 'string' ? map.get(key) : undefined),
+      getNumber: key => (typeof map.get(key) === 'number' ? map.get(key) : undefined),
+      getBoolean: key => (typeof map.get(key) === 'boolean' ? map.get(key) : undefined),
+      contains: key => map.has(key),
+      remove: key => map.delete(key),
+      getAllKeys: () => [...map.keys()],
+      clearAll: () => map.clear(),
+    };
+  },
+}));
+
+jest.mock('react-native-webview', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const WebView = React.forwardRef((props, ref) => {
+    React.useImperativeHandle(ref, () => ({
+      reload: jest.fn(),
+      goBack: jest.fn(),
+      goForward: jest.fn(),
+      stopLoading: jest.fn(),
+      injectJavaScript: jest.fn(),
+      requestFocus: jest.fn(),
+    }));
+    return React.createElement(View, { testID: props.testID });
+  });
+  return { __esModule: true, default: WebView, WebView };
+});
+
+jest.mock('@dr.pogodin/react-native-fs', () => ({
+  DocumentDirectoryPath: '/doc',
+  CachesDirectoryPath: '/cache',
+  DownloadDirectoryPath: '/download',
+  TemporaryDirectoryPath: '/tmp',
+  exists: jest.fn(async () => false),
+  mkdir: jest.fn(async () => {}),
+  readFile: jest.fn(async () => ''),
+  writeFile: jest.fn(async () => {}),
+  unlink: jest.fn(async () => {}),
+  readDir: jest.fn(async () => []),
+  stat: jest.fn(async () => ({ size: 0 })),
+  copyFile: jest.fn(async () => {}),
+  stopDownload: jest.fn(),
+  scanFile: jest.fn(async () => []),
+  downloadFile: jest.fn(() => ({
+    jobId: 1,
+    promise: Promise.resolve({ jobId: 1, statusCode: 200, bytesWritten: 0 }),
+  })),
+}));
+
+jest.mock('@preeternal/react-native-cookie-manager', () => ({
+  __esModule: true,
+  default: {
+    clearAll: jest.fn(async () => true),
+    get: jest.fn(async () => ({})),
+    getAsArray: jest.fn(async () => []),
+    clearByName: jest.fn(async () => true),
+    flush: jest.fn(async () => {}),
+  },
+}));
+
+jest.mock('@react-native-clipboard/clipboard', () => ({
+  __esModule: true,
+  default: { setString: jest.fn(), getString: jest.fn(async () => '') },
+}));
+
+jest.mock('@react-native-documents/picker', () => ({
+  pick: jest.fn(async () => []),
+  keepLocalCopy: jest.fn(async () => []),
+  saveDocuments: jest.fn(async () => []),
+  types: { json: 'application/json', allFiles: '*/*' },
+  errorCodes: { OPERATION_CANCELED: 'OPERATION_CANCELED' },
+  isErrorWithCode: () => false,
+}));
+
+// The reader's QR screen uses Manganova's ScanCamera, which pulls in vision-camera (Nitro) and Skia on import.
+jest.mock('./src/features/nearby/scan/ScanCamera', () => ({
+  ScanCamera: () => null,
+  useBackCamera: () => null,
+}));

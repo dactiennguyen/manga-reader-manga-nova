@@ -31,6 +31,7 @@ Cập nhật: 2026-11-07. Code nguồn: `/Users/phong/Desktop/PHONG/manga-reader
 | 21 | [Bài tập vẽ có hướng dẫn](21-bai-tap-ve.md) | 6 khóa, 18 bài đồ nét cho người mới: màn hình, cách chấm điểm, nối với chuỗi ngày vẽ và điểm Studio |
 | 22 | [Thư viện tham khảo](22-thu-vien-tham-khao.md) | Bảng ghim ảnh theo nhân vật, bối cảnh, tư thế; cửa sổ nổi khi vẽ; bảng SQLite, thư mục `refs/`, file `.manganova` |
 | 23 | [Lịch sáng tác và hạn chót](23-lich-sang-tac.md) | Hạn chót cho từng chương, chia trang theo ngày, lịch tháng, tổng kết tuần, nhắc theo kế hoạch |
+| 24 | [App đọc truyện (mode reader)](24-app-doc-truyen.md) | Bản Android chạy được 2 app: Manganova và app đọc manga bằng addon chép từ `manga-reader-manga-android`. State chuyển mode, code tách ở `src/reader`, không có nội dung 18+ |
 | | [Google Play](google-play/README.md) | Ảnh, mô tả, việc phải xong trước khi nộp |
 | | [Hướng dẫn điền Play Console](google-play/huong-dan-dien.html) | Từng ô trong Play Console điền gì |
 | | [App Store](app-store/README.md) | Ảnh iPhone 6.9", 6.3" và iPad 13", mô tả, việc phải xong trước khi nộp lên Apple |
