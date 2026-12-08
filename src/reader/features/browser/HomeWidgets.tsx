@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from '../../components/icons';
 import { Button, IconButton, ListItem } from '../../components/ui';
+import { Skeleton } from '../../components/motion';
 import { isChallengeError } from '../../lib/http';
 import { displayUrl } from '../../lib/url';
 import { getEngine, hasEngine, type ContentType, type SourceConfig } from '../../sources';
@@ -461,8 +462,8 @@ function FeedSection({
         <View style={styles.skeletonRow}>
           {[0, 1, 2, 3].map(i => (
             <View key={i} style={styles.coverCard}>
-              <View style={[styles.skeletonCover, { backgroundColor: c.surfaceAlt }]} />
-              <View style={[styles.skeletonLine, { backgroundColor: c.surfaceAlt }]} />
+              <Skeleton style={styles.skeletonCover} />
+              <Skeleton style={styles.skeletonLine} />
             </View>
           ))}
         </View>

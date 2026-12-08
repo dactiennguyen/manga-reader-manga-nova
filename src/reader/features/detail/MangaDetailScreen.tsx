@@ -28,7 +28,8 @@ import { ErrorView } from '../../components/ErrorView';
 import { MangaGridItem } from '../../components/MangaCard';
 import { PreviewSheet } from '../../components/PreviewSheet';
 import { BookOpen, CirclePlay, Lock, SearchX } from '../../components/icons';
-import { EmptyState, Fab, Header, LoadingView, Screen, toast } from '../../components/ui';
+import { SkeletonRows } from '../../components/motion';
+import { EmptyState, Fab, Header, Screen, toast } from '../../components/ui';
 import { getEngine, mangaKey } from '../../sources';
 import type { Chapter, Genre, MangaItem, SourceConfig } from '../../sources/types';
 import { getProgress, useProgress } from '../../store/progress';
@@ -407,15 +408,14 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
       <EmptyState
         icon={Lock}
         title="Nội dung 18+"
-        message="Bật hiển thị nội dung 18+ và xác nhận đủ tuổi trong Cài đặt để xem danh sách chương."
-        action={{ label: 'Mở Cài đặt', onPress: () => navigation.navigate('Settings') }}
+        message="Manganova không mở truyện dành cho người lớn."
         style={styles.inline}
       />
     );
   } else if (!detail && error) {
     empty = <ErrorView error={error} onRetry={retry} url={params.url} style={styles.inline} />;
   } else if (!detail) {
-    empty = loading ? <LoadingView label="Đang tải danh sách chương…" style={styles.inline} /> : null;
+    empty = loading ? <SkeletonRows label="Đang tải danh sách chương…" /> : null;
   } else if (!chapters.length) {
     empty = (
       <EmptyState

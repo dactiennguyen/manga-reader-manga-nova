@@ -46,6 +46,7 @@ import {
   SearchField,
   TabBar,
 } from '../../components/ui';
+import { SkeletonGrid } from '../../components/motion';
 import { isChallengeError } from '../../lib/http';
 import { getEngine, mangaKey } from '../../sources';
 import type { Genre, ListSort, MangaItem, SourceConfig } from '../../sources/types';
@@ -359,7 +360,12 @@ function CatalogBody({
       />
     );
   } else if (list.status !== 'ready') {
-    content = <LoadingView label={query ? `Đang tìm "${query}"…` : 'Đang tải danh sách truyện…'} />;
+    const label = query ? `Đang tìm "${query}"…` : 'Đang tải danh sách truyện…';
+    content = grid ? (
+      <SkeletonGrid columns={columns} rows={4} label={label} style={styles.gridContent} />
+    ) : (
+      <LoadingView label={label} />
+    );
   } else {
     content = (
       <FlashList

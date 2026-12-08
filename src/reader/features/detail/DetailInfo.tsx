@@ -114,7 +114,7 @@ export function DetailInfo(props: Props) {
     detail && !locked ? (
       <>
         {!!detail.status && <Field label="Trạng thái" value={detail.status} first />}
-        {!!detail.views && <Field label="Lượt xem" value={detail.views} first={!detail.status} />}
+        {!!detail.views && <Field label="Độ phổ biến" value={detail.views} first={!detail.status} />}
         {!!updated && <Field label="Cập nhật" value={updated} first={!detail.status && !detail.views} />}
         {detail.rating !== undefined && detail.rating > 0 && (
           <Field label="Đánh giá" first={!detail.status && !detail.views && !updated}>

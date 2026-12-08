@@ -6,6 +6,8 @@ import { BookmarkDialog } from '../../src/reader/features/detail/BookmarkDialog'
 import { GroupSheet } from '../../src/reader/features/library/GroupSheet';
 import { useLibrary } from '../../src/reader/store/useLibrary';
 
+jest.mock('react-native-reanimated', () => require('./helpers/reanimated'));
+
 const add = (key: string, groups: string[]) =>
   useLibrary.getState().addBookmark({ key, sourceId: 's', url: key, title: key, content: 'manga', groups });
 

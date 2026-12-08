@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { ArrowLeft, Check, ChevronRight, Search, X } from './icons';
-import { useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   PanResponder,
@@ -16,12 +16,21 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import Animated, {
+  FadeInDown,
+  ZoomIn,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { toast as studioToast } from '../../ui/Toast';
 
 import { FAB_SHADOW, font, onBadge, radius, space, useTheme } from '../theme';
 import type { LucideIcon } from './icons';
+import { MOTION, PressableScale } from './motion';
 
 /** A short message in Manganova's snackbar (ToastHost in AppRoot), above the Dock when it shows. */
 export function toast(message: string): void {
@@ -229,18 +238,16 @@ export function Button({
     danger: { bg: c.dangerSoft, fg: c.danger, border: c.dangerSoft },
   }[variant];
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityRole="button"
-      style={({ pressed }) => [
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
+      style={[
         styles.button,
         small && styles.buttonSmall,
-        {
-          backgroundColor: palette.bg,
-          borderColor: palette.border,
-          opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
-        },
+        { backgroundColor: palette.bg, borderColor: palette.border },
+        disabled && styles.buttonDisabled,
         style,
       ]}
     >
@@ -252,7 +259,7 @@ export function Button({
       <Text numberOfLines={1} style={[font.label, { color: palette.fg }]}>
         {title}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -272,19 +279,16 @@ export function Fab({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => [
-        styles.fab,
-        { backgroundColor: c.accent, bottom: insets.bottom + 20, opacity: pressed ? 0.85 : 1, boxShadow: FAB_SHADOW },
-        style,
-      ]}
+      scaleTo={0.92}
+      style={[styles.fab, { backgroundColor: c.accent, bottom: insets.bottom + 20, boxShadow: FAB_SHADOW }, style]}
     >
       <Icon size={24} color={c.onAccent} fill={c.onAccent} />
       {!!label && <Text style={[font.label, { color: c.onAccent }]}>{label}</Text>}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -309,20 +313,18 @@ export function Chip({
   const { c } = useTheme();
   const fg = selected ? c.onAccent : c.textSecondary;
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [
-        styles.chip,
-        { backgroundColor: selected ? c.accent : c.surfaceAlt },
-        { opacity: pressed ? 0.8 : 1 },
-        style,
-      ]}
+      scaleTo={0.94}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      style={[styles.chip, { backgroundColor: selected ? c.accent : c.surfaceAlt }, style]}
     >
       {Icon && <Icon size={16} color={fg} fill={selected ? fg : undefined} />}
       <Text style={[styles.chipLabel, { color: fg }]}>{label}</Text>
       {count !== undefined && <Text style={[font.caption, { color: selected ? c.onAccent : c.muted }]}>{count}</Text>}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -733,6 +735,19 @@ export function StudioSwitch({
   label: string;
 }) {
   const { c } = useTheme();
+  const on = useSharedValue(value ? 1 : 0);
+  useEffect(() => {
+    on.value = withTiming(value ? 1 : 0, { duration: MOTION.fast });
+  }, [value, on]);
+  const { accent, controlBorder, onAccent, muted } = c;
+  const track = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(on.value, [0, 1], ['transparent', accent]),
+    borderColor: interpolateColor(on.value, [0, 1], [controlBorder, accent]),
+  }));
+  const knob = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(on.value, [0, 1], [muted, onAccent]),
+    transform: [{ translateX: on.value * SWITCH_TRAVEL }],
+  }));
   return (
     <Pressable
       accessibilityRole="switch"
@@ -741,25 +756,24 @@ export function StudioSwitch({
       disabled={disabled}
       hitSlop={10}
       onPress={() => onValueChange(!value)}
-      style={[
-        styles.switchTrack,
-        value
-          ? { alignItems: 'flex-end', backgroundColor: c.accent, borderColor: c.accent }
-          : { alignItems: 'flex-start', borderColor: c.controlBorder },
-        disabled && styles.disabled,
-      ]}
     >
-      <View style={[styles.switchKnob, { backgroundColor: value ? c.onAccent : c.muted }]} />
+      <Animated.View style={[styles.switchTrack, track, disabled && styles.disabled]}>
+        <Animated.View style={[styles.switchKnob, knob]} />
+      </Animated.View>
     </Pressable>
   );
 }
 
+/** Track 48 less its 1dp borders, 2dp padding and the 20dp knob. */
+const SWITCH_TRAVEL = 48 - 2 - 4 - 20;
+
 export function ProgressBar({ value, color }: { value: number; color?: string }) {
   const { c } = useTheme();
   const pct = `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` as const;
+  const fill = useAnimatedStyle(() => ({ width: withTiming(pct, { duration: MOTION.base }) }), [pct]);
   return (
     <View style={[styles.progressTrack, { backgroundColor: c.surfaceAlt }]}>
-      <View style={[styles.progressFill, { width: pct, backgroundColor: color ?? c.accent }]} />
+      <Animated.View style={[styles.progressFill, { backgroundColor: color ?? c.accent }, fill]} />
     </View>
   );
 }
@@ -794,16 +808,19 @@ export function EmptyState({
 }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.empty, style]}>
+    <Animated.View entering={FadeInDown.duration(MOTION.slow)} style={[styles.empty, style]}>
       {Icon && (
-        <View style={[styles.emptyIcon, { backgroundColor: c.accentSoft }]}>
+        <Animated.View
+          entering={ZoomIn.delay(80).springify().damping(14)}
+          style={[styles.emptyIcon, { backgroundColor: c.accentSoft }]}
+        >
           <Icon size={32} color={c.accent} />
-        </View>
+        </Animated.View>
       )}
       <Text style={[font.heading, styles.center, { color: c.text }]}>{title}</Text>
       {!!message && <Text style={[font.label, styles.center, { color: c.textSecondary }]}>{message}</Text>}
       {action && <Button title={action.label} icon={action.icon} onPress={action.onPress} style={styles.emptyAction} />}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -911,6 +928,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     overflow: 'hidden',
   },
+  buttonDisabled: { opacity: 0.45 },
   buttonSmall: { minHeight: 36, paddingHorizontal: space.md, gap: 6 },
   fab: {
     position: 'absolute',
@@ -995,7 +1013,15 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth },
   progressTrack: { height: 6, borderRadius: 3, overflow: 'hidden', marginTop: 6 },
   progressFill: { height: 6, borderRadius: 3 },
-  switchTrack: { width: 48, height: 28, borderRadius: 14, borderWidth: 1, paddingHorizontal: 2, justifyContent: 'center' },
+  switchTrack: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 2,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+  },
   switchKnob: { width: 20, height: 20, borderRadius: 10 },
   badge: {
     minWidth: 20,

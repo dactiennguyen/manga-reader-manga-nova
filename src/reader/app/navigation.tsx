@@ -2,6 +2,7 @@ import { createBottomTabNavigator, type BottomTabNavigationProp } from '@react-n
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useWindowDimensions } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { DOCK_RAIL_WIDTH } from '../../ui/tokens';
 import { HistoryIcon, HomeIcon, LibraryIcon, SearchIcon, SettingsIcon } from '../../ui/icons';
@@ -98,11 +99,14 @@ function Tabs() {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
   const rail = width >= 600;
+  const reduced = useReducedMotion();
   return (
     <Tab.Navigator
       tabBar={noTabBar}
       screenOptions={{
         headerShown: false,
+        // The Dock's tabs slide the page a little in the direction of the tab, unless motion is reduced.
+        animation: reduced ? 'none' : 'shift',
         // Lists run under the floating Dock and leave room below their last row (useDockList). On a tablet the
         // screens sit beside the rail.
         sceneStyle: { backgroundColor: c.bg, paddingLeft: rail ? DOCK_RAIL_WIDTH : 0 },

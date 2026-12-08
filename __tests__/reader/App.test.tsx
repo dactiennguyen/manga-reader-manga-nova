@@ -4,6 +4,7 @@ import App from '../../App';
 import { setAppMode } from '../../src/mode/appMode';
 
 // The reader wears Manganova's Studio components (src/ui), mocked here the way Manganova's own screen tests do.
+jest.mock('react-native-reanimated', () => require('./helpers/reanimated'));
 jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
 jest.mock('uniwind', () => ({
   useCSSVariable: () => '#000000',
@@ -35,4 +36,5 @@ test('ở mode reader, khởi động vào trình duyệt với trang chủ', as
   await ReactTestRenderer.act(async () => {
     renderer.unmount();
   });
-});
+  // The whole app loads here; under a full parallel run that alone can pass Jest's 5 second default.
+}, 20000);

@@ -18,6 +18,7 @@ import { useStats } from '../../src/reader/store/useStats';
 import { mockFetch } from './helpers/mockFetch';
 
 // The reader wears Manganova's Studio components (src/ui), mocked here the way Manganova's own screen tests do.
+jest.mock('react-native-reanimated', () => require('./helpers/reanimated'));
 jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
 jest.mock('uniwind', () => ({
   useCSSVariable: () => '#000000',

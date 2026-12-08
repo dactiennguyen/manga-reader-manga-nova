@@ -64,6 +64,13 @@ Màn hình, tính năng và chữ (tiếng Việt) giữ như repo cũ; phần n
 - **Màu, chữ, bo góc**: `src/reader/theme/index.ts` giữ tên token cũ (`c.bg`, `c.accent`, `font.body`, …) nhưng giá trị là token Studio trong `global.css`, cả sáng lẫn tối. Chữ là Inter, mỗi độ đậm một file. Thẻ truyện: chữ căn trái, tối thiểu 12dp.
 - **Icon**: `src/reader/components/icons.tsx` giữ tên kiểu Lucide nhưng vẽ bằng Phosphor qua `src/ui/icons.ts`. Không còn font MaterialIcons.
 - **Component chung** (`src/reader/components/ui.tsx`): Header, Button, Chip, Segmented, ListItem, Section, công tắc, ô nhập, EmptyState theo số đo Studio (vùng chạm 48dp, chip đặc khi chọn, thẻ `surface` không viền).
+- **Chuyển động** (`src/reader/components/motion.tsx`, chạy bằng Reanimated): bộ hiệu ứng ngắn dùng chung, không nảy quá một nhịp. Bật giảm chuyển động trong máy thì mọi hiệu ứng xong ngay.
+  - `PressableScale`: nút, chip, nút nổi và thẻ truyện lún nhẹ khi giữ rồi bật lại (thay cho kiểu mờ đi).
+  - `FadeImage`: ảnh bìa hiện dần khi tải xong, kể cả trong ô FlashList được dùng lại. Ảnh trang truyện trong trình đọc cố ý không làm mờ dần, để lật trang không bị chậm.
+  - `Pop`: icon nảy lên một nhịp khi chuyển sang bật (Lưu bookmark, công cụ trong trình đọc), không nảy lúc mới mở màn.
+  - `Skeleton`, `SkeletonGrid`, `SkeletonRows`: khối chờ nhịp thở thay cho vòng quay, ở lưới truyện của site, kệ "Mới trên <site>" và danh sách chương.
+  - Công tắc trượt núm và đổi màu, thanh tiến độ chạy tới giá trị mới, EmptyState hiện lên từ dưới với icon phóng ra. Bốn tab trong Dock chuyển bằng hiệu ứng `shift`.
+  - Test màn hình dùng mock chung `__tests__/reader/helpers/reanimated.js`.
 - Tên route cũ giữ nguyên; `NavigationContainer` bật `navigationInChildEnabled` nên `navigate('History')` từ bất kỳ màn nào vẫn sang đúng tab.
 - Theme sáng/tối theo cài đặt của app đọc truyện, truyền thẳng cho `Uniwind.setTheme` (kể cả `'system'`).
 - Giữ nguyên có chủ ý: lớp phủ tối của trình đọc manga và các nền giấy đọc novel do người dùng chọn.

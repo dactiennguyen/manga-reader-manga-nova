@@ -1,9 +1,10 @@
 import { memo, useMemo, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { withUserAgent } from '../lib/http';
 import { font, radius, space, useTheme } from '../theme';
 import { BadgeAlert, BookOpen, ImageOff } from './icons';
+import { FadeImage, PressableScale } from './motion';
 
 type CoverProps = {
   uri?: string;
@@ -22,7 +23,7 @@ function CoverView({ uri, headers, style, blur }: CoverProps) {
   return (
     <View style={[styles.cover, { backgroundColor: c.skeleton }, style]}>
       {uri && !failed ? (
-        <Image
+        <FadeImage
           source={source}
           style={StyleSheet.absoluteFill}
           resizeMode="cover"
@@ -119,10 +120,12 @@ function GridItem({
 }: CardProps) {
   const { c } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [styles.grid, { opacity: pressed ? 0.75 : dimmed ? 0.55 : 1 }]}
+      scaleTo={0.96}
+      accessibilityRole="button"
+      style={[styles.grid, dimmed && styles.dimmed]}
     >
       <View>
         <Cover uri={cover} headers={headers} blur={blur} style={selected && [styles.selected, { borderColor: c.accent }]} />
@@ -136,7 +139,7 @@ function GridItem({
           {subtitle}
         </Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -216,6 +219,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   selected: { borderWidth: 3 },
+  dimmed: { opacity: 0.55 },
   grid: { flex: 1, padding: space.xs + 2 },
   // Studio card text, as in Manganova's Library grid: left-aligned, title then a muted line.
   gridTitle: { marginTop: space.sm, fontSize: 14, lineHeight: 18, fontFamily: 'Inter-SemiBold' },

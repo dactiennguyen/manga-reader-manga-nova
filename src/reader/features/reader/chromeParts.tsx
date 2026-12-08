@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Sun, SunDim, type LucideIcon } from '../../components/icons';
+import { Pop } from '../../components/motion';
 import { darkPalette, radius, space } from '../../theme';
 import { BRIGHTNESS_RANGE, useReaderBrightness } from './readerBrightness';
 import { useStoreValue, type ValueStore } from './valueStore';
@@ -86,7 +87,9 @@ export function ChromeButton({
       android_ripple={RIPPLE}
       style={[styles.button, disabled && styles.disabled, style]}
     >
-      <Icon size={size} color={color} fill={filled ? color : undefined} strokeWidth={2} />
+      <Pop on={!!filled}>
+        <Icon size={size} color={color} fill={filled ? color : undefined} strokeWidth={2} />
+      </Pop>
     </Pressable>
   );
 }

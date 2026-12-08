@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppNavigation } from '../../app/routes';
 import { Sheet } from '../../components/Sheet';
 import type { LucideIcon } from '../../components/icons';
+import { Pop } from '../../components/motion';
 import { Divider, ListItem } from '../../components/ui';
 import { displayUrl } from '../../lib/url';
 import { font, useTheme } from '../../theme';
@@ -54,7 +55,9 @@ export function ToolButton({
       android_ripple={{ color: c.border, borderless: true, radius: 24 }}
       style={[styles.tool, disabled && styles.disabled, style]}
     >
-      <Icon size={label ? 22 : 24} color={tint} fill={filled ? tint : 'none'} />
+      <Pop on={!!filled}>
+        <Icon size={label ? 22 : 24} color={tint} fill={filled ? tint : 'none'} />
+      </Pop>
       {!!label && (
         <Text numberOfLines={1} style={[font.caption, styles.toolLabel, { color: tint }]}>
           {label}
