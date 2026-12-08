@@ -88,6 +88,7 @@ export function AddressBar({
   onNewTab,
   onMenuPress,
   registerTour,
+  docked = false,
   wide,
   ref,
 }: {
@@ -111,6 +112,8 @@ export function AddressBar({
   onNewTab: () => void;
   onMenuPress: () => void;
   registerTour: TourRegister;
+  /** The menu and the tab count are in the Dock, so the bar keeps only the address field. */
+  docked?: boolean;
   wide?: WideControls;
   ref?: Ref<AddressBarHandle>;
 }) {
@@ -167,7 +170,7 @@ export function AddressBar({
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: bg }}>
       <View style={styles.bar}>
-        {!editing && (
+        {!editing && !docked && (
           <View style={styles.leading}>
             <View ref={registerTour('menu')} collapsable={false}>
               <IconButton icon={Menu} color={fg} onPress={onMenuPress} accessibilityLabel="Menu" />
@@ -202,7 +205,7 @@ export function AddressBar({
         <View
           ref={registerTour('address')}
           collapsable={false}
-          style={[styles.field, editing && styles.fieldEditing, { backgroundColor: fieldBg }]}
+          style={[styles.field, (editing || docked) && styles.fieldEditing, { backgroundColor: fieldBg }]}
         >
           <View ref={setLeadingRef} collapsable={false}>
             {showSite ? (
@@ -220,7 +223,10 @@ export function AddressBar({
                   <SlidersHorizontal size={20} color={addon === 'source' ? c.addon : fg} />
                 )}
                 {addon === 'source' && !addonBusy && (
-                  <View pointerEvents="none" style={[styles.puzzleBadge, { backgroundColor: c.addon, borderColor: bg }]}>
+                  <View
+                    pointerEvents="none"
+                    style={[styles.puzzleBadge, { backgroundColor: c.addon, borderColor: bg }]}
+                  >
                     <Puzzle size={9} color="#FFFFFF" />
                   </View>
                 )}
@@ -297,13 +303,15 @@ export function AddressBar({
                 accessibilityLabel={wide.bookmarked ? 'Sửa bookmark' : 'Bookmark trang này'}
               />
             )}
-            <TabCountButton
-              ref={registerTour('tabs')}
-              count={tabCount}
-              incognito={incognito}
-              onPress={onTabsPress}
-              onLongPress={onNewTab}
-            />
+            {!docked && (
+              <TabCountButton
+                ref={registerTour('tabs')}
+                count={tabCount}
+                incognito={incognito}
+                onPress={onTabsPress}
+                onLongPress={onNewTab}
+              />
+            )}
           </>
         )}
       </View>

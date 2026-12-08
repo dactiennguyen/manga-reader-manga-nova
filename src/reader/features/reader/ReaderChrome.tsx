@@ -1,45 +1,48 @@
-import { memo, useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { memo, useEffect, useState, type ReactNode } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
 import {
   ArrowLeft,
   ArrowLeftRight,
-  ArrowUpDown,
   Bookmark,
-  CircleChevronDown,
+  Columns2,
   Download,
+  Ellipsis,
+  GalleryHorizontal,
   GalleryThumbnails,
+  GalleryVertical,
+  Gauge,
   Hand,
   List,
   Pause,
   Play,
+  RectangleVertical,
   ScreenLockLandscape,
   ScreenLockPortrait,
   ScreenRotation,
-  Settings,
+  SkipBack,
+  SkipForward,
   SplitScreen,
-  Square,
   Sun,
+  type LucideIcon,
 } from '../../components/icons';
 import type { OrientationLock } from '../../lib/screen';
 import type { DownloadStatus } from '../../store/useDownloads';
 import { useReaderSettings, type ViewMode } from '../../store/useReaderSettings';
-import { radius, space } from '../../theme';
+import { darkPalette, radius, space } from '../../theme';
+import { PANEL_SHADOW } from '../../../ui/Tools';
 import {
   BrightnessSlider,
   CHROME_ACCENT,
-  CHROME_FG,
-  CHROME_SCRIM,
   ChromeButton,
   ChromeSlider,
   ProgressSlider,
-  SIDE_TOOLBAR_WIDTH,
-  SideToolbar,
   useChromeAnimation,
 } from './chromeParts';
-import type { ValueStore } from './valueStore';
+import { useStoreValue, type ValueStore } from './valueStore';
+import { VIEW_MODE_NAMES, VIEW_MODE_OPTIONS } from './viewerPrefs';
 
 export type ReaderChromeActions = {
   onBack: () => void;
@@ -47,11 +50,12 @@ export type ReaderChromeActions = {
   onOpenChapters: () => void;
   onOpenOverview: () => void;
   onOpenMenu: () => void;
-  onOpenModes: () => void;
+  onPickViewMode: (mode: ViewMode) => void;
+  onPrevChapter: () => void;
+  onNextChapter: () => void;
   onBookmark: () => void;
   onDownload: () => void;
   onToggleTapToScroll: () => void;
-  onToggleViewMode: () => void;
   onToggleDirection: () => void;
   onToggleGap: () => void;
   onToggleAutoScroll: () => void;
@@ -69,12 +73,29 @@ type Props = {
   autoPlaying: boolean;
   tapToScroll: boolean;
   bookmarked: boolean;
+  hasPrev: boolean;
+  hasNext: boolean;
   downloadStatus?: DownloadStatus;
   orientationLock?: OrientationLock;
   actions: ReaderChromeActions;
 };
 
-const on = (active: boolean) => (active ? CHROME_ACCENT : CHROME_FG);
+/** The chrome always sits on the page in dark ink, whatever the app theme, so the page stays the brightest thing. */
+const INK = {
+  panel: 'rgba(31,27,22,0.97)',
+  well: darkPalette.surfaceAlt,
+  text: darkPalette.text,
+  muted: darkPalette.muted,
+  selected: darkPalette.accentSoft,
+  border: darkPalette.border,
+} as const;
+
+const MODE_ICONS: Record<ViewMode, LucideIcon> = {
+  vertical: GalleryVertical,
+  horizontal: GalleryHorizontal,
+  single: RectangleVertical,
+  double: Columns2,
+};
 
 const DOWNLOAD_LABEL: Record<DownloadStatus, string> = {
   queued: 'Chương đang chờ tải',
@@ -84,6 +105,27 @@ const DOWNLOAD_LABEL: Record<DownloadStatus, string> = {
   error: 'Tải chương lỗi, bấm để thử lại',
 };
 
+const DOWNLOAD_SHORT: Record<DownloadStatus, string> = {
+  queued: 'Chờ tải',
+  downloading: 'Đang tải',
+  paused: 'Tạm dừng',
+  done: 'Đã tải',
+  error: 'Tải lại',
+};
+
+const LOCK_LABEL: Record<OrientationLock, string> = {
+  auto: 'Khoá xoay',
+  portrait: 'Khoá dọc',
+  landscape: 'Khoá ngang',
+};
+
+type Section = 'mode' | 'auto' | 'light';
+
+/**
+ * Two floating ink panels over the page: the chapter on top, and below it the page slider with the chapter
+ * jumps and one row of labelled tools. Reading mode, auto-scroll and brightness open inside the lower panel,
+ * so nothing ever covers the middle of the page.
+ */
 export const ReaderChrome = memo(function ReaderChromeView({
   visible,
   chapterName,
@@ -95,140 +137,320 @@ export const ReaderChrome = memo(function ReaderChromeView({
   autoPlaying,
   tapToScroll,
   bookmarked,
+  hasPrev,
+  hasNext,
   downloadStatus,
   orientationLock,
   actions,
 }: Props) {
   const insets = useSafeAreaInsets();
   const anim = useChromeAnimation(visible);
-  const [brightness, setBrightness] = useState(false);
-  const [speedOpen, setSpeedOpen] = useState(false);
+  const [section, setSection] = useState<Section | null>(null);
 
   useEffect(() => {
     if (!visible) {
-      setBrightness(false);
-      setSpeedOpen(false);
+      setSection(null);
     }
   }, [visible]);
 
+  const toggle = (next: Section) => setSection(value => (value === next ? null : next));
   const vertical = viewMode === 'vertical';
   const horizontalAxis = viewMode === 'horizontal' || viewMode === 'double';
+  const downloaded = downloadStatus === 'done';
 
   return (
     <>
-      <Animated.View pointerEvents={anim.pointerEvents} style={[styles.top, { paddingTop: insets.top }, anim.top]}>
-        <View style={styles.topRow}>
-          <ChromeButton icon={ArrowLeft} onPress={actions.onBack} accessibilityLabel="Quay lại" />
-          <Text numberOfLines={1} style={styles.title}>
-            {chapterName}
-          </Text>
+      <Animated.View
+        pointerEvents={anim.pointerEvents}
+        style={[styles.edge, styles.top, { paddingTop: insets.top + space.sm }, anim.top]}
+      >
+        <View style={[styles.panel, styles.topPanel]}>
+          <ChromeButton icon={ArrowLeft} color={INK.text} onPress={actions.onBack} accessibilityLabel="Quay lại" />
+          <View style={styles.heading}>
+            <Text numberOfLines={1} style={styles.title}>
+              {chapterName}
+            </Text>
+            {total > 0 && <PageCaption store={pageStore} total={total} />}
+          </View>
+          <View style={[styles.round, bookmarked && styles.buttonOn]}>
+            <ChromeButton
+              icon={Bookmark}
+              color={bookmarked ? CHROME_ACCENT : INK.text}
+              filled={bookmarked}
+              onPress={actions.onBookmark}
+              accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
+            />
+          </View>
           <ChromeButton
-            icon={Bookmark}
-            color={on(bookmarked)}
-            filled={bookmarked}
-            onPress={actions.onBookmark}
-            accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
+            icon={Ellipsis}
+            color={INK.text}
+            onPress={actions.onOpenMenu}
+            accessibilityLabel="Tuỳ chọn đọc"
           />
-          <ChromeButton
-            icon={Hand}
-            color={on(tapToScroll)}
-            onPress={actions.onToggleTapToScroll}
-            accessibilityLabel={tapToScroll ? 'Tắt chạm để cuộn' : 'Bật chạm để cuộn'}
-          />
-          <ChromeButton
-            icon={CircleChevronDown}
-            color={on(autoPlaying || speedOpen)}
-            onPress={() => setSpeedOpen(value => !value)}
-            accessibilityLabel="Tự cuộn"
-          />
-          <ChromeButton icon={Settings} onPress={actions.onOpenMenu} accessibilityLabel="Cài đặt đọc" />
         </View>
       </Animated.View>
 
-      {total > 0 && (
-        <Animated.View pointerEvents={anim.pointerEvents} style={[styles.layer, anim.side]}>
-          <SideToolbar>
-            <ChromeButton icon={GalleryThumbnails} onPress={actions.onOpenOverview} accessibilityLabel="Tổng quan trang" />
-            <ChromeButton
-              icon={vertical ? ArrowUpDown : ArrowLeftRight}
-              onPress={actions.onToggleViewMode}
-              onLongPress={actions.onOpenModes}
-              accessibilityLabel={vertical ? 'Chuyển sang lật trang ngang' : 'Chuyển sang cuộn dọc'}
-            />
-            {orientationLock && (
-              <OrientationButton lock={orientationLock} color={CHROME_FG} onPress={actions.onToggleOrientation} />
-            )}
-          </SideToolbar>
-        </Animated.View>
-      )}
-
-      {speedOpen && visible && (
-        <View pointerEvents="box-none" style={styles.center}>
-          <AutoScrollCard playing={autoPlaying} enabled={vertical} onToggle={actions.onToggleAutoScroll} />
-        </View>
-      )}
-
-      <Animated.View pointerEvents={anim.pointerEvents} style={[styles.bottom, anim.bottom]}>
-        {brightness && (
-          <View style={[styles.sliderRow, styles.inset]}>
-            <BrightnessSlider />
-          </View>
-        )}
-        {total > 0 && (
-          <View style={[styles.sliderRow, styles.inset]}>
-            <ProgressSlider store={pageStore} total={total} onSeek={actions.onSeek} />
-          </View>
-        )}
-        <View style={[styles.toolbar, { paddingBottom: insets.bottom }]}>
-          <ChromeButton icon={List} onPress={actions.onOpenChapters} accessibilityLabel="Chọn chương" />
-          <ChromeButton
-            icon={Download}
-            color={on(downloadStatus === 'done')}
-            onPress={actions.onDownload}
-            accessibilityLabel={downloadStatus ? DOWNLOAD_LABEL[downloadStatus] : 'Tải chương này'}
-          />
-          {vertical ? (
-            <ChromeButton
-              icon={pageGap ? SplitScreen : Square}
-              onPress={actions.onToggleGap}
-              accessibilityLabel={pageGap ? 'Bỏ khoảng cách giữa trang' : 'Thêm khoảng cách giữa trang'}
-            />
-          ) : (
-            <ChromeButton
-              icon={ArrowLeftRight}
-              color={on(horizontalAxis && rtl)}
-              disabled={!horizontalAxis}
-              onPress={actions.onToggleDirection}
-              accessibilityLabel={rtl ? 'Đọc từ trái sang phải' : 'Đọc từ phải sang trái'}
-            />
+      <Animated.View
+        pointerEvents={anim.pointerEvents}
+        style={[styles.edge, styles.bottom, { paddingBottom: insets.bottom + space.sm }, anim.bottom]}
+      >
+        <View style={[styles.panel, styles.bottomPanel]}>
+          {section === 'mode' && (
+            <Drawer title="Cách đọc">
+              <View style={styles.modes}>
+                {VIEW_MODE_OPTIONS.map(({ value: mode, label }) => (
+                  <ModeOption
+                    key={mode}
+                    icon={MODE_ICONS[mode]}
+                    label={label}
+                    hint={VIEW_MODE_NAMES[mode]}
+                    selected={mode === viewMode}
+                    onPress={() => actions.onPickViewMode(mode)}
+                  />
+                ))}
+              </View>
+              <View style={styles.chips}>
+                {vertical ? (
+                  <OptionChip
+                    icon={SplitScreen}
+                    label="Khoảng cách trang"
+                    selected={pageGap}
+                    onPress={actions.onToggleGap}
+                  />
+                ) : (
+                  <OptionChip
+                    icon={ArrowLeftRight}
+                    label="Phải sang trái"
+                    selected={horizontalAxis && rtl}
+                    disabled={!horizontalAxis}
+                    onPress={actions.onToggleDirection}
+                  />
+                )}
+                <OptionChip
+                  icon={Hand}
+                  label="Chạm để cuộn"
+                  selected={tapToScroll}
+                  onPress={actions.onToggleTapToScroll}
+                />
+                {orientationLock && (
+                  <OptionChip
+                    icon={ORIENTATION_ICONS[orientationLock]}
+                    label={LOCK_LABEL[orientationLock]}
+                    selected={orientationLock !== 'auto'}
+                    onPress={actions.onToggleOrientation}
+                  />
+                )}
+              </View>
+            </Drawer>
           )}
-          <ChromeButton
-            icon={Sun}
-            color={on(brightness)}
-            onPress={() => setBrightness(value => !value)}
-            accessibilityLabel="Độ sáng"
-          />
+          {section === 'auto' && (
+            <Drawer title="Tự cuộn">
+              <AutoScrollControls playing={autoPlaying} enabled={vertical} onToggle={actions.onToggleAutoScroll} />
+            </Drawer>
+          )}
+          {section === 'light' && (
+            <Drawer title="Độ sáng">
+              <BrightnessSlider color={CHROME_ACCENT} iconColor={INK.muted} />
+            </Drawer>
+          )}
+
+          {total > 0 && (
+            <View style={styles.progressRow}>
+              <ChromeButton
+                icon={SkipBack}
+                color={INK.text}
+                size={20}
+                disabled={!hasPrev}
+                onPress={actions.onPrevChapter}
+                accessibilityLabel="Chương trước"
+              />
+              <ProgressSlider
+                store={pageStore}
+                total={total}
+                onSeek={actions.onSeek}
+                textColor={INK.muted}
+                trackColor={INK.well}
+              />
+              <ChromeButton
+                icon={SkipForward}
+                color={INK.text}
+                size={20}
+                disabled={!hasNext}
+                onPress={actions.onNextChapter}
+                accessibilityLabel="Chương sau"
+              />
+            </View>
+          )}
+
+          <View style={styles.tools}>
+            <ToolTab icon={List} label="Chương" onPress={actions.onOpenChapters} />
+            <ToolTab icon={GalleryThumbnails} label="Trang" disabled={total === 0} onPress={actions.onOpenOverview} />
+            <ToolTab
+              icon={MODE_ICONS[viewMode]}
+              label="Cách đọc"
+              selected={section === 'mode'}
+              onPress={() => toggle('mode')}
+            />
+            <ToolTab
+              icon={autoPlaying ? Pause : Gauge}
+              label="Tự cuộn"
+              selected={section === 'auto' || autoPlaying}
+              onPress={() => toggle('auto')}
+            />
+            <ToolTab icon={Sun} label="Độ sáng" selected={section === 'light'} onPress={() => toggle('light')} />
+            <ToolTab
+              icon={Download}
+              label={downloadStatus ? DOWNLOAD_SHORT[downloadStatus] : 'Tải về'}
+              accessibilityLabel={downloadStatus ? DOWNLOAD_LABEL[downloadStatus] : 'Tải chương này'}
+              selected={downloaded}
+              onPress={actions.onDownload}
+            />
+          </View>
         </View>
       </Animated.View>
     </>
   );
 });
 
-function AutoScrollCard({ playing, enabled, onToggle }: { playing: boolean; enabled: boolean; onToggle: () => void }) {
+function PageCaption({ store, total }: { store: ValueStore<number>; total: number }) {
+  const index = useStoreValue(store);
+  return (
+    <Text numberOfLines={1} style={styles.caption}>
+      Trang {Math.max(1, Math.min(total, index + 1))} / {total}
+    </Text>
+  );
+}
+
+function Drawer({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.drawer}>
+      <Text style={styles.drawerTitle}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+function ToolTab({
+  icon: Icon,
+  label,
+  selected = false,
+  disabled = false,
+  onPress,
+  accessibilityLabel,
+}: {
+  icon: LucideIcon;
+  label: string;
+  selected?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+  accessibilityLabel?: string;
+}) {
+  const color = selected ? CHROME_ACCENT : INK.text;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ selected, disabled }}
+      android_ripple={{ color: 'rgba(255,255,255,0.12)', borderless: false }}
+      style={[styles.tool, selected && styles.toolOn, disabled && styles.disabled]}
+    >
+      <Icon size={22} color={color} fill={selected ? color : undefined} />
+      <Text numberOfLines={1} style={[styles.toolLabel, { color: selected ? CHROME_ACCENT : INK.muted }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function ModeOption({
+  icon: Icon,
+  label,
+  hint,
+  selected,
+  onPress,
+}: {
+  icon: LucideIcon;
+  label: string;
+  hint: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const color = selected ? CHROME_ACCENT : INK.text;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityLabel={hint}
+      accessibilityState={{ selected }}
+      android_ripple={{ color: 'rgba(255,255,255,0.12)' }}
+      style={[styles.mode, selected && styles.modeOn]}
+    >
+      <Icon size={20} color={color} />
+      <Text numberOfLines={1} style={[styles.modeLabel, { color }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function OptionChip({
+  icon: Icon,
+  label,
+  selected,
+  disabled = false,
+  onPress,
+}: {
+  icon: LucideIcon;
+  label: string;
+  selected: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const color = selected ? CHROME_ACCENT : INK.text;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={4}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: selected, disabled }}
+      android_ripple={{ color: 'rgba(255,255,255,0.12)' }}
+      style={[styles.chip, selected && styles.chipOn, disabled && styles.disabled]}
+    >
+      <Icon size={18} color={color} />
+      <Text numberOfLines={1} style={[styles.chipLabel, { color }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function AutoScrollControls({
+  playing,
+  enabled,
+  onToggle,
+}: {
+  playing: boolean;
+  enabled: boolean;
+  onToggle: () => void;
+}) {
   const { speed, setSpeed } = useReaderSettings(
     useShallow(state => ({ speed: state.autoScrollSpeed, setSpeed: state.setAutoScrollSpeed })),
   );
   const [preview, setPreview] = useState<number | null>(null);
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>Tốc độ tự cuộn (chỉ chế độ dọc)</Text>
-      <View style={styles.cardRow}>
+    <>
+      <View style={styles.autoRow}>
         <ChromeSlider
           value={speed}
           min={10}
           max={400}
           step={5}
           disabled={!enabled}
+          trackColor={INK.well}
           onChange={setPreview}
           onComplete={value => {
             setPreview(null);
@@ -236,17 +458,24 @@ function AutoScrollCard({ playing, enabled, onToggle }: { playing: boolean; enab
           }}
           style={styles.flex}
         />
-        <Text style={styles.cardValue}>{preview ?? speed} px/giây</Text>
-        <ChromeButton
-          icon={playing ? Pause : Play}
-          color={on(playing)}
-          disabled={!enabled}
+        <Text style={styles.autoValue}>{preview ?? speed} px/giây</Text>
+        <Pressable
           onPress={onToggle}
+          disabled={!enabled}
+          accessibilityRole="button"
           accessibilityLabel={playing ? 'Dừng tự cuộn' : 'Bắt đầu tự cuộn'}
-        />
+          android_ripple={{ color: 'rgba(0,0,0,0.15)', foreground: true }}
+          style={[styles.play, !enabled && styles.disabled]}
+        >
+          {playing ? (
+            <Pause size={20} color={darkPalette.onAccent} strokeWidth={2.5} />
+          ) : (
+            <Play size={20} color={darkPalette.onAccent} strokeWidth={2.5} />
+          )}
+        </Pressable>
       </View>
-      {!enabled && <Text style={styles.cardNote}>Chuyển sang chế độ cuộn dọc để dùng tự cuộn.</Text>}
-    </View>
+      {!enabled && <Text style={styles.note}>Chỉ dùng được khi cuộn dọc. Đổi ở mục Cách đọc.</Text>}
+    </>
   );
 }
 
@@ -277,39 +506,84 @@ export function OrientationButton({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  top: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: CHROME_SCRIM },
-  topRow: { flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: space.xs },
-  title: { flex: 1, color: CHROME_FG, fontSize: 17, fontFamily: 'Inter-Medium', paddingHorizontal: space.xs },
-  layer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  center: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    paddingLeft: space.xl,
-    paddingRight: SIDE_TOOLBAR_WIDTH + space.sm,
+  disabled: { opacity: 0.35 },
+  edge: { position: 'absolute', left: 0, right: 0, paddingHorizontal: space.md, alignItems: 'center' },
+  top: { top: 0 },
+  bottom: { bottom: 0 },
+  panel: {
+    width: '100%',
+    maxWidth: 560,
+    backgroundColor: INK.panel,
+    borderRadius: radius.xl,
+    boxShadow: PANEL_SHADOW,
   },
-  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: CHROME_SCRIM },
-  sliderRow: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
-  inset: { paddingHorizontal: space.lg },
-  toolbar: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+  topPanel: { flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: space.xs },
+  heading: { flex: 1, paddingHorizontal: space.xs },
+  title: { color: INK.text, fontSize: 15, lineHeight: 20, fontFamily: 'Inter-SemiBold' },
+  caption: { color: INK.muted, fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums'] },
+  round: { borderRadius: 22, overflow: 'hidden' },
+  buttonOn: { backgroundColor: INK.selected },
+  bottomPanel: { paddingHorizontal: space.sm, paddingTop: space.xs, paddingBottom: space.sm },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 48 },
+  tools: { flexDirection: 'row', gap: 2 },
+  tool: {
+    flex: 1,
+    minHeight: 56,
     alignItems: 'center',
-    minHeight: 52,
-  },
-  card: {
+    justifyContent: 'center',
+    gap: 3,
     borderRadius: radius.lg,
-    paddingLeft: space.lg,
-    paddingRight: space.xs,
-    paddingVertical: space.md,
-    gap: space.xs,
-    backgroundColor: 'rgba(28,28,28,0.94)',
+    overflow: 'hidden',
   },
-  cardTitle: { color: CHROME_FG, fontSize: 15 },
-  cardValue: { color: 'rgba(255,255,255,0.7)', fontSize: 12, minWidth: 64, textAlign: 'right' },
-  cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  cardNote: { color: 'rgba(255,255,255,0.65)', fontSize: 12, paddingRight: space.md },
+  toolOn: { backgroundColor: INK.selected },
+  toolLabel: { fontSize: 12, lineHeight: 16, fontFamily: 'Inter-Medium' },
+  drawer: {
+    gap: space.sm,
+    marginHorizontal: space.xs,
+    marginTop: space.sm,
+    marginBottom: space.xs,
+    paddingBottom: space.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: INK.border,
+  },
+  drawerTitle: { color: INK.text, fontSize: 13, lineHeight: 18, fontFamily: 'Inter-SemiBold' },
+  modes: { flexDirection: 'row', gap: space.sm },
+  mode: {
+    flex: 1,
+    minHeight: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    borderRadius: radius.md,
+    backgroundColor: INK.well,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    overflow: 'hidden',
+  },
+  modeOn: { backgroundColor: INK.selected, borderColor: CHROME_ACCENT },
+  modeLabel: { fontSize: 12, lineHeight: 16, fontFamily: 'Inter-Medium' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs + 2,
+    minHeight: 40,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: INK.well,
+    overflow: 'hidden',
+  },
+  chipOn: { backgroundColor: INK.selected },
+  chipLabel: { fontSize: 13, lineHeight: 18, fontFamily: 'Inter-Medium' },
+  autoRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  autoValue: { color: INK.muted, fontSize: 12, minWidth: 64, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  play: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: CHROME_ACCENT,
+  },
+  note: { color: INK.muted, fontSize: 12, lineHeight: 16 },
 });

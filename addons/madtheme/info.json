@@ -1,8 +1,8 @@
 {
   "uid": "madtheme",
   "label": "MadTheme",
-  "desc": "Site dùng theme MadTheme của họ MangaBuddy (KaliScan, MgJinx, Toonily.me, MangaForest…).",
-  "version": 1,
+  "desc": "Site dùng theme MadTheme của họ MangaBuddy. Phần lớn site cũ của họ này đã đóng; site còn chạy theme này thì thêm bằng domain.",
+  "version": 2,
   "sdk": 1,
   "type": "catalog",
   "content": [
@@ -33,10 +33,6 @@
   ],
   "itemLinkSelector": ".book-item .thumb a, .book-detailed-item .thumb a, .book-item h3 a, .book-detailed-item h3 a, .top-item a, .trending-item a",
   "siteInfo": {
-    "kaliscan.com": {"title": "Kali Scan", "lang": "en", "note": "cloudflare"},
-    "kaliscan.io": {"title": "Kali Scan (Mirror)", "lang": "en", "note": "cloudflare"},
-    "kaliscan.me": {"title": "Kali Scan (Mirror)", "lang": "en", "note": "cloudflare"},
-    "manhuanow.com": {"title": "Manhua Now", "lang": "en", "note": "blocked"},
-    "mgjinx.com": {"title": "MG Jinx", "lang": "en", "note": "cloudflare"}
+    "manhuanow.com": {"title": "Manhua Now", "lang": "en", "note": "blocked"}
   }
 }

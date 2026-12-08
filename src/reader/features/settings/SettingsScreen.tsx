@@ -1,6 +1,6 @@
 import { CachesDirectoryPath } from '@dr.pogodin/react-native-fs';
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -16,6 +16,7 @@ import {
   CircleHelp,
   Contrast,
   DatabaseBackup,
+  BarChart3,
   Download,
   Eraser,
   EyeOff,
@@ -47,12 +48,9 @@ import {
 import { Divider, Header, ListItem, Screen, Section, Stepper, SwitchRow, toast } from '../../components/ui';
 import { formatBytes } from '../../lib/format';
 import { useReaderSettings, type ViewMode } from '../../store/useReaderSettings';
-import {
-  useSettings,
-  type AppSettings,
-  type SafeSearch,
-  type SearchEngineId,
-} from '../../store/useSettings';
+import { useSettings, type AppSettings, type SafeSearch, type SearchEngineId } from '../../store/useSettings';
+import { hasEngine } from '../../sources';
+import { resolveStartSource, useSources } from '../../store/useSources';
 import { font, space, useTheme } from '../../theme';
 import packageJson from '../../../../package.json';
 import { backgroundUpdatesSupported, ensureNotificationPermission } from '../library/backgroundUpdates';
@@ -67,8 +65,9 @@ import {
 } from '../novel/novelThemes';
 import { DIRECTION_OPTIONS, VIEW_MODE_HINTS, VIEW_MODE_NAMES, VIEW_MODE_OPTIONS } from '../reader/viewerPrefs';
 import { folderSize } from './ClearDataScreen';
-import { SelectRow, type Option } from './OptionSheet';
+import { OptionSheet, SelectRow, type Option } from './OptionSheet';
 import { StartPageDialog } from './StartPageDialog';
+import { useDockList } from '../../components/ContextDock';
 
 const THEME_OPTIONS: Option<AppSettings['themeMode']>[] = [
   { value: 'system', label: 'Theo hệ thống' },
@@ -77,6 +76,7 @@ const THEME_OPTIONS: Option<AppSettings['themeMode']>[] = [
 ];
 
 const START_PAGE_OPTIONS: Option<AppSettings['startPage']>[] = [
+  { value: 'site', label: 'Site truyện', description: 'Vào thẳng danh sách truyện của một site đã lưu' },
   { value: 'home', label: 'Trang chủ', description: 'Mở trang chủ của app với các widget' },
   { value: 'lastTab', label: 'Tab gần nhất', description: 'Mở lại trang đang xem lần trước' },
   { value: 'custom', label: 'Trang tuỳ chọn', description: 'Mở một trang web do bạn chọn' },
@@ -135,6 +135,7 @@ const NOVEL_THEME_SELECT: Option<NovelThemeId>[] = NOVEL_THEME_ORDER.map(id => (
 }));
 
 export function SettingsScreen() {
+  const dock = useDockList();
   const navigation = useAppNavigation();
   const { c } = useTheme();
   const s = useSettings(
@@ -142,6 +143,7 @@ export function SettingsScreen() {
       themeMode: state.themeMode,
       startPage: state.startPage,
       startPageUrl: state.startPageUrl,
+      startSourceId: state.startSourceId,
       hideStatusBar: state.hideStatusBar,
       searchEngine: state.searchEngine,
       searchCategory: state.searchCategory,
@@ -177,6 +179,8 @@ export function SettingsScreen() {
   );
   const novelTheme = useNovelTheme().id;
   const [startPageDialog, setStartPageDialog] = useState(false);
+  const [startSitePicker, setStartSitePicker] = useState(false);
+  const startSite = useStartSiteOptions(s.startSourceId);
   const [cacheSize, setCacheSize] = useState<number | null>(null);
   const set = s.set;
 
@@ -193,7 +197,11 @@ export function SettingsScreen() {
   return (
     <Screen>
       <Header title="Cài đặt" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: dock.bottom }]}
+        onScroll={dock.onScroll}
+        scrollEventThrottle={16}
+      >
         <Section title="Chung">
           <SelectRow
             title="Giao diện"
@@ -206,13 +214,34 @@ export function SettingsScreen() {
           <Divider inset={52} />
           <SelectRow
             title="Trang mở khi khởi động"
-            subtitle={s.startPage === 'custom' && s.startPageUrl ? s.startPageUrl : undefined}
+            subtitle={
+              s.startPage === 'custom' && s.startPageUrl
+                ? s.startPageUrl
+                : s.startPage === 'site'
+                ? `Site truyện · ${startSite.current?.name ?? 'chưa có site'}`
+                : undefined
+            }
             sheetTitle="Chọn trang mở khi khởi động"
             icon={Rocket}
             options={START_PAGE_OPTIONS}
             value={s.startPage}
-            onChange={startPage => (startPage === 'custom' ? setStartPageDialog(true) : set({ startPage }))}
-            onReselect={startPage => startPage === 'custom' && setStartPageDialog(true)}
+            onChange={startPage => {
+              if (startPage === 'custom') {
+                setStartPageDialog(true);
+                return;
+              }
+              set({ startPage });
+              if (startPage === 'site' && startSite.options.length > 1) {
+                setStartSitePicker(true);
+              }
+            }}
+            onReselect={startPage => {
+              if (startPage === 'custom') {
+                setStartPageDialog(true);
+              } else if (startPage === 'site') {
+                setStartSitePicker(true);
+              }
+            }}
           />
           <Divider inset={52} />
           <ListItem
@@ -365,18 +394,26 @@ export function SettingsScreen() {
             onValueChange={streakPopup => set({ streakPopup })}
           />
           <Divider inset={52} />
+          <ListItem title="Thống kê đọc" icon={BarChart3} chevron onPress={() => navigation.navigate('ReadingStats')} />
+          <Divider inset={52} />
           <ListItem title="Tải xuống" icon={Download} chevron onPress={() => navigation.navigate('Downloads')} />
         </Section>
 
         <Section title="Nguồn truyện">
-          <ListItem title="Site được hỗ trợ" icon={Globe} chevron onPress={() => navigation.navigate('Addons')} />
+          <ListItem
+            title="Site truyện"
+            subtitle="Site đọc được bằng giao diện của app, ghim site"
+            icon={Globe}
+            chevron
+            onPress={() => navigation.navigate('Addons', { tab: 'sites' })}
+          />
           <Divider inset={52} />
           <ListItem
-            title="Add-ons"
-            subtitle="Phiên bản addon, cập nhật từ kho addon"
+            title="Addon"
+            subtitle="Cài, cập nhật addon từ kho addon"
             icon={Puzzle}
             chevron
-            onPress={() => navigation.navigate('AddonManager')}
+            onPress={() => navigation.navigate('Addons', { tab: 'addons' })}
           />
           <Divider inset={52} />
           <SwitchRow
@@ -533,8 +570,31 @@ export function SettingsScreen() {
         onClose={() => setStartPageDialog(false)}
         onSave={startPageUrl => set({ startPage: 'custom', startPageUrl })}
       />
+      {startSite.current && (
+        <OptionSheet
+          visible={startSitePicker}
+          onClose={() => setStartSitePicker(false)}
+          title="Site mở khi khởi động"
+          subtitle="Chọn trong các site truyện đã lưu."
+          options={startSite.options}
+          value={startSite.current.id}
+          onSelect={startSourceId => set({ startPage: 'site', startSourceId })}
+        />
+      )}
     </Screen>
   );
+}
+
+/** The saved sites that can open on launch, with the one that will open first. */
+function useStartSiteOptions(startSourceId: string) {
+  const sources = useSources(state => state.sources);
+  return useMemo(() => {
+    const current = resolveStartSource(startSourceId);
+    const pinned = sources.filter(source => source.enabled && !source.nsfw && hasEngine(source.engine));
+    const list = current && !pinned.some(source => source.id === current.id) ? [current, ...pinned] : pinned;
+    const options: Option<string>[] = list.map(source => ({ value: source.id, label: source.name }));
+    return { current, options };
+  }, [sources, startSourceId]);
 }
 
 const styles = StyleSheet.create({

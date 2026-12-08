@@ -122,7 +122,7 @@ export function useAppDrawerActions(url?: string): (action: DrawerAction) => voi
         navigation.navigate('Downloads');
         return;
       case 'addons':
-        navigation.navigate('AddonManager');
+        navigation.navigate('Addons', { tab: 'addons' });
         return;
       case 'settings':
         navigation.navigate('Settings');
@@ -252,7 +252,7 @@ export function AppDrawer({
           <DrawerItem icon={History} label="Lịch sử" onPress={run('history')} />
           <DrawerItem icon={Bookmark} label="Bookmark" onPress={run('bookmarks')} />
           <DrawerItem icon={Download} label="Tải xuống" onPress={run('downloads')} />
-          <DrawerItem icon={Puzzle} label="Add-ons" onPress={run('addons')} />
+          <DrawerItem icon={Puzzle} label="Nguồn và addon" onPress={run('addons')} />
           {page && (
             <DrawerItem
               icon={Monitor}

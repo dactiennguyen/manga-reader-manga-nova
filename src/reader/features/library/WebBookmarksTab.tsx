@@ -21,6 +21,7 @@ import { displayUrl, ensureScheme, looksLikeUrl } from '../../lib/url';
 import { useBrowser, type WebBookmark } from '../../store/useBrowser';
 import { font, space, useTheme } from '../../theme';
 import { Favicon } from '../../components/Favicon';
+import { useDockList } from '../../components/ContextDock';
 
 function WebBookmarkRowBase({
   item,
@@ -62,6 +63,7 @@ function WebBookmarkRowBase({
 const WebBookmarkRow = memo(WebBookmarkRowBase);
 
 export function WebBookmarksTab() {
+  const dock = useDockList();
   const navigation = useAppNavigation();
   const { webBookmarks, updateWebBookmark, removeWebBookmarks } = useBrowser(
     useShallow(s => ({
@@ -142,7 +144,9 @@ export function WebBookmarksTab() {
           keyExtractor={item => item.id}
           renderItem={({ item }) => <WebBookmarkRow item={item} onOpen={open} onMenu={showMenu} />}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, { paddingBottom: dock.bottom }]}
+          onScroll={dock.onScroll}
+          scrollEventThrottle={16}
         />
       ) : (
         <EmptyState icon={SearchX} title="Không tìm thấy kết quả" message="Thử từ khoá khác." />

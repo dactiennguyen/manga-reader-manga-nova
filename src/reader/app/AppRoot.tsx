@@ -5,7 +5,7 @@ import {
   useNavigationContainerRef,
   type Theme,
 } from '@react-navigation/native';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
@@ -16,6 +16,7 @@ import { DOCK_GAP, DOCK_HEIGHT } from '../../ui/tokens';
 import { hideSplash } from '../../native/screen';
 import { ADDON_CHECK_KEY, checkAddonUpdates } from '../addons/updater';
 import { ConfirmHost } from '../components/Confirm';
+import { ContextDock, setDockRoute, useDockShown } from '../components/ContextDock';
 import { toast } from '../components/ui';
 import { startDownloader } from '../features/downloads/downloader';
 import { applyUpdateSchedule } from '../features/library/backgroundUpdates';
@@ -30,11 +31,10 @@ import { configureSources } from '../sources/runtime';
 import { useBrowser } from '../store/useBrowser';
 import { useLibrary } from '../store/useLibrary';
 import { useSettings } from '../store/useSettings';
-import { useIsWide, useTheme } from '../theme';
+import { resolveStartSource } from '../store/useSources';
+import { useTheme } from '../theme';
 import { RootNavigator } from './navigation';
 import type { RootStackParamList } from './routes';
-
-const DOCK_ROUTES = new Set<string>(['Home', 'Bookmarks', 'History', 'Settings']);
 
 const LAST_UPDATE_CHECK = 'updates:lastRun';
 const UPDATE_CHECK_INTERVAL = 6 * 60 * 60 * 1000;
@@ -134,9 +134,8 @@ export function AppRoot() {
   }, [themeMode]);
   const hideStatusBar = useSettings(s => s.hideStatusBar);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
-  const wide = useIsWide();
-  // Snackbars sit above the Dock on its four screens, and at the bottom everywhere else.
-  const [dockShown, setDockShown] = useState(true);
+  // Snackbars sit above the Dock wherever it shows, and at the bottom everywhere else.
+  const dockShown = useDockShown();
   useBootstrap();
 
   const navigationTheme = useMemo<Theme>(() => {
@@ -163,17 +162,26 @@ export function AppRoot() {
         theme={navigationTheme}
         navigationInChildEnabled
         onReady={() => {
-          // "Tab gần nhất" and "Trang tuỳ chọn" start in the browser; "Trang chủ" starts on Home.
-          if (useSettings.getState().startPage !== 'home') {
+          setDockRoute(navigationRef.getCurrentRoute()?.key);
+          // "Site truyện" opens a site's story list over Home, so Back lands on Home. "Tab gần nhất" and
+          // "Trang tuỳ chọn" start in the browser; "Trang chủ" stays on Home.
+          const { startPage, startSourceId } = useSettings.getState();
+          if (startPage === 'site') {
+            const source = resolveStartSource(startSourceId);
+            if (source) {
+              navigationRef.navigate('Catalog', { sourceId: source.id });
+            }
+          } else if (startPage !== 'home') {
             navigationRef.navigate('Browser');
           }
         }}
-        onStateChange={() => setDockShown(DOCK_ROUTES.has(navigationRef.getCurrentRoute()?.name ?? 'Home'))}
+        onStateChange={() => setDockRoute(navigationRef.getCurrentRoute()?.key)}
       >
         <RootNavigator />
       </NavigationContainer>
+      <ContextDock />
       <StreakCelebration navigation={navigationRef} />
-      <ToastHost bottomOffset={dockShown && !wide ? DOCK_HEIGHT + DOCK_GAP : 0} />
+      <ToastHost bottomOffset={dockShown ? DOCK_HEIGHT + DOCK_GAP : 0} />
       <ConfirmHost />
     </SafeAreaProvider>
   );

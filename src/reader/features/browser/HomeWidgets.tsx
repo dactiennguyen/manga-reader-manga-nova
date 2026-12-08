@@ -1,23 +1,38 @@
-import { Children, useMemo, useState, type ReactNode, type Ref } from 'react';
+import { Children, useCallback, useMemo, useState, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAppNavigation } from '../../app/routes';
 import { MangaGridItem } from '../../components/MangaCard';
 import { Dialog, Sheet } from '../../components/Sheet';
-import { ChevronDown, ChevronUp, Ellipsis, Info, ListOrdered, Pencil, Plus, Trash2 } from '../../components/icons';
+import {
+  ChevronDown,
+  ChevronUp,
+  Ellipsis,
+  Globe,
+  Info,
+  ListOrdered,
+  Pencil,
+  Plus,
+  RotateCw,
+  ShieldAlert,
+  Trash2,
+  type LucideIcon,
+} from '../../components/icons';
 import { Button, IconButton, ListItem } from '../../components/ui';
+import { isChallengeError } from '../../lib/http';
 import { displayUrl } from '../../lib/url';
-import { getEngine, type ContentType, type SourceConfig } from '../../sources';
+import { getEngine, hasEngine, type ContentType, type SourceConfig } from '../../sources';
 import { getProgress } from '../../store/progress';
 import { useBrowser, type QuickAccessItem } from '../../store/useBrowser';
 import { useHistory, type ReadingEntry } from '../../store/useHistory';
 import { sortBookmarks, useLibrary } from '../../store/useLibrary';
 import { HOME_WIDGET_LIMITS, useAllowNsfw, useSettings, type HomeWidget } from '../../store/useSettings';
-import { sourceIn, useSources, withCatalog } from '../../store/useSources';
+import { sourceIn, useSource, useSources, withCatalog } from '../../store/useSources';
 import { font, radius, space, useTheme } from '../../theme';
 import { Favicon } from '../../components/Favicon';
 import { OptionSheet, type Option } from '../settings/OptionSheet';
 import { ShortcutDialog } from '../settings/ShortcutDialog';
+import { usePagedList } from '../catalog/usePagedList';
 import type { ViewRef } from './Tour';
 
 const GRID_COLUMNS = 5;
@@ -39,6 +54,7 @@ export function WidgetSection({
   help,
   onTitlePress,
   flush,
+  actions,
   children,
   ref,
 }: {
@@ -47,6 +63,8 @@ export function WidgetSection({
   help: string;
   onTitlePress?: () => void;
   flush?: boolean;
+  /** Extra rows at the top of the section's ⋯ sheet. */
+  actions?: { icon: LucideIcon; title: string; subtitle?: string; onPress: () => void }[];
   children: ReactNode;
   ref?: Ref<ViewRef>;
 }) {
@@ -90,6 +108,15 @@ export function WidgetSection({
       {!collapsed && <View style={[styles.box, flush && styles.flush, { backgroundColor: c.surface }]}>{children}</View>}
 
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title={title}>
+        {actions?.map(action => (
+          <ListItem
+            key={action.title}
+            icon={action.icon}
+            title={action.title}
+            subtitle={action.subtitle}
+            onPress={fromMenu(action.onPress)}
+          />
+        ))}
         <ListItem icon={Info} title="Giới thiệu" onPress={fromMenu(() => setHelpOpen(true))} />
         <ListItem
           icon={ListOrdered}
@@ -338,6 +365,154 @@ export function ContinueReadingWidget({ widget }: { widget: HomeWidget }) {
 }
 
 
+/**
+ * The newest stories on one saved site (MangaDex unless the user picks another), so the start page shows
+ * something to read on the first launch, before anything is saved.
+ */
+export function SourceFeedWidget({ widget }: { widget: HomeWidget }) {
+  const stored = useSources(s => s.sources);
+  const homeSourceId = useSettings(s => s.homeSourceId);
+  const set = useSettings(s => s.set);
+  const chosen = useSource(homeSourceId);
+  const [picking, setPicking] = useState(false);
+  // A site whose addon was removed cannot load, so it falls back like a deleted one.
+  const pinned = useMemo(() => stored.filter(s => s.enabled && !s.nsfw && hasEngine(s.engine)), [stored]);
+  const source = chosen && !chosen.nsfw && hasEngine(chosen.engine) ? chosen : pinned[0];
+  const options = useMemo<Option<string>[]>(
+    () =>
+      (source && !pinned.some(s => s.id === source.id) ? [source, ...pinned] : pinned).map(s => ({
+        value: s.id,
+        label: s.name,
+      })),
+    [source, pinned],
+  );
+
+  if (!source) {
+    return null;
+  }
+
+  return (
+    <>
+      <FeedSection
+        key={source.id}
+        widget={widget}
+        source={source}
+        onPickSource={options.length > 1 ? () => setPicking(true) : undefined}
+      />
+      <OptionSheet
+        visible={picking}
+        onClose={() => setPicking(false)}
+        title="Nguồn của mục Mới cập nhật"
+        subtitle="Chọn trong các site truyện đã lưu."
+        options={options}
+        value={source.id}
+        onSelect={id => set({ homeSourceId: id })}
+      />
+    </>
+  );
+}
+
+function FeedSection({
+  widget,
+  source,
+  onPickSource,
+}: {
+  widget: HomeWidget;
+  source: SourceConfig;
+  onPickSource?: () => void;
+}) {
+  const { c } = useTheme();
+  const navigation = useAppNavigation();
+  const engine = getEngine(source.engine);
+  const sort = engine.sorts.some(s => s.id === 'latest') ? 'latest' : engine.sorts[0]?.id ?? 'latest';
+  const listKey = JSON.stringify(['startFeed', source.id, source.engine, source.lang, source.options ?? null, sort]);
+  const fetchPage = useCallback((page: number) => engine.list(source, sort, page), [engine, source, sort]);
+  const list = usePagedList(listKey, fetchPage);
+  const headers = useMemo(() => engine.imageHeaders(source), [engine, source]);
+  const items = list.items.slice(0, widget.limit);
+  const challenge = list.status === 'error' && isChallengeError(list.error) ? list.error : undefined;
+
+  let body;
+  if (list.status === 'error') {
+    body = (
+      <View style={styles.empty}>
+        <Text style={[font.body, { color: c.textSecondary }]}>
+          {challenge
+            ? `${source.name} cần xác minh trên trình duyệt trước khi xem truyện.`
+            : `Không tải được truyện từ ${source.name}.`}
+        </Text>
+        <View style={styles.feedActions}>
+          {challenge && (
+            <Button
+              title="Xác minh"
+              icon={ShieldAlert}
+              variant="secondary"
+              small
+              onPress={() => navigation.push('Verify', { url: challenge.url })}
+            />
+          )}
+          <Button title="Thử lại" icon={RotateCw} variant="secondary" small onPress={list.reload} />
+        </View>
+      </View>
+    );
+  } else if (list.status !== 'ready') {
+    body = (
+      <View style={styles.hList} accessibilityLabel={`Đang tải truyện từ ${source.name}`}>
+        <View style={styles.skeletonRow}>
+          {[0, 1, 2, 3].map(i => (
+            <View key={i} style={styles.coverCard}>
+              <View style={[styles.skeletonCover, { backgroundColor: c.surfaceAlt }]} />
+              <View style={[styles.skeletonLine, { backgroundColor: c.surfaceAlt }]} />
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  } else if (!items.length) {
+    body = (
+      <View style={styles.empty}>
+        <Text style={[font.body, { color: c.textSecondary }]}>{source.name} không trả về truyện nào.</Text>
+      </View>
+    );
+  } else {
+    body = (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+        {items.map(item => (
+          <View key={item.url} style={styles.coverCard}>
+            <MangaGridItem
+              title={item.title}
+              cover={item.cover}
+              headers={headers}
+              onPress={() =>
+                navigation.navigate('MangaDetail', {
+                  sourceId: source.id,
+                  url: item.url,
+                  title: item.title,
+                  cover: item.cover,
+                })
+              }
+            />
+          </View>
+        ))}
+      </ScrollView>
+    );
+  }
+
+  return (
+    <WidgetSection
+      widget={widget}
+      title={`Mới trên ${source.name}`}
+      help="Truyện vừa cập nhật trên một site bạn đã lưu. Bấm Xem tất cả để lọc theo thể loại hoặc tìm trên site đó, đổi site trong menu ⋯."
+      onTitlePress={() => navigation.navigate('Catalog', { sourceId: source.id })}
+      flush={list.status === 'ready' && items.length > 0}
+      actions={onPickSource ? [{ icon: Globe, title: 'Đổi nguồn', subtitle: source.name, onPress: onPickSource }] : undefined}
+    >
+      {body}
+    </WidgetSection>
+  );
+}
+
+
 export function MediaSitesWidget({ widget, tourRef }: { widget: HomeWidget; tourRef?: Ref<ViewRef> }) {
   const { c } = useTheme();
   const navigation = useAppNavigation();
@@ -348,7 +523,7 @@ export function MediaSitesWidget({ widget, tourRef }: { widget: HomeWidget; tour
     () => sources.filter(s => s.enabled && (!s.nsfw || allowNsfw)).slice(0, limit),
     [sources, allowNsfw, limit],
   );
-  const addSite = () => navigation.navigate('Addons');
+  const addSite = () => navigation.navigate('Addons', { tab: 'sites' });
 
   return (
     <WidgetSection
@@ -515,6 +690,10 @@ const styles = StyleSheet.create({
   tileLabel: { alignSelf: 'stretch', fontSize: 12, textAlign: 'center' },
   hList: { padding: space.xs },
   coverCard: { width: 108 },
+  feedActions: { flexDirection: 'row', gap: space.sm },
+  skeletonRow: { flexDirection: 'row' },
+  skeletonCover: { margin: space.xs, aspectRatio: 2 / 3, borderRadius: radius.md },
+  skeletonLine: { marginHorizontal: space.xs, height: 12, width: '70%', borderRadius: radius.sm },
   siteType: {
     position: 'absolute',
     right: -4,

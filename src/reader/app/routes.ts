@@ -17,14 +17,15 @@ export type TabParamList = {
 export type RootStackParamList = {
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Home: undefined;
-  /** The web browser: a full screen above the Dock, opened from Home or from any "open in browser" action. */
-  Browser: undefined;
+  /** The web browser: a full screen above the Dock, opened from Home or from any "open in browser" action.
+   * focus opens it with the address field ready to type in. */
+  Browser: { focus?: boolean } | undefined;
   Tabs: undefined;
   Bookmarks: { tab?: 'media' | 'web' | 'sites' } | undefined;
   History: { tab?: 'reading' | 'web' } | undefined;
   Downloads: { tab?: 'chapters' | 'pages' | 'files' } | undefined;
-  Addons: { engine?: EngineId } | undefined;
-  AddonManager: undefined;
+  /** "Nguồn": the site list, or the addon list with tab 'addons'. */
+  Addons: { engine?: EngineId; tab?: 'sites' | 'addons' } | undefined;
   AddonDetail: { uid: string };
   AddSite: { url?: string; engine?: EngineId } | undefined;
   SourceSettings: { sourceId: string };

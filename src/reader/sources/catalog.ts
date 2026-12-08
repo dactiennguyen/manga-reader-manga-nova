@@ -10,8 +10,8 @@ export type CatalogNote = NonNullable<AddonSiteInfo['note']>;
 export type CatalogSite = AddonSiteInfo & { id: string; engine: string };
 
 export const CATALOG_NOTES: Record<CatalogNote, string> = {
-  cloudflare: 'Có thể cần xác minh Cloudflare trong trình duyệt',
-  blocked: 'Có thể bị nhà mạng chặn, thử dùng DNS/VPN',
+  cloudflare: 'Có thể cần xác minh Cloudflare',
+  blocked: 'Có thể bị nhà mạng chặn',
 };
 
 type Index = {

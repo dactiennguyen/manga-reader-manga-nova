@@ -86,3 +86,6 @@ yarn-error.log
 # OTA publish token for scripts/ota-release.sh
 .ota-token
 dist/
+
+# Live site check results (npm run test:live)
+/output/

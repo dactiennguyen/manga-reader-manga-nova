@@ -9,6 +9,7 @@ import {
   ChevronUp,
   Globe,
   History,
+  Newspaper,
   Pencil,
   Plus,
   RotateCcw,
@@ -40,25 +41,19 @@ import { ShortcutDialog } from './ShortcutDialog';
 const WIDGET_INFO: Record<HomeWidgetId, { title: string; icon: LucideIcon }> = {
   quickAccess: { title: 'Truy cập nhanh', icon: Zap },
   continueReading: { title: 'Đọc tiếp', icon: History },
+  sourceFeed: { title: 'Mới cập nhật trên một site', icon: Newspaper },
   mediaSites: { title: 'Site truyện đã lưu', icon: Globe },
   mangaBookmarks: { title: 'Truyện tranh đã lưu', icon: BookOpen },
   novelBookmarks: { title: 'Tiểu thuyết đã lưu', icon: ScrollText },
   webBookmarks: { title: 'Trang đã đánh dấu', icon: Bookmark },
 };
 
-/** Home shows the story widgets; the browser's start page shows the web ones (and the saved sites). */
+/** Home and a new browser tab show the same start page, so there is one list. */
 const WIDGET_GROUPS: { title: string; footer: string; ids: readonly HomeWidgetId[] }[] = [
   {
-    title: 'Trang chủ',
-    footer: 'Các mục trên tab Trang chủ, theo thứ tự này.',
-    ids: ['continueReading', 'mediaSites', 'mangaBookmarks', 'novelBookmarks'],
-  },
-  // Saved sites also show on the browser's start page, with the setting above: listing them twice would let a
-  // move in one group reorder the other.
-  {
-    title: 'Trang bắt đầu của trình duyệt',
-    footer: 'Hiện khi mở trình duyệt hoặc tab mới, cùng Site truyện đã lưu theo cài đặt ở trên.',
-    ids: ['quickAccess', 'webBookmarks'],
+    title: 'Trang bắt đầu',
+    footer: 'Hiện ở tab Trang chủ và mỗi tab mới của trình duyệt, theo thứ tự này. Đọc tiếp chỉ hiện khi có truyện đọc dở.',
+    ids: ['continueReading', 'mediaSites', 'sourceFeed', 'mangaBookmarks', 'novelBookmarks', 'webBookmarks', 'quickAccess'],
   },
 ];
 
@@ -148,7 +143,7 @@ export function CustomizeHomepageScreen() {
           style={styles.inlineButton}
         />
 
-        <Section title="Lối tắt Truy cập nhanh" footer="Lối tắt hiện trên trang bắt đầu của trình duyệt.">
+        <Section title="Lối tắt Truy cập nhanh" footer="Lối tắt tới các trang web, hiện trong mục Truy cập nhanh khi bạn bật mục đó ở trên.">
           {quickAccess.length === 0 && (
             <Text style={[font.body, styles.emptyText, { color: c.muted }]}>Chưa có lối tắt nào.</Text>
           )}

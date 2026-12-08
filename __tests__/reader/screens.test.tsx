@@ -111,7 +111,7 @@ const VISITS: Visit[] = [
   ['Downloads', { tab: 'pages' }],
   ['Addons', undefined],
   ['Addons', { engine: 'madara' }],
-  ['AddonManager', undefined],
+  ['Addons', { tab: 'addons' }],
   ['AddonDetail', { uid: 'madara' }],
   ['AddSite', { url: BASE }],
   ['SourceSettings', { sourceId: source.id }],

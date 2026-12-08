@@ -11,12 +11,13 @@ export type SearchCategory = 'web' | 'manga';
 
 export type SafeSearch = 'strict' | 'moderate' | 'off';
 
-export type StartPage = 'home' | 'lastTab' | 'custom';
+export type StartPage = 'site' | 'home' | 'lastTab' | 'custom';
 
 export type HomeWidgetId =
   | 'quickAccess'
   | 'mediaSites'
   | 'continueReading'
+  | 'sourceFeed'
   | 'mangaBookmarks'
   | 'novelBookmarks'
   | 'webBookmarks';
@@ -55,6 +56,10 @@ export type AppSettings = {
   searchCategory: SearchCategory;
   safeSearch: SafeSearch;
   homeWidgets: HomeWidget[];
+  /** The site whose stories fill the Home tab. */
+  homeSourceId: string;
+  /** The site whose story list opens on launch when `startPage` is `'site'`. */
+  startSourceId: string;
   startPage: StartPage;
   startPageUrl: string;
   autoCloseTabs: 'never' | 'day' | 'week' | 'month';
@@ -81,13 +86,15 @@ export type AppSettings = {
   novel: NovelSettings;
 };
 
+/** The start page, shared by Home and a new browser tab. Quick access to general websites starts off. */
 export const DEFAULT_HOME_WIDGETS: HomeWidget[] = [
-  { id: 'quickAccess', enabled: true, limit: 10 },
   { id: 'continueReading', enabled: true, limit: 10 },
   { id: 'mediaSites', enabled: true, limit: 10 },
+  { id: 'sourceFeed', enabled: true, limit: 15 },
   { id: 'mangaBookmarks', enabled: true, limit: 10 },
   { id: 'novelBookmarks', enabled: true, limit: 5 },
   { id: 'webBookmarks', enabled: true, limit: 5 },
+  { id: 'quickAccess', enabled: false, limit: 10 },
 ];
 
 export const DEFAULT_NOVEL_SETTINGS: NovelSettings = {
@@ -105,7 +112,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   searchCategory: 'web',
   safeSearch: 'strict',
   homeWidgets: DEFAULT_HOME_WIDGETS,
-  startPage: 'home',
+  homeSourceId: 'mangadex.org',
+  startSourceId: 'mangadex.org',
+  startPage: 'site',
   startPageUrl: '',
   autoCloseTabs: 'never',
   adblock: true,
@@ -171,7 +180,7 @@ export const useSettings = create<AppSettings & SettingsActions>()(
     {
       name: 'settings',
       storage: persistStorage,
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const state = (persisted ?? {}) as { safeSearch?: boolean | SafeSearch; homeWidgets?: HomeWidget[] };
         if (version < 2 && typeof state.safeSearch === 'boolean') {
@@ -179,6 +188,12 @@ export const useSettings = create<AppSettings & SettingsActions>()(
         }
         if (version < 3 && Array.isArray(state.homeWidgets)) {
           state.homeWidgets = state.homeWidgets.map(w => ({ ...w, limit: snapWidgetLimit(w.limit) }));
+        }
+        if (version < 4 && Array.isArray(state.homeWidgets) && !state.homeWidgets.some(w => w.id === 'sourceFeed')) {
+          // The newest stories sit under the saved sites they come from.
+          const feed = DEFAULT_HOME_WIDGETS.find(w => w.id === 'sourceFeed')!;
+          const at = state.homeWidgets.findIndex(w => w.id === 'mediaSites');
+          state.homeWidgets.splice(at < 0 ? state.homeWidgets.length : at + 1, 0, feed);
         }
         return state as AppSettings & SettingsActions;
       },

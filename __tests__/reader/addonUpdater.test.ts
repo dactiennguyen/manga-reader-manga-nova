@@ -1,6 +1,14 @@
 import { BUILTIN_ADDONS } from '../../src/reader/addons/builtin.generated';
 import { addonEntries, addonEngineFor, addonInfo, uninstallAddon } from '../../src/reader/addons/registry';
-import { checkAddonUpdates } from '../../src/reader/addons/updater';
+import {
+  checkAddonUpdates,
+  forgetRepo,
+  installFromRepo,
+  notInstalled,
+  pendingUpdates,
+  refreshRepo,
+  useAddonRepo,
+} from '../../src/reader/addons/updater';
 import type { AddonPackage } from '../../src/reader/addons/types';
 import { sha256 } from '../../src/reader/lib/sha256';
 import { mockFetch, urlIs } from './helpers/mockFetch';
@@ -84,5 +92,91 @@ describe('cập nhật addon từ kho', () => {
     const { text } = newerMadara();
     serve(text, { sdk: 99 });
     expect(await checkAddonUpdates(REPO)).toEqual({ installed: [], needsAppUpdate: [madara.info.label], errors: [] });
+  });
+});
+
+describe('cài addon mới từ kho', () => {
+  const NEW_REPO = 'https://addons.test/new/manifest.json';
+  const pkg: AddonPackage = {
+    info: { ...madara.info, uid: 'madara_clone', label: 'Madara Clone', version: 1, siteInfo: {} },
+    code: madara.code,
+  };
+  const text = JSON.stringify(pkg);
+  const entry = { uid: 'madara_clone', label: 'Madara Clone', version: 1, sdk: 1, file: 'clone.json', sha256: sha256(text) };
+
+  beforeEach(() => {
+    mockFetch([
+      { match: urlIs(NEW_REPO), body: { sdk: 1, addons: [entry] } },
+      { match: urlIs('https://addons.test/new/clone.json'), body: text },
+    ]);
+  });
+  afterEach(() => uninstallAddon('madara_clone'));
+
+  test('tự cập nhật không cài addon người dùng chưa chọn', async () => {
+    expect((await checkAddonUpdates(NEW_REPO)).installed).toEqual([]);
+    expect(addonInfo('madara_clone')).toBeUndefined();
+  });
+
+  test('đọc kho thì thấy addon chưa cài, cài xong thì gỡ được hẳn', async () => {
+    const manifest = await refreshRepo(NEW_REPO);
+    expect(notInstalled(manifest ?? undefined).map(e => e.uid)).toEqual(['madara_clone']);
+    expect(useAddonRepo.getState().snapshot?.url).toBe(NEW_REPO);
+
+    await installFromRepo(entry, NEW_REPO);
+    expect(addonEntries().find(e => e.info.uid === 'madara_clone')).toMatchObject({ origin: 'update', builtinVersion: undefined });
+    expect(notInstalled(manifest ?? undefined)).toEqual([]);
+    expect(useAddonRepo.getState().busy).toEqual([]);
+
+    uninstallAddon('madara_clone');
+    expect(addonInfo('madara_clone')).toBeUndefined();
+  });
+
+  test('báo cập nhật khi kho có bản mới hơn addon đã cài', async () => {
+    await installFromRepo(entry, NEW_REPO);
+    expect(pendingUpdates({ sdk: 1, addons: [{ ...entry, version: 2 }] }).map(e => e.uid)).toEqual(['madara_clone']);
+    expect(pendingUpdates({ sdk: 1, addons: [entry] })).toEqual([]);
+  });
+});
+
+describe('kho addon chạy song song', () => {
+  afterEach(() => {
+    uninstallAddon('madara');
+    forgetRepo();
+  });
+
+  test('bấm Cập nhật lúc đang tự cập nhật thì chỉ tải và cài một lần', async () => {
+    const { text } = newerMadara();
+    const { calls } = serve(text);
+    const manifest = await refreshRepo(REPO);
+    const entry = manifest!.addons[0];
+    const [a, b] = await Promise.all([installFromRepo(entry, REPO), installFromRepo(entry, REPO)]);
+    expect(a).toBe(b);
+    expect(calls.filter(call => call.url.endsWith('madara.json'))).toHaveLength(1);
+    expect(useAddonRepo.getState().busy).toEqual([]);
+  });
+
+  test('lỗi của kho cũ trả về muộn không hiện cho kho mới', async () => {
+    const SLOW = 'https://slow.test/manifest.json';
+    let fail: () => void = () => {};
+    (globalThis as any).fetch = jest.fn((url: string) =>
+      url === SLOW
+        ? new Promise((_, reject) => {
+            fail = () => reject(new Error('mạng chậm'));
+          })
+        : Promise.resolve({ ok: true, status: 200, url, text: async () => JSON.stringify({ sdk: 1, addons: [] }) }),
+    );
+    const slow = refreshRepo(SLOW);
+    await refreshRepo(REPO);
+    fail();
+    await slow;
+    expect(useAddonRepo.getState()).toMatchObject({ error: null, loading: false });
+    expect(useAddonRepo.getState().snapshot?.url).toBe(REPO);
+  });
+
+  test('gỡ kho thì quên luôn danh sách đã đọc', async () => {
+    serve(newerMadara().text);
+    await refreshRepo(REPO);
+    forgetRepo();
+    expect(useAddonRepo.getState()).toMatchObject({ snapshot: null, error: null });
   });
 });

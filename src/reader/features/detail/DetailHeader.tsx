@@ -26,6 +26,7 @@ export function DetailHeader<T extends string>({
   onBookmark,
   onMenu,
   onHeight,
+  actions = true,
 }: {
   title: string;
   cover?: string;
@@ -40,12 +41,15 @@ export function DetailHeader<T extends string>({
   onBookmark: () => void;
   onMenu: () => void;
   onHeight: (height: number) => void;
+  /** Bookmark and menu in the bar. Off when the Dock carries them. */
+  actions?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const [titleHeight, setTitleHeight] = useState(0);
   const [failedUri, setFailedUri] = useState<string>();
   const source = useMemo(
-    () => (cover && /^https?:/i.test(cover) ? { uri: cover, headers: withUserAgent(headers) } : { uri: cover, headers }),
+    () =>
+      cover && /^https?:/i.test(cover) ? { uri: cover, headers: withUserAgent(headers) } : { uri: cover, headers },
     [cover, headers],
   );
 
@@ -81,15 +85,19 @@ export function DetailHeader<T extends string>({
       <Animated.View style={[styles.bar, { transform: [{ translateY: anim.unshift }] }]}>
         <ToolButton icon={ArrowLeft} color={ON_HEADER} onPress={onBack} accessibilityLabel="Quay lại" />
         <View style={styles.flex} />
-        <ToolButton
-          icon={Bookmark}
-          filled={bookmarked}
-          color={bookmarked ? HEADER_ACCENT : ON_HEADER}
-          disabled={locked}
-          onPress={onBookmark}
-          accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
-        />
-        <ToolButton icon={EllipsisVertical} color={ON_HEADER} onPress={onMenu} accessibilityLabel="Menu" />
+        {actions && (
+          <>
+            <ToolButton
+              icon={Bookmark}
+              filled={bookmarked}
+              color={bookmarked ? HEADER_ACCENT : ON_HEADER}
+              disabled={locked}
+              onPress={onBookmark}
+              accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
+            />
+            <ToolButton icon={EllipsisVertical} color={ON_HEADER} onPress={onMenu} accessibilityLabel="Menu" />
+          </>
+        )}
         <Animated.View pointerEvents="none" style={[styles.compact, { opacity: anim.compact }]}>
           <Text numberOfLines={1} style={[styles.compactTitle, styles.shadow]}>
             {title}

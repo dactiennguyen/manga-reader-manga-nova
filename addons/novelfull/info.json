@@ -2,7 +2,7 @@
   "uid": "novelfull",
   "label": "NovelFull",
   "desc": "Site novel dùng chung mã NovelFull/NovelBin/FreeWebNovel (NovelBin, NovelLive, LightNovelPub.me, AllNovelUpdates, NovGo…).",
-  "version": 1,
+  "version": 2,
   "sdk": 1,
   "type": "catalog",
   "content": [
@@ -29,7 +29,7 @@
     "lightnovelpub.me": {"title": "Light Novel Pub", "lang": "en", "content": "novel", "note": "cloudflare"},
     "novellive.app": {"title": "Novel Live", "lang": "en", "content": "novel", "note": "cloudflare"},
     "novellive.com": {"title": "Novel Live", "lang": "en", "content": "novel", "note": "cloudflare"},
-    "novelphoenix.net": {"title": "Novel Phoenix", "lang": "en", "content": "novel"},
-    "novgo.net": {"title": "NovGo", "lang": "en", "content": "novel"}
+    "novelphoenix.net": {"title": "Novel Phoenix", "lang": "en", "content": "novel", "note": "cloudflare"},
+    "novgo.net": {"title": "NovGo", "lang": "en", "content": "novel", "note": "cloudflare"}
   }
 }

@@ -150,6 +150,7 @@ export function IconButton({
   badge,
   disabled,
   active,
+  filled,
   accessibilityLabel,
   style,
 }: {
@@ -160,7 +161,10 @@ export function IconButton({
   color?: string;
   badge?: string | number;
   disabled?: boolean;
+  /** Selected tool: soft accent background and a filled glyph. */
   active?: boolean;
+  /** Selected state inside a list row: a filled glyph without the background. */
+  filled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -173,6 +177,7 @@ export function IconButton({
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={active || filled ? { selected: true } : undefined}
       android_ripple={{ color: c.border, borderless: true, radius: 24 }}
       style={({ pressed }) => [
         styles.iconButton,
@@ -181,7 +186,11 @@ export function IconButton({
         style,
       ]}
     >
-      <Icon size={size} color={color ?? (active ? c.accent : c.text)} fill={active ? c.accent : undefined} />
+      <Icon
+        size={size}
+        color={color ?? (active || filled ? c.accent : c.text)}
+        fill={active || filled ? (color ?? c.accent) : undefined}
+      />
       {badge !== undefined && badge !== '' && badge !== 0 && (
         <View style={[styles.iconBadge, { backgroundColor: c.accent }]}>
           <Text style={[styles.iconBadgeText, { color: c.onAccent }]}>{badge}</Text>
@@ -350,6 +359,8 @@ export function Segmented<T extends string | number>({
           <Pressable
             key={String(option.value)}
             disabled={disabled}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active, disabled: !!disabled }}
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,
@@ -586,21 +597,32 @@ export function Slider({
 export function Section({
   title,
   footer,
+  action,
   children,
   style,
 }: {
   title?: string;
   footer?: string;
+  /** A small control on the right of the title, such as a ghost button. */
+  action?: ReactNode;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
+  const heading = !!title && (
+    <Text accessibilityRole="header" style={[font.heading, styles.sectionTitle, action ? styles.flex : null, { color: c.text }]}>
+      {title}
+    </Text>
+  );
   return (
     <View style={[styles.section, style]}>
-      {!!title && (
-        <Text accessibilityRole="header" style={[font.heading, styles.sectionTitle, { color: c.text }]}>
-          {title}
-        </Text>
+      {action ? (
+        <View style={styles.sectionHead}>
+          {heading}
+          {action}
+        </View>
+      ) : (
+        heading
       )}
       <View style={[styles.card, { backgroundColor: c.surface }]}>{children}</View>
       {!!footer && <Text style={[font.caption, styles.sectionFooter, { color: c.muted }]}>{footer}</Text>}
@@ -959,6 +981,7 @@ const styles = StyleSheet.create({
   sliderThumb: { position: 'absolute', width: 22, height: 22, borderRadius: 11, borderWidth: 3 },
   section: { gap: space.sm },
   sectionTitle: { paddingHorizontal: space.lg },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', paddingRight: space.sm },
   sectionFooter: { paddingHorizontal: space.lg },
   card: { borderRadius: radius.lg, overflow: 'hidden', marginHorizontal: space.lg },
   listItem: {

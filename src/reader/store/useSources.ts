@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware';
 import { persistStorage } from '../lib/storage';
 import { getHost } from '../lib/url';
 import { builtinSources, catalogSource, catalogSourceForUrl, catalogSources, isAdultSite } from '../sources/catalog';
+import { hasEngine } from '../sources';
 import type { SourceConfig } from '../sources/types';
 
 type SourcesState = {
@@ -57,6 +58,17 @@ export function getSource(id: string): SourceConfig | undefined {
 export function useSource(id: string | undefined): SourceConfig | undefined {
   const stored = useSources(state => (id ? state.sources.find(s => s.id === id) : undefined));
   return stored ?? (id ? catalogSource(id) : undefined);
+}
+
+/**
+ * The site that opens on launch: the chosen one if it is still there, not for adults and its addon is installed,
+ * else the first pinned site that can open, so the app always lands on a story list when any site is saved.
+ */
+export function resolveStartSource(id: string): SourceConfig | undefined {
+  const { sources } = useSources.getState();
+  const opens = (s: SourceConfig | undefined): s is SourceConfig => !!s && !s.nsfw && hasEngine(s.engine);
+  const chosen = sources.find(s => s.id === id) ?? catalogSource(id);
+  return opens(chosen) ? chosen : sources.find(s => s.enabled && opens(s));
 }
 
 export function withCatalog(sources: SourceConfig[]): SourceConfig[] {

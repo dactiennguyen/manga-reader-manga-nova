@@ -1,11 +1,14 @@
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Linking, Share, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
-import { backToBrowser, useAppNavigation } from '../../app/routes';
+import { BackIcon, ForwardIcon, HomeIcon, ListIcon, PuzzlePieceIcon, SearchIcon } from '../../../ui/icons';
+
+import { backToBrowser, useAppNavigation, type RootStackParamList } from '../../app/routes';
 import { AppDrawer, useAppDrawerActions, type DrawerAction } from '../../components/AppDrawer';
+import { DOCK_SPACE, expandDock, useContextDock, useDockScroll, type DockCenter } from '../../components/ContextDock';
 import { PreviewSheet } from '../../components/PreviewSheet';
 import { Dialog } from '../../components/Sheet';
 import { confirm, toast } from '../../components/ui';
@@ -155,9 +158,7 @@ export function BrowserScreen() {
   const [tourPrompt, setTourPrompt] = useState(false);
   const [promptDismissed, setPromptDismissed] = useState(false);
   const [tourSteps, setTourSteps] = useState<TourStep[] | null>(null);
-  const [addonPrompt, setAddonPrompt] = useState<{ tabId: string; url: string; anchorX: number | null } | null>(
-    null,
-  );
+  const [addonPrompt, setAddonPrompt] = useState<{ tabId: string; url: string; anchorX: number | null } | null>(null);
 
   const pendingRun = useRef(false);
   const autoRan = useRef(new Set<string>());
@@ -219,7 +220,8 @@ export function BrowserScreen() {
       const { startPage } = useSettings.getState();
       const state = useBrowser.getState();
       const active = state.tabs.find(t => t.id === state.activeTabId);
-      if (startPage === 'home' && active && !active.showHome) {
+      // Launching on Home or a site: the browser opens on the start page, not on last time's page.
+      if ((startPage === 'home' || startPage === 'site') && active && !active.showHome) {
         state.showHome(active.id, true);
       }
       Linking.getInitialURL()
@@ -295,6 +297,24 @@ export function BrowserScreen() {
     clearTimeout(focusTimer.current);
     focusTimer.current = setTimeout(() => addressRef.current?.focus(), 350);
   };
+
+  // Home's address field opens the browser with focus: type straight away, in a fresh tab if this one shows a page.
+  const route = useRoute<RouteProp<RootStackParamList, 'Browser'>>();
+  const focusOnOpen = !!route.params?.focus;
+  const openFocused = useEvent(() => {
+    navigation.setParams({ focus: undefined });
+    const browser = useBrowser.getState();
+    const active = browser.tabs.find(t => t.id === browser.activeTabId);
+    if (active && !active.showHome && (active.url || active.request.url)) {
+      browser.newTab();
+    }
+    focusAddressSoon();
+  });
+  useEffect(() => {
+    if (focusOnOpen) {
+      openFocused();
+    }
+  }, [focusOnOpen, openFocused]);
 
   const requestHtml = (purpose: HtmlPurpose, limit = 0) => webRef.current?.inject(jsRequestHtml(purpose, limit));
 
@@ -794,6 +814,62 @@ export function BrowserScreen() {
     action();
   };
 
+  const leaveBrowser = () => {
+    if (!handleBack()) {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      } else {
+        navigation.navigate('Main', { screen: 'Home' });
+      }
+    }
+  };
+  let center: DockCenter;
+  if (addonState === 'source') {
+    center = { label: 'Chạy addon', icon: PuzzlePieceIcon, onPress: startRun, extended: true };
+  } else if (addonState === 'detected') {
+    center = { label: 'Thêm site', icon: PuzzlePieceIcon, onPress: startRun, extended: true };
+  } else if (!showingHome) {
+    center = { label: 'Trang bắt đầu', icon: HomeIcon, onPress: goHome };
+  } else {
+    center = { label: 'Tìm hoặc nhập địa chỉ', icon: SearchIcon, onPress: focusAddress };
+  }
+  // On a phone the browser's controls live in the Dock, under the thumb. A tablet keeps them in the top bar.
+  const docked = !wide;
+  useContextDock(
+    docked && !editing && !findOpen
+      ? {
+          id: 'browser',
+          center,
+          items: [
+            { key: 'back', label: 'Lùi', icon: BackIcon, onPress: leaveBrowser },
+            { key: 'forward', label: 'Tới', icon: ForwardIcon, disabled: !canForward, onPress: goForward },
+            {
+              key: 'tabs',
+              label: 'Tab',
+              count: tabCount,
+              onPress: () => navigation.navigate('Tabs'),
+              onLongPress: newTabFromBar,
+              tourRef: tour.register('tabs'),
+            },
+            {
+              key: 'menu',
+              label: 'Menu',
+              icon: ListIcon,
+              onPress: () => {
+                setAddonPrompt(null);
+                setMenuOpen(true);
+              },
+              tourRef: tour.register('menu'),
+            },
+          ],
+        }
+      : null,
+  );
+  const onPageScroll = useDockScroll();
+  useEffect(() => {
+    expandDock();
+  }, [pageUrl, tab.id, showingHome]);
+
   return (
     <View style={[styles.root, { backgroundColor: c.bg }]}>
       <AddressBar
@@ -825,6 +901,7 @@ export function BrowserScreen() {
           setMenuOpen(true);
         }}
         registerTour={tour.register}
+        docked={docked}
         wide={
           wide
             ? {
@@ -860,6 +937,7 @@ export function BrowserScreen() {
               onExternalLink={onExternalLink}
               onPopup={onPopup}
               onCrash={onCrash}
+              onScroll={docked ? onPageScroll : undefined}
             />
           </View>
         )}
@@ -870,6 +948,8 @@ export function BrowserScreen() {
             onOpenUrl={openInTab}
             onFocusSearch={focusAddress}
             registerTour={tour.register}
+            bottomSpace={docked ? DOCK_SPACE : 0}
+            onScroll={docked ? onPageScroll : undefined}
           />
         )}
         {showProgress && (

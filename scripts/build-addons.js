@@ -192,6 +192,9 @@ function main() {
     manifest.addons.push({
       uid: p.uid,
       label: p.info.label,
+      desc: p.info.desc,
+      content: p.info.content,
+      sites: Object.values(p.info.siteInfo ?? {}).filter(site => !site.nsfw).length,
       version: p.info.version,
       sdk: p.info.sdk,
       file,

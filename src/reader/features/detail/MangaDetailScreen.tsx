@@ -13,7 +13,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import {
+  BookOpenTextIcon,
+  BookmarkSimpleIcon,
+  DownloadSimpleIcon,
+  GlobeIcon,
+  MoreHorizontalIcon,
+  PlayIcon,
+} from '../../../ui/icons';
+
 import { openInBrowser, useAppNavigation, type RootStackParamList } from '../../app/routes';
+import { DOCK_SPACE, useContextDock, useDockScroll } from '../../components/ContextDock';
 import { ErrorView } from '../../components/ErrorView';
 import { MangaGridItem } from '../../components/MangaCard';
 import { PreviewSheet } from '../../components/PreviewSheet';
@@ -26,7 +36,7 @@ import { useDownloads, type DownloadManga } from '../../store/useDownloads';
 import { useIsBookmarked } from '../../store/useLibrary';
 import { useAllowNsfw, useSettings } from '../../store/useSettings';
 import { useSource } from '../../store/useSources';
-import { radius, space, useTheme } from '../../theme';
+import { radius, space, useIsWide, useTheme } from '../../theme';
 import { BookmarkDialog, type BookmarkTarget } from './BookmarkDialog';
 import { ChapterRow } from './ChapterRow';
 import { ChapterSelectDialog } from './ChapterSelectDialog';
@@ -42,9 +52,7 @@ import { useMangaDetail } from './useMangaDetail';
 
 type DetailParams = RootStackParamList['MangaDetail'];
 
-type Row =
-  | { type: 'chapter'; chapter: Chapter; index: number }
-  | { type: 'similar'; items: MangaItem[] };
+type Row = { type: 'chapter'; chapter: Chapter; index: number } | { type: 'similar'; items: MangaItem[] };
 
 type Tab = 'info' | 'chapters';
 
@@ -82,9 +90,7 @@ export function MangaDetailScreen() {
       </Screen>
     );
   }
-  return (
-    <DetailBody key={`${route.params.sourceId}|${route.params.url}`} source={source} params={route.params} />
-  );
+  return <DetailBody key={`${route.params.sourceId}|${route.params.url}`} source={source} params={route.params} />;
 }
 
 function DetailBody({ source, params }: { source: SourceConfig; params: DetailParams }) {
@@ -137,11 +143,6 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
       const entry = StatusBar.pushStackEntry({ barStyle: 'light-content' });
       return () => StatusBar.popStackEntry(entry);
     }, [selectOpen]),
-  );
-
-  const onScroll = useMemo(
-    () => Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false }),
-    [scrollY],
   );
 
   const groups = useMemo(() => scanlatorGroups(chapters), [chapters]);
@@ -322,6 +323,65 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
     ],
   );
 
+  // On a phone the actions sit in the Dock, with reading in the middle. A tablet keeps the bar and the button.
+  const docked = !useIsWide();
+  const readChapter = target?.chapter.number !== undefined ? `Ch. ${target.chapter.number}` : '';
+  const noChapters = locked || !chapters.length;
+  useContextDock(
+    docked
+      ? {
+          id: 'detail',
+          center:
+            !locked && target
+              ? {
+                  label: readChapter || READ_LABEL[target.kind],
+                  caption: readChapter ? READ_LABEL[target.kind] : undefined,
+                  icon: PlayIcon,
+                  onPress: read,
+                  extended: true,
+                }
+              : !locked && !detail && loading
+              ? // Until the chapters arrive the button waits, so an early tap never leaves for the web.
+                { label: 'Đang tải chương', icon: PlayIcon, onPress: () => {}, extended: true }
+              : { label: 'Mở trang gốc', icon: GlobeIcon, onPress: () => openWeb(pageUrl), extended: true },
+          items: [
+            {
+              key: 'bookmark',
+              label: bookmarked ? 'Đã lưu' : 'Lưu',
+              icon: BookmarkSimpleIcon,
+              selected: bookmarked,
+              disabled: locked,
+              onPress: bookmarkSheet.open,
+            },
+            {
+              key: 'download',
+              label: 'Tải',
+              icon: DownloadSimpleIcon,
+              disabled: noChapters,
+              onPress: downloadSheet.open,
+            },
+            {
+              key: 'progress',
+              label: 'Tiến độ',
+              icon: BookOpenTextIcon,
+              disabled: noChapters,
+              onPress: selectSheet.open,
+            },
+            { key: 'more', label: 'Thêm', icon: MoreHorizontalIcon, onPress: () => setMenuOpen(true) },
+          ],
+        }
+      : null,
+  );
+  const foldDock = useDockScroll();
+  const handleScroll = useMemo(
+    () =>
+      Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+        useNativeDriver: false,
+        listener: docked ? foldDock : undefined,
+      }),
+    [scrollY, docked, foldDock],
+  );
+
   let listHeader = null;
   let empty = null;
   if (tab === 'info') {
@@ -394,7 +454,7 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
           getItemType={item => item.type}
           extraData={progress}
           maintainVisibleContentPosition={{ disabled: true }}
-          onScroll={onScroll}
+          onScroll={handleScroll}
           scrollEventThrottle={16}
           ListHeaderComponent={
             <>
@@ -403,7 +463,7 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
             </>
           }
           ListEmptyComponent={empty}
-          ListFooterComponent={<View style={styles.footer} />}
+          ListFooterComponent={<View style={docked ? styles.dockFooter : styles.footer} />}
           refreshControl={
             sourceLocked ? undefined : (
               <RefreshControl
@@ -431,22 +491,25 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
           onBookmark={bookmarkSheet.open}
           onMenu={() => setMenuOpen(true)}
           onHeight={setHeaderHeight}
+          actions={!docked}
         />
-        {!locked && target && (
+        {!docked && !locked && target && (
           <Fab icon={CirclePlay} label={READ_LABEL[target.kind]} onPress={read} style={styles.fab} />
         )}
       </View>
 
-      <DetailBottomBar
-        bookmarked={bookmarked}
-        ascending={ascending}
-        locked={locked}
-        hasChapters={chapters.length > 0}
-        onBookmark={bookmarkSheet.open}
-        onDownload={downloadSheet.open}
-        onUpdateProgress={selectSheet.open}
-        onToggleOrder={toggleOrder}
-      />
+      {!docked && (
+        <DetailBottomBar
+          bookmarked={bookmarked}
+          ascending={ascending}
+          locked={locked}
+          hasChapters={chapters.length > 0}
+          onBookmark={bookmarkSheet.open}
+          onDownload={downloadSheet.open}
+          onUpdateProgress={selectSheet.open}
+          onToggleOrder={toggleOrder}
+        />
+      )}
 
       <DetailMenu
         visible={menuOpen}
@@ -545,6 +608,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   inline: { flex: 0, paddingVertical: space.xl },
   footer: { height: 96 },
+  dockFooter: { height: DOCK_SPACE + space.xl },
   fab: { bottom: space.lg, height: 48, borderRadius: radius.pill, paddingHorizontal: space.lg + 2 },
   similarRow: { paddingHorizontal: space.lg - 6, paddingTop: space.sm },
 });

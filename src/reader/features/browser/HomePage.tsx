@@ -1,5 +1,15 @@
 import { memo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { useAppNavigation } from '../../app/routes';
 import { Globe, VenetianMask } from '../../components/icons';
@@ -10,22 +20,32 @@ import {
   ContinueReadingWidget,
   MediaSitesWidget,
   QuickAccessWidget,
+  SourceFeedWidget,
   WebBookmarksWidget,
 } from './HomeWidgets';
 import type { TourRegister } from './Tour';
 
-const BROWSER_WIDGETS = new Set<HomeWidget['id']>(['quickAccess', 'mediaSites', 'webBookmarks']);
-
-export const HomePage = memo(function BrowserHome({
-  incognito,
+/**
+ * The start page: Home in the Dock and every new browser tab show the same widgets, in the order the user set
+ * in "Tuỳ chỉnh trang chủ". Home puts its own header above, so it hides the brand row.
+ */
+export const HomePage = memo(function StartPage({
+  incognito = false,
+  brand = true,
   onOpenUrl,
   registerTour,
+  bottomSpace = 0,
+  onScroll,
   style,
 }: {
-  incognito: boolean;
+  incognito?: boolean;
+  brand?: boolean;
   onOpenUrl: (url: string) => void;
   onFocusSearch?: () => void;
-  registerTour: TourRegister;
+  registerTour?: TourRegister;
+  /** Room under the last widget, so it clears a floating Dock. */
+  bottomSpace?: number;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   style?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
@@ -39,7 +59,9 @@ export const HomePage = memo(function BrowserHome({
       case 'continueReading':
         return <ContinueReadingWidget key={widget.id} widget={widget} />;
       case 'mediaSites':
-        return <MediaSitesWidget key={widget.id} widget={widget} tourRef={registerTour('mediaSites')} />;
+        return <MediaSitesWidget key={widget.id} widget={widget} tourRef={registerTour?.('mediaSites')} />;
+      case 'sourceFeed':
+        return <SourceFeedWidget key={widget.id} widget={widget} />;
       case 'mangaBookmarks':
         return <BookmarksWidget key={widget.id} widget={widget} content="manga" />;
       case 'novelBookmarks':
@@ -52,32 +74,46 @@ export const HomePage = memo(function BrowserHome({
   return (
     <ScrollView
       style={[{ backgroundColor: c.bg }, style]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, bottomSpace > 0 && { paddingBottom: space.xl + bottomSpace }]}
       keyboardShouldPersistTaps="handled"
+      onScroll={onScroll}
+      scrollEventThrottle={16}
     >
-      <View style={styles.hero}>
-        <View style={styles.brand}>
-          <View style={[styles.logo, { backgroundColor: incognito ? c.incognito : c.primaryContainer }]}>
-            {incognito ? (
-              <VenetianMask size={26} color={c.onIncognito} />
-            ) : (
-              <Globe size={26} color={c.onPrimaryContainer} />
-            )}
-          </View>
-          <Text numberOfLines={1} style={[styles.appName, { color: c.text }]}>Trình duyệt</Text>
+      {(brand || incognito) && (
+        <View style={styles.hero}>
+          {brand && (
+            <View style={styles.brand}>
+              <View
+                style={[
+                  styles.logo,
+                  {
+                    backgroundColor: incognito ? c.incognito : c.primaryContainer,
+                  },
+                ]}
+              >
+                {incognito ? (
+                  <VenetianMask size={26} color={c.onIncognito} />
+                ) : (
+                  <Globe size={26} color={c.onPrimaryContainer} />
+                )}
+              </View>
+              <Text numberOfLines={1} style={[styles.appName, { color: c.text }]}>
+                Trình duyệt
+              </Text>
+            </View>
+          )}
+          {incognito && (
+            <View style={[styles.notice, { backgroundColor: c.incognito }]}>
+              <VenetianMask size={18} color={c.onIncognito} />
+              <Text style={[font.caption, styles.flex, { color: c.onIncognito }]}>
+                Bạn đang dùng tab ẩn danh — lịch sử duyệt web và từ khoá tìm kiếm sẽ không được lưu.
+              </Text>
+            </View>
+          )}
         </View>
-        {incognito && (
-          <View style={[styles.notice, { backgroundColor: c.incognito }]}>
-            <VenetianMask size={18} color={c.onIncognito} />
-            <Text style={[font.caption, styles.flex, { color: c.onIncognito }]}>
-              Bạn đang dùng tab ẩn danh — lịch sử duyệt web và từ khoá tìm kiếm sẽ không được lưu.
-            </Text>
-          </View>
-        )}
-      </View>
+      )}
 
-      {/* Stories live on the app's Home; the browser's start page keeps the web widgets and the saved sites. */}
-      {widgets.filter(w => w.enabled && BROWSER_WIDGETS.has(w.id)).map(renderWidget)}
+      {widgets.filter(w => w.enabled).map(renderWidget)}
 
       <Pressable
         onPress={() => navigation.navigate('CustomizeHomepage')}
@@ -94,11 +130,22 @@ export const HomePage = memo(function BrowserHome({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
-  content: { paddingBottom: space.xl, gap: space.lg },
+  content: { paddingTop: space.sm, paddingBottom: space.xl, gap: space.lg },
   hero: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.lg },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  logo: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  appName: { flexShrink: 1, fontSize: 26, fontFamily: 'Inter-Bold', letterSpacing: -0.3 },
+  logo: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  appName: {
+    flexShrink: 1,
+    fontSize: 26,
+    fontFamily: 'Inter-Bold',
+    letterSpacing: -0.3,
+  },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',

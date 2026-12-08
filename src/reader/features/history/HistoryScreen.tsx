@@ -28,6 +28,7 @@ import { getSource, useSources, withCatalog } from '../../store/useSources';
 import { font, space, useTheme } from '../../theme';
 import { refreshUnread } from '../library/updates';
 import { ReadingHistoryItem, WebHistoryItem } from './HistoryItems';
+import { useDockList } from '../../components/ContextDock';
 
 type Tab = 'reading' | 'web';
 
@@ -78,7 +79,13 @@ export function HistoryScreen() {
           selected={tab === 'reading'}
           onPress={() => changeTab('reading')}
         />
-        <Chip label="Duyệt web" icon={Globe} count={webCount} selected={tab === 'web'} onPress={() => changeTab('web')} />
+        <Chip
+          label="Duyệt web"
+          icon={Globe}
+          count={webCount}
+          selected={tab === 'web'}
+          onPress={() => changeTab('web')}
+        />
       </ChipRow>
       {hasItems && (
         <View style={styles.search}>
@@ -113,8 +120,8 @@ function NoMatch() {
   return <EmptyState icon={SearchX} title="Không tìm thấy kết quả" message="Thử từ khoá khác." />;
 }
 
-
 function ReadingHistory({ query }: { query: string }) {
+  const dock = useDockList();
   const navigation = useAppNavigation();
   const reading = useHistory(s => s.reading);
   const removeReading = useHistory(s => s.removeReading);
@@ -200,7 +207,9 @@ function ReadingHistory({ query }: { query: string }) {
       keyboardShouldPersistTaps="handled"
       initialNumToRender={12}
       windowSize={9}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: dock.bottom }]}
+      onScroll={dock.onScroll}
+      scrollEventThrottle={16}
     />
   );
 }
@@ -239,17 +248,15 @@ function ClearReadingDialog({ visible, onClose }: { visible: boolean; onClose: (
   );
 }
 
-
 function WebHistory({ query }: { query: string }) {
+  const dock = useDockList();
   const navigation = useAppNavigation();
   const web = useHistory(s => s.web);
   const removeWeb = useHistory(s => s.removeWeb);
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q
-      ? web.filter(e => e.title.toLowerCase().includes(q) || e.url.toLowerCase().includes(q))
-      : web;
+    const list = q ? web.filter(e => e.title.toLowerCase().includes(q) || e.url.toLowerCase().includes(q)) : web;
     return groupByDay(list, e => e.at);
   }, [web, query]);
 
@@ -279,7 +286,9 @@ function WebHistory({ query }: { query: string }) {
       keyboardShouldPersistTaps="handled"
       initialNumToRender={16}
       windowSize={9}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: dock.bottom }]}
+      onScroll={dock.onScroll}
+      scrollEventThrottle={16}
     />
   );
 }
@@ -299,10 +308,7 @@ function ClearWebSheet({ visible, onClose }: { visible: boolean; onClose: () => 
   return (
     <Sheet visible={visible} onClose={onClose} title="Xoá lịch sử duyệt web" subtitle="Chọn khoảng thời gian">
       <ListItem title="1 giờ qua" onPress={() => clear('1 giờ qua', Date.now() - HOUR_MS)} />
-      <ListItem
-        title="Hôm nay"
-        onPress={() => clear('Hôm nay', dayKeyToDate(dayKey()).getTime())}
-      />
+      <ListItem title="Hôm nay" onPress={() => clear('Hôm nay', dayKeyToDate(dayKey()).getTime())} />
       <ListItem title="Toàn bộ" destructive onPress={() => clear('Toàn bộ thời gian')} />
     </Sheet>
   );

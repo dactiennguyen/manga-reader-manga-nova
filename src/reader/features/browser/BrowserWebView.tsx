@@ -6,16 +6,12 @@ import type {
   WebViewNavigationEvent,
   WebViewOpenWindowEvent,
   WebViewProgressEvent,
+  WebViewScrollEvent,
 } from 'react-native-webview/lib/WebViewTypes';
 
 import { Globe, RotateCw } from '../../components/icons';
 import { Button } from '../../components/ui';
-import {
-  WebView,
-  type WebViewMessageEvent,
-  type WebViewNavigation,
-  type WebViewRef,
-} from '../../components/WebView';
+import { WebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewRef } from '../../components/WebView';
 import { classifyUrl, matchBlockedHost } from '../../lib/adblock';
 import { sameUrl } from '../../lib/url';
 import { useAdblock, type BlockKind } from '../../store/useAdblock';
@@ -64,6 +60,7 @@ type Props = {
   onExternalLink: (url: string) => void;
   onPopup: (url: string) => void;
   onCrash: () => void;
+  onScroll?: (event: WebViewScrollEvent) => void;
   ref?: Ref<BrowserWebViewHandle>;
 };
 
@@ -80,6 +77,7 @@ export const BrowserWebView = memo(function TabWebView({
   onExternalLink,
   onPopup,
   onCrash,
+  onScroll,
   ref,
 }: Props) {
   const { c } = useTheme();
@@ -316,6 +314,7 @@ export const BrowserWebView = memo(function TabWebView({
       onLoadProgress={handleProgress}
       renderError={renderError}
       onRenderProcessGone={onCrash}
+      onScroll={onScroll}
       pullToRefreshEnabled
       allowsFullscreenVideo
       allowsBackForwardNavigationGestures

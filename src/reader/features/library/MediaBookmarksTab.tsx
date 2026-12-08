@@ -3,6 +3,7 @@ import { Animated, BackHandler, Easing, Pressable, StyleSheet, Text, View } from
 import { useShallow } from 'zustand/react/shallow';
 
 import { useAppNavigation } from '../../app/routes';
+import { useHideDock } from '../../components/ContextDock';
 import { DropdownButton } from '../../components/Dropdown';
 import { Sheet } from '../../components/Sheet';
 import {
@@ -11,7 +12,7 @@ import {
   EllipsisVertical,
   FolderPlus,
   LayoutGrid,
-  List,
+  Rows3,
   ListChecks,
   Puzzle,
   RefreshCw,
@@ -133,6 +134,8 @@ export function MediaBookmarksTab({
 
   const selectedKeys = useMemo(() => [...selected].filter(key => bookmarks[key]), [selected, bookmarks]);
   const selecting = selectedKeys.length > 0;
+  // The action bar takes the Dock's place at the bottom while stories are picked.
+  useHideDock(selecting);
   const allSelected = selectedKeys.length === items.length;
   const clearSelection = useCallback(() => setSelected(new Set()), []);
   const closeSearch = useCallback(() => {
@@ -335,7 +338,12 @@ export function MediaBookmarksTab({
         title="Thư viện"
         right={
           <>
-            <IconButton icon={Search} color={c.onAppBar} onPress={() => setSearching(true)} accessibilityLabel="Tìm trong thư viện" />
+            <IconButton
+              icon={Search}
+              color={c.onAppBar}
+              onPress={() => setSearching(true)}
+              accessibilityLabel="Tìm trong thư viện"
+            />
             <RefreshButton running={update.running} onPress={refresh} />
             <IconButton
               icon={EllipsisVertical}
@@ -414,7 +422,7 @@ export function MediaBookmarksTab({
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="Thư viện">
         <ListItem
           title={layout === 'grid' ? 'Xem dạng danh sách' : 'Xem dạng lưới'}
-          icon={layout === 'grid' ? List : LayoutGrid}
+          icon={layout === 'grid' ? Rows3 : LayoutGrid}
           onPress={closeMenuThen(() => setSettings({ libraryLayout: layout === 'grid' ? 'list' : 'grid' }))}
         />
         <ListItem
@@ -522,7 +530,13 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.4 },
   headerSearch: { marginRight: space.sm, minHeight: 42 },
   progress: { paddingHorizontal: space.lg, paddingVertical: space.sm },
-  countRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.lg, paddingRight: space.md },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingLeft: space.lg,
+    paddingRight: space.md,
+  },
   emptyFill: { flex: 0, marginTop: space.xl * 2 },
   emptySecondary: { alignSelf: 'center' },
   actionBar: {

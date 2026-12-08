@@ -50,10 +50,9 @@ import { VerticalViewer } from './VerticalViewer';
 import { updateViewerPrefs, VIEW_MODE_NAMES } from './viewerPrefs';
 import { ViewerSettingsSheet } from './ViewerSettingsSheet';
 import type { ViewerHandle } from './viewerTypes';
-import { ViewModeMenu } from './ViewModeMenu';
 
 type ReaderNavigation = NativeStackNavigationProp<RootStackParamList, 'Reader'>;
-type SheetName = 'chapters' | 'overview' | 'settings' | 'menu' | 'modes' | 'help' | 'bookmark';
+type SheetName = 'chapters' | 'overview' | 'settings' | 'menu' | 'help' | 'bookmark';
 type PendingTap = { at: number; x: number; y: number; timer: ReturnType<typeof setTimeout> };
 
 const NO_PAGES: Page[] = [];
@@ -244,7 +243,6 @@ export function ReaderScreen() {
     }
   }, [openChapter]);
 
-
   const openManga = useCallback(() => {
     backToManga(appNavigation, {
       sourceId,
@@ -371,7 +369,17 @@ export function ReaderScreen() {
       onOpenChapters: () => setSheet('chapters'),
       onOpenOverview: () => setSheet('overview'),
       onOpenMenu: () => setSheet('menu'),
-      onOpenModes: () => setSheet('modes'),
+      onPickViewMode: pickViewMode,
+      onPrevChapter: () => {
+        if (live.current.prev) {
+          openChapter(live.current.prev);
+        }
+      },
+      onNextChapter: () => {
+        if (live.current.next) {
+          openChapter(live.current.next);
+        }
+      },
       onBookmark: () => {
         if (live2.current.bookmarkTarget) {
           setSheet('bookmark');
@@ -412,11 +420,6 @@ export function ReaderScreen() {
         set({ tapToScroll: !tapToScroll });
         toast(tapToScroll ? 'Đã tắt chạm để cuộn' : 'Đã bật chạm để cuộn');
       },
-      onToggleViewMode: () => {
-        const viewMode = resolveViewerPrefs(useReaderSettings.getState(), key).viewMode === 'vertical' ? 'horizontal' : 'vertical';
-        updateViewerPrefs(key, { viewMode });
-        toast(`Chế độ xem: ${VIEW_MODE_NAMES[viewMode]}`);
-      },
       onToggleDirection: () => {
         const rtl = resolveViewerPrefs(useReaderSettings.getState(), key).direction !== 'rtl';
         updateViewerPrefs(key, { direction: rtl ? 'rtl' : 'ltr' });
@@ -435,7 +438,7 @@ export function ReaderScreen() {
       },
       onToggleOrientation: toggleOrientation,
     }),
-    [navigation, key, src, sourceId, mangaUrl, chapterUrl, toggleOrientation],
+    [navigation, key, src, sourceId, mangaUrl, chapterUrl, toggleOrientation, pickViewMode, openChapter],
   );
 
   const onAreaLayout = useCallback((event: LayoutChangeEvent) => {
@@ -569,11 +572,12 @@ export function ReaderScreen() {
         autoPlaying={playing}
         tapToScroll={settings.tapToScroll}
         bookmarked={bookmarked}
+        hasPrev={!!prev}
+        hasNext={!!next}
         downloadStatus={downloadTask?.status}
         orientationLock={orientation.supported ? orientation.lock : undefined}
         actions={chromeActions}
       />
-      <ViewModeMenu visible={sheet === 'modes'} value={prefs.viewMode} onPick={pickViewMode} onClose={closeSheet} />
       <TapHelpDialog
         visible={sheet === 'help'}
         onClose={closeSheet}

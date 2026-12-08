@@ -1,13 +1,13 @@
-import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useWindowDimensions } from 'react-native';
 
-import { Dock } from '../../ui/Tools';
-import { DOCK_GAP, DOCK_HEIGHT, DOCK_RAIL_WIDTH } from '../../ui/tokens';
+import { DOCK_RAIL_WIDTH } from '../../ui/tokens';
 import { HistoryIcon, HomeIcon, LibraryIcon, SearchIcon, SettingsIcon } from '../../ui/icons';
 
+import { useContextDock } from '../components/ContextDock';
 import { AddonDetailScreen } from '../features/addons/AddonDetailScreen';
-import { AddonManagerScreen } from '../features/addons/AddonManagerScreen';
 import { AddonsScreen } from '../features/addons/AddonsScreen';
 import { AddSiteScreen } from '../features/addons/AddSiteScreen';
 import { SourceSettingsScreen } from '../features/addons/SourceSettingsScreen';
@@ -48,34 +48,51 @@ const TAB_META = {
   Settings: { label: 'Cài đặt', icon: SettingsIcon },
 } as const;
 
-/** Manganova's Dock: four tabs and, in the middle, the search across every source. */
-function ReaderDock({ state, navigation }: BottomTabBarProps) {
+const TAB_ORDER: (keyof TabParamList)[] = ['Home', 'Bookmarks', 'History', 'Settings'];
+
+/** The app's four places, with the search across every source in the middle. */
+function useMainDock(current: keyof TabParamList) {
+  const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
   const root = useAppNavigation();
-  return (
-    <Dock
-      action={{ label: 'Tìm truyện', icon: SearchIcon }}
-      onCreate={() => root.navigate('MangaSearch')}
-      items={state.routes.map((route, index) => {
-        const meta = TAB_META[route.name as keyof TabParamList];
-        const selected = state.index === index;
-        return {
-          key: route.key,
-          label: meta.label,
-          icon: meta.icon,
-          selected,
-          onPress: () => {
-            const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!selected && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          },
-        };
-      })}
-    />
-  );
+  useContextDock({
+    id: 'tabs',
+    kind: 'tabs',
+    center: { label: 'Tìm truyện', icon: SearchIcon, onPress: () => root.navigate('MangaSearch') },
+    items: TAB_ORDER.map(name => ({
+      key: name,
+      label: TAB_META[name].label,
+      icon: TAB_META[name].icon,
+      selected: name === current,
+      onPress: () => {
+        if (name !== current) {
+          navigation.navigate(name);
+        }
+      },
+    })),
+  });
 }
 
-const renderDock = (props: BottomTabBarProps) => <ReaderDock {...props} />;
+function HomeTab() {
+  useMainDock('Home');
+  return <HomeScreen />;
+}
+
+function BookmarksTab() {
+  useMainDock('Bookmarks');
+  return <BookmarksScreen />;
+}
+
+function HistoryTab() {
+  useMainDock('History');
+  return <HistoryScreen />;
+}
+
+function SettingsTab() {
+  useMainDock('Settings');
+  return <SettingsScreen />;
+}
+
+const noTabBar = () => null;
 
 function Tabs() {
   const { c } = useTheme();
@@ -83,21 +100,18 @@ function Tabs() {
   const rail = width >= 600;
   return (
     <Tab.Navigator
-      tabBar={renderDock}
+      tabBar={noTabBar}
       screenOptions={{
         headerShown: false,
-        // Screens end above the floating Dock (or beside the rail on a tablet), so nothing hides under it.
-        sceneStyle: {
-          backgroundColor: c.bg,
-          paddingLeft: rail ? DOCK_RAIL_WIDTH : 0,
-          paddingBottom: rail ? 0 : DOCK_HEIGHT + DOCK_GAP * 2,
-        },
+        // Lists run under the floating Dock and leave room below their last row (useDockList). On a tablet the
+        // screens sit beside the rail.
+        sceneStyle: { backgroundColor: c.bg, paddingLeft: rail ? DOCK_RAIL_WIDTH : 0 },
       }}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Bookmarks" component={BookmarksScreen} />
-      <Tab.Screen name="History" component={HistoryScreen} />
-      <Tab.Screen name="Settings" component={SettingsScreen} />
+      <Tab.Screen name="Home" component={HomeTab} />
+      <Tab.Screen name="Bookmarks" component={BookmarksTab} />
+      <Tab.Screen name="History" component={HistoryTab} />
+      <Tab.Screen name="Settings" component={SettingsTab} />
     </Tab.Navigator>
   );
 }
@@ -118,7 +132,6 @@ export function RootNavigator() {
       <Stack.Screen name="Tabs" component={TabsScreen} options={{ animation: 'fade_from_bottom' }} />
       <Stack.Screen name="Downloads" component={DownloadsScreen} />
       <Stack.Screen name="Addons" component={AddonsScreen} />
-      <Stack.Screen name="AddonManager" component={AddonManagerScreen} />
       <Stack.Screen name="AddonDetail" component={AddonDetailScreen} />
       <Stack.Screen name="AddSite" component={AddSiteScreen} />
       <Stack.Screen name="SourceSettings" component={SourceSettingsScreen} />

@@ -12,6 +12,7 @@ import {
 import { getHost } from '../../lib/url';
 import type { Bookmark } from '../../store/useLibrary';
 import { space, useTheme } from '../../theme';
+import { useDockList } from '../../components/ContextDock';
 
 export type BookmarkSourceInfo = {
   headers: Record<string, string>;
@@ -109,6 +110,7 @@ export function BookmarkGrid({
   onPress: (bookmark: Bookmark) => void;
   onLongPress: (bookmark: Bookmark) => void;
 }) {
+  const dock = useDockList();
   const { c } = useTheme();
   const { width } = useWindowDimensions();
   const columns = layout === 'grid' ? gridColumns(width) : 1;
@@ -120,7 +122,9 @@ export function BookmarkGrid({
       numColumns={columns}
       keyExtractor={item => item.key}
       extraData={selected}
-      contentContainerStyle={layout === 'grid' ? styles.grid : styles.list}
+      contentContainerStyle={[layout === 'grid' ? styles.grid : styles.list, { paddingBottom: dock.bottom }]}
+      onScroll={dock.onScroll}
+      scrollEventThrottle={16}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[c.accent]} tintColor={c.accent} />
       }

@@ -8,6 +8,8 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
+    "test:live": "jest -c jest.live.config.js",
+    "addons": "node scripts/build-addons.js",
     "typecheck": "tsc --noEmit",
     "postinstall": "patch-package"
   },

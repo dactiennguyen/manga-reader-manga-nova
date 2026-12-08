@@ -11,6 +11,7 @@ import { useAllowNsfw } from '../../store/useSettings';
 import { useSources } from '../../store/useSources';
 import { font, space, useTheme } from '../../theme';
 import { Favicon } from '../../components/Favicon';
+import { useDockList } from '../../components/ContextDock';
 
 function SiteRowBase({ source, onOpen }: { source: SourceConfig; onOpen: (source: SourceConfig) => void }) {
   const { c } = useTheme();
@@ -40,16 +41,14 @@ function SiteRowBase({ source, onOpen }: { source: SourceConfig; onOpen: (source
 const SiteRow = memo(SiteRowBase);
 
 export function MediaSitesTab() {
+  const dock = useDockList();
   const navigation = useAppNavigation();
   const { c } = useTheme();
   const sources = useSources(s => s.sources);
   const allowNsfw = useAllowNsfw();
 
   const visible = useMemo(
-    () =>
-      sources
-        .filter(s => s.enabled && (allowNsfw || !s.nsfw))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+    () => sources.filter(s => s.enabled && (allowNsfw || !s.nsfw)).sort((a, b) => a.name.localeCompare(b.name)),
     [sources, allowNsfw],
   );
   const hiddenNsfw = allowNsfw ? 0 : sources.filter(s => s.enabled && s.nsfw).length;
@@ -81,7 +80,9 @@ export function MediaSitesTab() {
       data={visible}
       keyExtractor={item => item.id}
       renderItem={({ item }) => <SiteRow source={item} onOpen={open} />}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingBottom: dock.bottom }]}
+      onScroll={dock.onScroll}
+      scrollEventThrottle={16}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={[font.caption, { color: c.muted }]}>

@@ -3,7 +3,7 @@ import { FlashList } from '@shopify/flash-list';
 import {
   Bookmark,
   LayoutGrid,
-  List,
+  Rows3,
   ListFilter,
   Lock,
   RotateCw,
@@ -26,8 +26,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BackIcon, FunnelSimpleIcon, LibraryIcon, ListIcon, SearchIcon } from '../../../ui/icons';
+
 import { useAppNavigation, type RootStackParamList } from '../../app/routes';
 import { AddonBar } from '../../components/AddressBarParts';
+import { DOCK_SPACE, useContextDock, useDockScroll } from '../../components/ContextDock';
 import { ErrorView } from '../../components/ErrorView';
 import { Cover, gridColumns, MangaGridItem, type CoverRibbon } from '../../components/MangaCard';
 import type { LucideIcon } from '../../components/icons';
@@ -50,7 +53,7 @@ import { useHistory } from '../../store/useHistory';
 import { useLibrary, type Bookmark as LibraryBookmark } from '../../store/useLibrary';
 import { useAllowNsfw, useSettings } from '../../store/useSettings';
 import { useSource } from '../../store/useSources';
-import { font, radius, space, useTheme } from '../../theme';
+import { font, radius, space, useIsWide, useTheme } from '../../theme';
 import { CatalogFilterSheet } from './CatalogFilterSheet';
 import { RecentSearches } from './RecentSearches';
 import { toggleQuickBookmark } from './quickBookmark';
@@ -158,7 +161,10 @@ function CatalogBody({
   const [query, setQuery] = useState(initialQuery?.trim() ?? '');
   const [filter, setFilter] = useState({ visible: false, seq: 0 });
   const [searchInput, setSearchInput] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const searching = searchInput !== null;
+  // On a phone, search, filters, the library and the menu sit in the Dock. A tablet keeps the top-bar tools.
+  const docked = !useIsWide();
   const filtered = !!query || !!genre;
 
   const listKey = JSON.stringify([
@@ -236,16 +242,13 @@ function CatalogBody({
     () => engine.sorts.map((s): { key: CatalogTab; label: string } => ({ key: s.id, label: SORT_LABEL[s.id] })),
     [engine],
   );
-  const changeTab = useCallback(
-    (key: CatalogTab) => {
-      if (key === 'search') {
-        return;
-      }
-      setSort(key);
-      setQuery('');
-    },
-    [],
-  );
+  const changeTab = useCallback((key: CatalogTab) => {
+    if (key === 'search') {
+      return;
+    }
+    setSort(key);
+    setQuery('');
+  }, []);
 
   const grid = layout === 'grid';
   const columns = grid ? gridColumns(width) : 1;
@@ -276,6 +279,35 @@ function CatalogBody({
     ),
     [grid, headers, bookmarks, source.id, openItem, toggleItem],
   );
+
+  const openFilter = () => setFilter(f => ({ visible: true, seq: f.seq + 1 }));
+  const goBack = () => {
+    if (query && !initialQuery) {
+      setQuery('');
+    } else {
+      navigation.goBack();
+    }
+  };
+  useContextDock(
+    docked && !searching
+      ? {
+          id: 'catalog',
+          center: { label: `Tìm trên ${source.name}`, icon: SearchIcon, onPress: () => setSearchInput(query) },
+          items: [
+            { key: 'back', label: 'Lùi', icon: BackIcon, onPress: goBack },
+            {
+              key: 'library',
+              label: 'Thư viện',
+              icon: LibraryIcon,
+              onPress: () => navigation.navigate('Bookmarks', { tab: 'media' }),
+            },
+            { key: 'filter', label: 'Lọc', icon: FunnelSimpleIcon, selected: filtered, onPress: openFilter },
+            { key: 'menu', label: 'Menu', icon: ListIcon, onPress: () => setMenuOpen(true) },
+          ],
+        }
+      : null,
+  );
+  const onListScroll = useDockScroll();
 
   let footer = null;
   if (list.loadingMore) {
@@ -309,7 +341,8 @@ function CatalogBody({
     footer = <Text style={[font.caption, styles.end, { color: c.muted }]}>Đã hết danh sách</Text>;
   }
 
-  let emptyMessage = 'Site không trả về truyện nào. Kéo xuống để làm mới hoặc kiểm tra thư mục danh sách trong cài đặt nguồn.';
+  let emptyMessage =
+    'Site không trả về truyện nào. Kéo xuống để làm mới hoặc kiểm tra thư mục danh sách trong cài đặt nguồn.';
   if (query) {
     emptyMessage = `Không có kết quả cho "${query}". Thử từ khoá ngắn hơn hoặc tên khác của truyện.`;
   } else if (genre) {
@@ -338,9 +371,19 @@ function CatalogBody({
         extraData={bookmarks}
         onEndReached={list.loadMore}
         onEndReachedThreshold={0.8}
-        contentContainerStyle={grid ? styles.gridContent : styles.listContent}
+        contentContainerStyle={[
+          grid ? styles.gridContent : styles.listContent,
+          { paddingBottom: docked ? DOCK_SPACE + space.md : FAB_SPACE },
+        ]}
+        onScroll={docked ? onListScroll : undefined}
+        scrollEventThrottle={16}
         ListEmptyComponent={
-          <EmptyState icon={SearchX} title="Không tìm thấy truyện phù hợp" message={emptyMessage} style={styles.empty} />
+          <EmptyState
+            icon={SearchX}
+            title="Không tìm thấy truyện phù hợp"
+            message={emptyMessage}
+            style={styles.empty}
+          />
         }
         ListFooterComponent={footer}
         refreshControl={
@@ -375,32 +418,39 @@ function CatalogBody({
         </View>
       ) : (
         <>
-          <AddonBar url={source.baseUrl} />
+          <AddonBar
+            url={source.baseUrl}
+            menu={docked ? { open: menuOpen, onClose: () => setMenuOpen(false) } : undefined}
+          />
           <TabBar
             tabs={tabs}
             value={query ? 'search' : sort}
             onChange={changeTab}
             right={
               <>
+                {!docked && (
+                  <IconButton
+                    icon={Bookmark}
+                    onPress={() => navigation.navigate('Bookmarks', { tab: 'media' })}
+                    accessibilityLabel="Bookmark"
+                    style={styles.tool}
+                  />
+                )}
                 <IconButton
-                  icon={Bookmark}
-                  onPress={() => navigation.navigate('Bookmarks', { tab: 'media' })}
-                  accessibilityLabel="Bookmark"
-                  style={styles.tool}
-                />
-                <IconButton
-                  icon={grid ? List : LayoutGrid}
+                  icon={grid ? Rows3 : LayoutGrid}
                   onPress={() => setSettings({ catalogLayout: grid ? 'list' : 'grid' })}
                   accessibilityLabel={grid ? 'Xem dạng danh sách' : 'Xem dạng lưới'}
                   style={styles.tool}
                 />
-                <IconButton
-                  icon={ListFilter}
-                  active={filtered}
-                  onPress={() => setFilter(f => ({ visible: true, seq: f.seq + 1 }))}
-                  accessibilityLabel="Tìm và lọc theo thể loại"
-                  style={styles.tool}
-                />
+                {!docked && (
+                  <IconButton
+                    icon={ListFilter}
+                    active={filtered}
+                    onPress={openFilter}
+                    accessibilityLabel="Tìm và lọc theo thể loại"
+                    style={styles.tool}
+                  />
+                )}
               </>
             }
           />
@@ -446,7 +496,7 @@ function CatalogBody({
               }
             />
           </View>
-        ) : (
+        ) : docked ? null : (
           <Fab
             icon={Search}
             accessibilityLabel="Tìm truyện"
@@ -589,8 +639,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm + 2,
   },
   filterLabel: { flexShrink: 1, fontSize: 13, fontFamily: 'Inter-SemiBold' },
-  gridContent: { paddingHorizontal: space.xs, paddingTop: space.sm, paddingBottom: FAB_SPACE },
-  listContent: { paddingTop: space.xs, paddingBottom: FAB_SPACE },
+  gridContent: { paddingHorizontal: space.xs, paddingTop: space.sm },
+  listContent: { paddingTop: space.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

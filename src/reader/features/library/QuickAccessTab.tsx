@@ -11,8 +11,10 @@ import { displayUrl } from '../../lib/url';
 import { useBrowser, type QuickAccessItem } from '../../store/useBrowser';
 import { radius, space, useTheme } from '../../theme';
 import { ShortcutDialog } from '../settings/ShortcutDialog';
+import { useDockList } from '../../components/ContextDock';
 
 export function QuickAccessTab() {
+  const dock = useDockList();
   const navigation = useAppNavigation();
   const { c } = useTheme();
   const items = useBrowser(s => s.quickAccess);
@@ -45,7 +47,11 @@ export function QuickAccessTab() {
 
   return (
     <>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: dock.bottom }]}
+        onScroll={dock.onScroll}
+        scrollEventThrottle={16}
+      >
         {!items.length && (
           <EmptyState
             icon={Zap}
@@ -87,7 +93,14 @@ export function QuickAccessTab() {
             </Text>
           </Pressable>
         </View>
-        <Button title="Khôi phục mặc định" icon={RotateCcw} variant="ghost" small onPress={reset} style={styles.reset} />
+        <Button
+          title="Khôi phục mặc định"
+          icon={RotateCcw}
+          variant="ghost"
+          small
+          onPress={reset}
+          style={styles.reset}
+        />
       </ScrollView>
 
       <Sheet

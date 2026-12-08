@@ -87,7 +87,7 @@ function pickKeys<T extends object>(state: object, template: T): Partial<T> {
 
 const SETTING_CHOICES: Record<'safeSearch' | 'startPage' | 'appLinks', readonly string[]> = {
   safeSearch: ['strict', 'moderate', 'off'],
-  startPage: ['home', 'lastTab', 'custom'],
+  startPage: ['site', 'home', 'lastTab', 'custom'],
   appLinks: ['ask', 'allow', 'block'],
 };
 

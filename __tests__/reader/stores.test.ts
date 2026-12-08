@@ -5,6 +5,7 @@ import { addDays, dayKey } from '../../src/reader/lib/time';
 import { getProgress, markChaptersRead, setLastRead } from '../../src/reader/store/progress';
 import { useBrowser } from '../../src/reader/store/useBrowser';
 import { useSettings } from '../../src/reader/store/useSettings';
+import { resolveStartSource, useSources } from '../../src/reader/store/useSources';
 import { sortBookmarks, useLibrary, type Bookmark } from '../../src/reader/store/useLibrary';
 import { computeStreak, lastDays, type DailyStats } from '../../src/reader/store/useStats';
 
@@ -260,7 +261,46 @@ describe('migrate cài đặt', () => {
     expect(safeSearch).toBe('strict');
     expect(searchEngine).toBe('bing');
     expect(homeWidgets.slice(0, 3).map(w => w.limit)).toEqual([10, 5, 20]);
-    expect(homeWidgets).toHaveLength(6);
+    expect(homeWidgets).toHaveLength(7);
     expect(homeWidgets[1].enabled).toBe(false);
+  });
+
+  test('từ v3: thêm mục Mới cập nhật ngay sau Site truyện đã lưu, giữ thứ tự cũ', async () => {
+    storage.set(
+      'settings',
+      JSON.stringify({
+        state: {
+          homeWidgets: [
+            { id: 'quickAccess', enabled: true, limit: 10 },
+            { id: 'mediaSites', enabled: true, limit: 10 },
+            { id: 'continueReading', enabled: false, limit: 5 },
+          ],
+        },
+        version: 3,
+      }),
+    );
+    await useSettings.persist.rehydrate();
+    const ids = useSettings.getState().homeWidgets.map(w => w.id);
+    expect(ids.slice(0, 4)).toEqual(['quickAccess', 'mediaSites', 'sourceFeed', 'continueReading']);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toHaveLength(7);
+  });
+});
+
+describe('site mở khi khởi động', () => {
+  const initial = useSources.getState().sources;
+  afterEach(() => useSources.setState({ sources: initial }));
+
+  test('mặc định vào thẳng danh sách truyện của MangaDex', () => {
+    const { startPage, startSourceId } = useSettings.getState();
+    expect(startPage).toBe('site');
+    expect(resolveStartSource(startSourceId)?.id).toBe('mangadex.org');
+  });
+
+  test('site đã chọn bị xoá thì mở site đã ghim đầu tiên, không còn site nào thì ở Trang chủ', () => {
+    const pinned = initial.find(s => s.enabled && !s.nsfw)!;
+    expect(resolveStartSource('khong-con.example')?.id).toBe(pinned.id);
+    useSources.setState({ sources: [] });
+    expect(resolveStartSource('khong-con.example')).toBeUndefined();
   });
 });

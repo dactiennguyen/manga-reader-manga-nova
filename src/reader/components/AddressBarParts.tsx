@@ -88,13 +88,27 @@ export function TabCountButton({
   );
 }
 
-export function AddonBar({ url, onMenu }: { url: string; onMenu?: () => void }) {
+/**
+ * The top bar of a site opened through its addon. With `menu` the screen owns the drawer and opens it from
+ * the Dock, so the bar drops its own menu button.
+ */
+export function AddonBar({
+  url,
+  onMenu,
+  menu,
+}: {
+  url: string;
+  onMenu?: () => void;
+  menu?: { open: boolean; onClose: () => void };
+}) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useAppNavigation();
   const tab = useActiveTab();
   const tabCount = useBrowser(s => s.tabs.reduce((n, t) => (t.incognito === tab.incognito ? n + 1 : n), 0));
-  const [drawer, setDrawer] = useState(false);
+  const [ownDrawer, setOwnDrawer] = useState(false);
+  const drawer = menu ? menu.open : ownDrawer;
+  const closeDrawer = menu ? menu.onClose : () => setOwnDrawer(false);
   const onDrawerAction = useAppDrawerActions(url);
   const fg = tab.incognito ? c.onIncognito : c.onAppBar;
 
@@ -103,7 +117,11 @@ export function AddonBar({ url, onMenu }: { url: string; onMenu?: () => void }) 
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: tab.incognito ? c.incognito : c.appBar }}>
       <View style={styles.bar}>
-        <IconButton icon={Menu} color={fg} onPress={() => setDrawer(true)} accessibilityLabel="Menu" />
+        {menu ? (
+          <View style={styles.inset} />
+        ) : (
+          <IconButton icon={Menu} color={fg} onPress={() => setOwnDrawer(true)} accessibilityLabel="Menu" />
+        )}
         <View style={[styles.field, { backgroundColor: c.appBarField }]}>
           <PuzzleButton active onPress={openWeb} accessibilityLabel="Xem trang web gốc" />
           <Pressable
@@ -122,7 +140,7 @@ export function AddonBar({ url, onMenu }: { url: string; onMenu?: () => void }) 
       </View>
       <AppDrawer
         visible={drawer}
-        onClose={() => setDrawer(false)}
+        onClose={closeDrawer}
         nav={{
           canBack: navigation.canGoBack(),
           canForward: false,
@@ -138,6 +156,7 @@ export function AddonBar({ url, onMenu }: { url: string; onMenu?: () => void }) 
 }
 
 const styles = StyleSheet.create({
+  inset: { width: space.sm },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
