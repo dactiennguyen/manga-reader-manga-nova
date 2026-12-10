@@ -11,10 +11,11 @@
  * it, and App Store Connect refuses a build that has it while App Privacy declares no tracking, so 1.1.0
  * ships without it. Then declare tracking in App Privacy and Advertising in the age rating.
  */
-export const APPLOVIN_SDK_KEY: string = '';
+export const APPLOVIN_SDK_KEY: string =
+  'o76oOvpIrLCJEhI9iVJm6ZGfW7dLTtygvErJpweFwfnfz2towWZBk000snxdhamHLP9pT5INWM8vr3na-QqOi1';
 
 export const APPLOVIN_INTERSTITIAL_ID: { android: string; ios: string } = {
-  android: '',
+  android: '65fd408526a972a0',
   ios: '',
 };
 

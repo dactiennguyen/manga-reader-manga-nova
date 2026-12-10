@@ -12,6 +12,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
+import { AppLovinService } from '../../../native/AppLovinService';
+
 import { useAppNavigation, type RootStackParamList } from '../../app/routes';
 import { ErrorView, useVerify } from '../../components/ErrorView';
 import { LoadingView, SwitchRow, toast } from '../../components/ui';
@@ -236,12 +238,22 @@ export function ReaderScreen() {
     [navigation],
   );
 
+  // Moving on to the next chapter is the reader's natural break: the next chapter loads behind the ad.
+  // AppLovinService keeps at least 3 minutes between two ads, and after launch before the first.
+  const openNextChapter = useCallback(
+    (chapter: Chapter) => {
+      openChapter(chapter);
+      AppLovinService.showInterstitial('chapter_next');
+    },
+    [openChapter],
+  );
+
   const goNext = useCallback(() => {
     const chapter = live.current.next;
     if (chapter) {
-      openChapter(chapter);
+      openNextChapter(chapter);
     }
-  }, [openChapter]);
+  }, [openNextChapter]);
 
   const openManga = useCallback(() => {
     backToManga(appNavigation, {
@@ -276,10 +288,10 @@ export function ReaderScreen() {
       setChromeVisible(false);
       const moved = viewerRef.current?.step(action === 'next' ? 1 : -1);
       if (moved === false && action === 'next' && l.next) {
-        openChapter(l.next);
+        openNextChapter(l.next);
       }
     },
-    [openChapter, tapAction],
+    [openNextChapter, tapAction],
   );
 
   const handleTap = useCallback(
@@ -377,7 +389,7 @@ export function ReaderScreen() {
       },
       onNextChapter: () => {
         if (live.current.next) {
-          openChapter(live.current.next);
+          openNextChapter(live.current.next);
         }
       },
       onBookmark: () => {
@@ -438,7 +450,7 @@ export function ReaderScreen() {
       },
       onToggleOrientation: toggleOrientation,
     }),
-    [navigation, key, src, sourceId, mangaUrl, chapterUrl, toggleOrientation, pickViewMode, openChapter],
+    [navigation, key, src, sourceId, mangaUrl, chapterUrl, toggleOrientation, pickViewMode, openChapter, openNextChapter],
   );
 
   const onAreaLayout = useCallback((event: LayoutChangeEvent) => {

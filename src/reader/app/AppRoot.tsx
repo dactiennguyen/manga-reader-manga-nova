@@ -10,6 +10,7 @@ import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
 
+import { AppLovinService } from '../../native/AppLovinService';
 import { checkForOtaUpdate } from '../../native/otaUpdate';
 import { ToastHost } from '../../ui/Toast';
 import { DOCK_GAP, DOCK_HEIGHT } from '../../ui/tokens';
@@ -62,6 +63,8 @@ function useBootstrap() {
       checkForOtaUpdate();
     }
     startDownloader();
+    // Ads start off the boot path. Without AppLovin keys for this platform this does nothing.
+    AppLovinService.initialize();
 
     let secure: boolean | undefined;
     let notify: boolean | undefined;
