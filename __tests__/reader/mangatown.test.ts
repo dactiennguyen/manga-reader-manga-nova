@@ -172,7 +172,7 @@ describe('mangatown engine', () => {
         { id: 'shounen-0-0-0-0-0', name: 'Shounen' },
       ],
       rating: 4.5,
-      views: 'Hạng #29877',
+      views: 'Rank #29877',
       nsfw: true,
     });
     expect(detail.chapters).toEqual([
@@ -240,7 +240,7 @@ describe('mangatown engine', () => {
   test('chapter báo lỗi khi không có ảnh', async () => {
     mockFetch([{ match: urlStarts('https://m.mangatown.com/manga/'), body: '<div id="viewer"></div>' }]);
     await expect(mangatown.chapter(src, 'https://m.mangatown.com/manga/x/c001/')).rejects.toThrow(
-      'Không tìm thấy ảnh',
+      'No images found',
     );
   });
 

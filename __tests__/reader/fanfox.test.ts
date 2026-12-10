@@ -197,7 +197,7 @@ describe('fanfox engine', () => {
     expect(detail.cover).toBe('https://fmcdn.mfcdn.net/store/manga/47166/cover.jpg?token=c');
     expect(detail.authors).toEqual(['Gunju']);
     expect(detail.status).toBe('Ongoing');
-    expect(detail.views).toBe('Hạng #1873');
+    expect(detail.views).toBe('Rank #1873');
     expect(detail.description).toBe('Yong Hwarin travels back…!');
     expect(detail.genres).toEqual([
       { id: 'martial-arts', name: 'Martial Arts' },
@@ -257,7 +257,7 @@ describe('fanfox engine', () => {
       },
     ]);
     await expect(fanfox.chapter(src, 'https://m.fanfox.net/manga/naruto/v72/c700/1.html')).rejects.toThrow(
-      'cấp phép bản quyền',
+      'has been licensed',
     );
   });
 

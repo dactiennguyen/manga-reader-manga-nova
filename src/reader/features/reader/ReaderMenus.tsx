@@ -19,6 +19,7 @@ import {
   SlidersHorizontal,
 } from '../../components/icons';
 import { Divider, ListItem, SwitchRow, toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { displayUrl } from '../../lib/url';
 import type { Chapter, Page } from '../../sources/types';
@@ -44,11 +45,11 @@ type MenuProps = {
 };
 
 const DOWNLOAD_STATUS: Record<DownloadStatus, string> = {
-  queued: 'Đang chờ tải',
-  downloading: 'Đang tải…',
-  paused: 'Đã tạm dừng — mở mục Tải xuống để tiếp tục',
-  done: 'Đã tải, đọc được khi không có mạng',
-  error: 'Lần tải trước bị lỗi — bấm để thử lại',
+  queued: msg('Waiting to download'),
+  downloading: msg('Downloading…'),
+  paused: msg('Paused. Open Downloads to resume'),
+  done: msg('Downloaded, readable offline'),
+  error: msg('The last download failed. Tap to try again'),
 };
 
 export function ReaderMenuSheet({
@@ -63,7 +64,7 @@ export function ReaderMenuSheet({
 }: MenuProps) {
   const navigation = useAppNavigation();
   const task = useChapterDownload(manga.mangaKey, chapter.url);
-  const status = task ? DOWNLOAD_STATUS[task.status] : undefined;
+  const status = task ? t(DOWNLOAD_STATUS[task.status]) : undefined;
   const canDownload = !task || task.status === 'error';
 
   const run = (action: () => void) => () => {
@@ -74,37 +75,37 @@ export function ReaderMenuSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title={chapter.name} subtitle={displayUrl(chapter.url)}>
       {settings && <ListItem icon={SlidersHorizontal} title={settings.label} onPress={run(settings.onPress)} />}
-      {onHelp && <ListItem icon={CircleHelp} title="Vùng chạm và cử chỉ" onPress={run(onHelp)} />}
+      {onHelp && <ListItem icon={CircleHelp} title={t('Tap zones and gestures')} onPress={run(onHelp)} />}
       {toggles}
       <Divider inset={52} />
       <ListItem
         icon={Globe}
-        title="Mở trang gốc trên web"
+        title={t('Open original page on the web')}
         onPress={run(() => openInBrowser(navigation, chapter.url, { original: true }))}
       />
       <ListItem
         icon={Download}
-        title="Tải chương này"
+        title={t('Download this chapter')}
         subtitle={status}
         disabled={!canDownload}
         onPress={run(() => {
           const added = useDownloads.getState().enqueue(manga, [chapter]);
-          toast(added ? 'Đã thêm chương vào hàng tải' : 'Chương này đã có trong danh sách tải');
+          toast(added ? t('Chapter added to downloads') : t('This chapter is already in the download list'));
         })}
       />
       <ListItem
         icon={Share2}
-        title="Chia sẻ link chương"
+        title={t('Share chapter link')}
         onPress={run(() => {
           Share.share({ message: chapter.url }).catch(() => {});
         })}
       />
-      <ListItem icon={BookOpen} title="Trang truyện" subtitle={manga.mangaTitle} onPress={run(onOpenManga)} />
+      <ListItem icon={BookOpen} title={t('Story page')} subtitle={manga.mangaTitle} onPress={run(onOpenManga)} />
       <Divider inset={52} />
-      <ListItem icon={Bookmark} title="Bookmark" onPress={run(() => navigation.navigate('Bookmarks'))} />
-      <ListItem icon={History} title="Lịch sử" onPress={run(() => navigation.navigate('History'))} />
-      <ListItem icon={Download} title="Tải xuống" onPress={run(() => navigation.navigate('Downloads'))} />
-      <ListItem icon={Settings} title="Cài đặt" onPress={run(() => navigation.navigate('Settings'))} />
+      <ListItem icon={Bookmark} title={t('Bookmarks')} onPress={run(() => navigation.navigate('Bookmarks'))} />
+      <ListItem icon={History} title={t('History')} onPress={run(() => navigation.navigate('History'))} />
+      <ListItem icon={Download} title={t('Downloads')} onPress={run(() => navigation.navigate('Downloads'))} />
+      <ListItem icon={Settings} title={t('Settings')} onPress={run(() => navigation.navigate('Settings'))} />
     </Sheet>
   );
 }
@@ -130,21 +131,21 @@ export function PageMenuSheet({ page, index, onClose }: PageMenuProps) {
     <Sheet
       visible={!!page}
       onClose={onClose}
-      title={index !== null ? `Trang ${index + 1}` : undefined}
+      title={index !== null ? t('Page {n}', { n: index + 1 }) : undefined}
       subtitle={page && !local ? displayUrl(page.uri) : undefined}
     >
       <ListItem
         icon={Copy}
-        title="Sao chép link ảnh"
+        title={t('Copy image link')}
         disabled={local}
         onPress={run(target => {
           Clipboard.setString(target.uri);
-          toast('Đã sao chép link ảnh');
+          toast(t('Image link copied'));
         })}
       />
       <ListItem
         icon={Share2}
-        title="Chia sẻ link ảnh"
+        title={t('Share image link')}
         disabled={local}
         onPress={run(target => {
           Share.share({ message: target.uri }).catch(() => {});
@@ -152,31 +153,31 @@ export function PageMenuSheet({ page, index, onClose }: PageMenuProps) {
       />
       <ListItem
         icon={ExternalLink}
-        title="Mở ảnh trong trình duyệt"
+        title={t('Open image in browser')}
         disabled={local}
         onPress={run(target => openInBrowser(navigation, target.uri))}
       />
       <ListItem
         icon={Download}
-        title="Tải ảnh về máy"
+        title={t('Save image to device')}
         disabled={local}
         onPress={run(target => {
           startFileDownload(target.uri, { pageUrl: target.headers?.Referer, kind: 'image' })
-            .then(() => toast('Đang tải ảnh — xem trong Tải xuống › Tệp & media'))
-            .catch(error => toast(`Không tải được ảnh: ${errorMessage(error)}`));
+            .then(() => toast(t('Downloading the image. Find it in Downloads › Files & media')))
+            .catch(error => toast(t("Couldn't download the image: {error}", { error: errorMessage(error) })));
         })}
       />
-      <ListItem icon={RotateCw} title="Tải lại ảnh" onPress={run(target => requestPageReload(target.uri))} />
+      <ListItem icon={RotateCw} title={t('Reload image')} onPress={run(target => requestPageReload(target.uri))} />
       <Divider />
       <SwitchRow
-        title="Tắt menu nhấn giữ"
-        subtitle="Có thể bật lại trong Cài đặt trình xem"
+        title={t('Turn off long-press menu')}
+        subtitle={t('You can turn it back on in Viewer settings')}
         value={false}
         onValueChange={disable => {
           if (disable) {
             onClose();
             useSettings.getState().set({ disableLongPressMenu: true });
-            toast('Đã tắt menu nhấn giữ ảnh');
+            toast(t('Image long-press menu turned off'));
           }
         }}
       />

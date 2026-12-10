@@ -30,8 +30,18 @@ import {
   confirm,
   toast,
 } from '../../components/ui';
+import { msg, t, tn } from '../../i18n';
 import { getEngine } from '../../sources';
-import { addDays, dayKey, dayKeyToDate, formatDate, formatDuration, formatRelative } from '../../lib/time';
+import {
+  addDays,
+  dayKey,
+  dayKeyToDate,
+  formatDate,
+  formatDuration,
+  formatRelative,
+  shortDayLabel,
+  weekdayShort,
+} from '../../lib/time';
 import { useHistory, type ReadingEntry } from '../../store/useHistory';
 import { useSource } from '../../store/useSources';
 import { computeStreak, lastDays, useStats, type DailyStats } from '../../store/useStats';
@@ -41,27 +51,25 @@ import { formatMinutesShort } from './format';
 import { BarChart, CalendarHeatmap, useChartColors, type BarDatum, type HeatCell } from './StatsCharts';
 
 const RANGE_OPTIONS = [
-  { value: 7, label: '7 ngày' },
-  { value: 30, label: '30 ngày' },
+  { value: 7, label: msg('7 days') },
+  { value: 30, label: msg('30 days') },
 ] as const;
 
-const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const HEAT_WEEKS = 5;
 
 function shortDate(key: string): string {
-  const [, m, d] = key.split('-');
-  return `${d}/${m}`;
+  return shortDayLabel(key);
 }
 
 function weekdayOf(key: string): string {
-  return WEEKDAYS[dayKeyToDate(key).getDay()];
+  return weekdayShort(dayKeyToDate(key).getDay());
 }
 
 function describeDay(key: string, stats: DailyStats): string {
-  const parts = [`${weekdayOf(key)}, ${formatDate(dayKeyToDate(key).getTime())}`];
-  parts.push(stats.seconds > 0 ? formatDuration(stats.seconds) : 'chưa đọc');
+  const parts = [formatDate(dayKeyToDate(key).getTime(), true)];
+  parts.push(stats.seconds > 0 ? formatDuration(stats.seconds) : t('not read'));
   if (stats.chapters > 0) {
-    parts.push(`${stats.chapters} chương`);
+    parts.push(tn(stats.chapters, '{count} chapter', '{count} chapters'));
   }
   return parts.join(' · ');
 }
@@ -107,70 +115,74 @@ export function ReadingStatsScreen() {
   const resetStats = async () => {
     setMenuOpen(false);
     const ok = await confirm(
-      'Đặt lại thống kê',
-      'Toàn bộ thời gian đọc, số chương và chuỗi ngày đọc sẽ bị xoá. Lịch sử đọc truyện vẫn được giữ.',
-      { confirmText: 'Đặt lại', destructive: true },
+      t('Reset stats'),
+      t('All reading time, chapter counts and reading streaks will be deleted. Your reading history is kept.'),
+      { confirmText: t('Reset'), destructive: true },
     );
     if (ok) {
       stats.reset();
-      toast('Đã đặt lại thống kê đọc');
+      toast(t('Reading stats reset'));
     }
   };
 
   return (
     <Screen>
       <Header
-        title="Thống kê đọc"
+        title={t('Reading stats')}
         right={
           <IconButton
             icon={EllipsisVertical}
             color={c.onAppBar}
             onPress={() => setMenuOpen(true)}
-            accessibilityLabel="Tuỳ chọn"
+            accessibilityLabel={t('Options')}
           />
         }
       />
       {isEmpty ? (
         <EmptyState
           icon={BookOpen}
-          title="Chưa có hoạt động đọc nào"
-          message="Thời gian đọc, số chương và chuỗi ngày đọc sẽ được ghi lại khi bạn đọc truyện."
-          action={{ label: 'Tìm truyện để đọc', icon: Search, onPress: () => navigation.navigate('MangaSearch') }}
+          title={t('No reading activity yet')}
+          message={t('Your reading time, chapters and reading streak are recorded as you read.')}
+          action={{ label: t('Find something to read'), icon: Search, onPress: () => navigation.navigate('MangaSearch') }}
         />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
           <StreakCard current={streak.current} best={streak.best} readToday={streak.readToday} daily={stats.daily} />
 
-          <Section title="Thống kê tổng">
+          <Section title={t('Overall stats')}>
             <View style={styles.tiles}>
-              <StatTile icon={Clock} label="Tổng thời gian đọc" value={formatDuration(stats.totalSeconds)} />
-              <StatTile icon={BookOpen} label="Chương đã đọc" value={formatCount(stats.totalChapters)} />
-              <StatTile icon={Layers} label="Phiên đọc" value={formatCount(stats.totalSessions)} />
-              <StatTile icon={Timer} label="Phiên dài nhất" value={formatDuration(stats.longestSession)} />
+              <StatTile icon={Clock} label={t('Total reading time')} value={formatDuration(stats.totalSeconds)} />
+              <StatTile icon={BookOpen} label={t('Chapters read')} value={formatCount(stats.totalChapters)} />
+              <StatTile icon={Layers} label={t('Reading sessions')} value={formatCount(stats.totalSessions)} />
+              <StatTile icon={Timer} label={t('Longest session')} value={formatDuration(stats.longestSession)} />
               <StatTile
                 icon={Hourglass}
-                label="Thời gian TB mỗi phiên"
+                label={t('Average per session')}
                 value={formatDuration(stats.totalSessions ? stats.totalSeconds / stats.totalSessions : 0)}
               />
             </View>
           </Section>
 
-          <Section title="Thời gian đọc theo ngày">
+          <Section title={t('Reading time by day')}>
             <View style={styles.card}>
-              <Segmented options={RANGE_OPTIONS} value={range} onChange={setRange} />
+              <Segmented
+                options={RANGE_OPTIONS.map(o => ({ ...o, label: t(o.label) }))}
+                value={range}
+                onChange={setRange}
+              />
               <ReadingChart daily={stats.daily} days={range} />
-              <Text style={[font.caption, { color: c.muted }]}>Chạm vào cột để xem chi tiết từng ngày.</Text>
+              <Text style={[font.caption, { color: c.muted }]}>{t('Tap a bar to see the details for that day.')}</Text>
             </View>
           </Section>
 
-          <Section title={`Lịch đọc ${HEAT_WEEKS} tuần gần nhất`}>
+          <Section title={t('Reading calendar, last {weeks} weeks', { weeks: HEAT_WEEKS })}>
             <View style={styles.card}>
               <ReadingHeatmap daily={stats.daily} />
             </View>
           </Section>
 
           {recent.length > 0 && (
-            <Section title="Hoạt động gần đây">
+            <Section title={t('Recent activity')}>
               {recent.slice(0, 5).map((entry, index) => (
                 <View key={entry.key}>
                   {index > 0 && <View style={[styles.divider, { backgroundColor: c.border }]} />}
@@ -178,7 +190,7 @@ export function ReadingStatsScreen() {
                 </View>
               ))}
               <ListItem
-                title="Xem toàn bộ lịch sử đọc"
+                title={t('View all reading history')}
                 icon={History}
                 chevron
                 onPress={() => navigation.navigate('History', { tab: 'reading' })}
@@ -188,9 +200,9 @@ export function ReadingStatsScreen() {
         </ScrollView>
       )}
 
-      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="Thống kê đọc">
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title={t('Reading stats')}>
         <ListItem
-          title="Lịch sử đọc"
+          title={t('Reading history')}
           icon={History}
           onPress={() => {
             setMenuOpen(false);
@@ -198,8 +210,8 @@ export function ReadingStatsScreen() {
           }}
         />
         <ListItem
-          title="Đặt lại thống kê"
-          subtitle="Xoá thời gian đọc, số chương và chuỗi ngày"
+          title={t('Reset stats')}
+          subtitle={t('Delete reading time, chapter counts and streaks')}
           icon={RotateCcw}
           destructive
           disabled={isEmpty}
@@ -226,10 +238,10 @@ function StreakCard({
   const { primary, onPrimary } = useChartColors();
   const week = lastDays(daily, 7);
   const message = readToday
-    ? 'Bạn đã đọc hôm nay — chuỗi ngày đọc được giữ vững!'
+    ? t('You read today — your reading streak is safe!')
     : current > 0
-      ? 'Đọc một chương để giữ chuỗi!'
-      : 'Đọc một chương hôm nay để bắt đầu chuỗi mới.';
+      ? t('Read a chapter to keep your streak!')
+      : t('Read a chapter today to start a new streak.');
 
   return (
     <View style={[styles.streakCard, { backgroundColor: c.surface }]}>
@@ -240,9 +252,9 @@ function StreakCard({
           </View>
           <View>
             <Text style={[styles.hero, { color: c.text }]}>
-              {current} <Text style={[font.body, { color: c.muted }]}>ngày</Text>
+              {current} <Text style={[font.body, { color: c.muted }]}>{tn(current, 'day', 'days')}</Text>
             </Text>
-            <Text style={[font.caption, { color: c.muted }]}>Chuỗi hiện tại</Text>
+            <Text style={[font.caption, { color: c.muted }]}>{t('Current streak')}</Text>
           </View>
         </View>
         <View style={styles.bestBox}>
@@ -250,7 +262,7 @@ function StreakCard({
             <Trophy size={16} color={c.warning} />
             <Text style={[font.heading, { color: c.text }]}>{best}</Text>
           </View>
-          <Text style={[font.caption, { color: c.muted }]}>Chuỗi dài nhất</Text>
+          <Text style={[font.caption, { color: c.muted }]}>{t('Longest streak')}</Text>
         </View>
       </View>
 
@@ -270,7 +282,7 @@ function StreakCard({
                 {active && <Flame size={12} color={onPrimary} />}
               </View>
               <Text style={[styles.weekLabel, { color: isToday ? c.text : c.muted }]}>
-                {isToday ? 'Nay' : weekdayOf(key)}
+                {isToday ? t('Today|short') : weekdayOf(key)}
               </Text>
             </View>
           );
@@ -278,7 +290,7 @@ function StreakCard({
       </View>
 
       <View style={[styles.messageBox, { backgroundColor: c.surfaceAlt }]}>
-        <Text style={[font.label, { color: c.text }]}>Tiếp tục đọc nào!</Text>
+        <Text style={[font.label, { color: c.text }]}>{t('Keep reading!')}</Text>
         <Text style={[font.caption, { color: c.textSecondary }]}>{message}</Text>
       </View>
     </View>
@@ -304,7 +316,7 @@ function StatTile({ icon: Icon, label, value }: { icon: LucideIcon; label: strin
 function ReadingChart({ daily, days }: { daily: Record<string, DailyStats>; days: 7 | 30 }) {
   const { primary } = useChartColors();
   const range = useMemo(() => lastDays(daily, days), [daily, days]);
-  const series = useMemo(() => [{ name: 'Phút đọc', color: primary }], [primary]);
+  const series = useMemo(() => [{ name: t('Minutes read'), color: primary }], [primary]);
 
   const data = useMemo<BarDatum[]>(
     () =>
@@ -327,9 +339,14 @@ function ReadingChart({ daily, days }: { daily: Record<string, DailyStats>; days
       return stats ? describeDay(selected.key, stats) : '';
     }
     if (!totalSeconds) {
-      return `Chưa có thời gian đọc trong ${days} ngày qua.`;
+      return t('No reading time in the last {days} days.', { days });
     }
-    return `Tổng ${formatDuration(totalSeconds)} · TB ${formatDuration(totalSeconds / days)}/ngày · ${activeDays}/${days} ngày có đọc`;
+    return t('Total {total} · avg {average}/day · read on {active}/{days} days', {
+      total: formatDuration(totalSeconds),
+      average: formatDuration(totalSeconds / days),
+      active: activeDays,
+      days,
+    });
   };
 
   return (
@@ -362,7 +379,7 @@ function ReadingHeatmap({ daily }: { daily: Record<string, DailyStats> }) {
   const readout = (cell: HeatCell | undefined) =>
     cell
       ? describeDay(cell.key, daily[cell.key] ?? { seconds: 0, chapters: 0, sessions: 0 })
-      : 'Ô càng đậm là ngày đọc càng lâu (dưới 15 phút, 15–30 phút, 30–60 phút, trên 1 giờ).';
+      : t('The darker the cell, the longer you read that day (under 15 min, 15–30 min, 30–60 min, over 1 hour).');
 
   return <CalendarHeatmap weeks={weeks} readout={readout} />;
 }

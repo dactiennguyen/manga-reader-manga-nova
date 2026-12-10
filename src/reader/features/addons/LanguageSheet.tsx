@@ -1,5 +1,6 @@
 import { Sheet } from '../../components/Sheet';
 import { Radio } from '../../components/ui';
+import { t } from '../../i18n';
 import { languageName, SITE_LANGUAGES } from '../../sources';
 
 export function LanguageSheet({
@@ -7,7 +8,7 @@ export function LanguageSheet({
   onClose,
   value,
   onSelect,
-  title = 'Chọn ngôn ngữ',
+  title = t('Choose a language'),
   codes,
   allLabel,
 }: {
@@ -28,7 +29,7 @@ export function LanguageSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
       {!!allLabel && <Radio selected={!value} label={allLabel} onPress={() => pick('')} />}
-      {!known && <Radio selected label={value} description="Mã ngôn ngữ hiện tại" onPress={onClose} />}
+      {!known && <Radio selected label={value} description={t('Current language code')} onPress={onClose} />}
       {options.map(code => (
         <Radio
           key={code}

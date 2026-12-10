@@ -1,16 +1,17 @@
 import { Bookmark, BookOpen, FolderPlus, Globe, ScrollText, Zap, type LucideIcon } from '../../components/icons';
 import { Chip, ChipRow } from '../../components/ui';
+import { msg, t } from '../../i18n';
 
 export type BookmarkView = 'manga' | 'novel' | 'web' | 'sites' | 'quick';
 
 export type GroupFilter = string | null;
 
 const LIBRARY_OPTIONS: { value: BookmarkView; label: string; icon: LucideIcon }[] = [
-  { value: 'manga', label: 'Truyện tranh', icon: BookOpen },
-  { value: 'novel', label: 'Tiểu thuyết', icon: ScrollText },
-  { value: 'sites', label: 'Site truyện', icon: Globe },
-  { value: 'web', label: 'Trang web', icon: Bookmark },
-  { value: 'quick', label: 'Truy cập nhanh', icon: Zap },
+  { value: 'manga', label: msg('Manga'), icon: BookOpen },
+  { value: 'novel', label: msg('Novel'), icon: ScrollText },
+  { value: 'sites', label: msg('Sites'), icon: Globe },
+  { value: 'web', label: msg('Web pages'), icon: Bookmark },
+  { value: 'quick', label: msg('Quick access'), icon: Zap },
 ];
 
 /** The library's sections as a row of chips, like the status filter in Manganova's Library. */
@@ -20,7 +21,7 @@ export function LibraryChips({ view, onChange }: { view: BookmarkView; onChange:
       {LIBRARY_OPTIONS.map(option => (
         <Chip
           key={option.value}
-          label={option.label}
+          label={t(option.label)}
           icon={option.icon}
           selected={option.value === view}
           onPress={() => option.value !== view && onChange(option.value)}
@@ -30,11 +31,11 @@ export function LibraryChips({ view, onChange }: { view: BookmarkView; onChange:
   );
 }
 
-/** Groups of saved stories: "Tất cả", "Không nhóm", each group (hold to rename), then a new group. */
+/** Groups of saved stories: "All", "No group", each group (hold to rename), then a new group. */
 export function GroupChips({ groups }: { groups: LibraryGroups }) {
   return (
     <ChipRow>
-      <Chip label="Tất cả" count={groups.total} selected={groups.active === null} onPress={() => groups.onSelect(null)} />
+      <Chip label={t('All')} count={groups.total} selected={groups.active === null} onPress={() => groups.onSelect(null)} />
       {groups.names.map(name => (
         <Chip
           key={name}
@@ -47,13 +48,13 @@ export function GroupChips({ groups }: { groups: LibraryGroups }) {
       ))}
       {groups.names.length > 0 && (
         <Chip
-          label="Không nhóm"
+          label={t('No group')}
           count={groups.counts[''] ?? 0}
           selected={groups.active === ''}
           onPress={() => groups.onSelect('')}
         />
       )}
-      <Chip label="Nhóm mới" icon={FolderPlus} onPress={groups.onNew} />
+      <Chip label={t('New group')} icon={FolderPlus} onPress={groups.onNew} />
     </ChipRow>
   );
 }

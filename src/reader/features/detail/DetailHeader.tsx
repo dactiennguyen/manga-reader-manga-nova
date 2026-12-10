@@ -3,6 +3,7 @@ import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArrowLeft, Bookmark, EllipsisVertical } from '../../components/icons';
+import { t } from '../../i18n';
 import { withUserAgent } from '../../lib/http';
 import { darkPalette, space } from '../../theme';
 import { ToolButton } from './DetailActions';
@@ -33,6 +34,7 @@ export function DetailHeader<T extends string>({
   headers: Record<string, string>;
   bookmarked: boolean;
   locked: boolean;
+  /** Labels are English catalog keys, marked with msg(), and translated here. */
   tabs: readonly { key: T; label: string }[];
   tab: T;
   scrollY: Animated.Value;
@@ -83,7 +85,7 @@ export function DetailHeader<T extends string>({
       )}
 
       <Animated.View style={[styles.bar, { transform: [{ translateY: anim.unshift }] }]}>
-        <ToolButton icon={ArrowLeft} color={ON_HEADER} onPress={onBack} accessibilityLabel="Quay lại" />
+        <ToolButton icon={ArrowLeft} color={ON_HEADER} onPress={onBack} accessibilityLabel={t('Back')} />
         <View style={styles.flex} />
         {actions && (
           <>
@@ -93,7 +95,7 @@ export function DetailHeader<T extends string>({
               color={bookmarked ? HEADER_ACCENT : ON_HEADER}
               disabled={locked}
               onPress={onBookmark}
-              accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
+              accessibilityLabel={bookmarked ? t('Bookmarked') : t('Add to bookmarks')}
             />
             <ToolButton icon={EllipsisVertical} color={ON_HEADER} onPress={onMenu} accessibilityLabel="Menu" />
           </>
@@ -128,7 +130,7 @@ export function DetailHeader<T extends string>({
               style={styles.tab}
             >
               <Text style={[styles.tabLabel, styles.shadow, active ? styles.tabActive : styles.tabIdle]}>
-                {item.label}
+                {t(item.label)}
               </Text>
               <View style={[styles.indicator, active && { backgroundColor: HEADER_ACCENT }]} />
             </Pressable>

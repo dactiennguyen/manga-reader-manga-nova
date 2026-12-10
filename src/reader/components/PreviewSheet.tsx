@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { t } from '../i18n';
 import { displayUrl } from '../lib/url';
 import { space, useTheme } from '../theme';
 import { ExternalLink, X } from './icons';
@@ -42,7 +43,7 @@ export function PreviewSheet({
     <Sheet
       visible={!!url}
       onClose={onClose}
-      title={title || 'Xem trước trang'}
+      title={title || t('Page preview')}
       subtitle={current ? displayUrl(current) : undefined}
       scroll={false}
       maxHeight="92%"
@@ -56,9 +57,9 @@ export function PreviewSheet({
                 onOpenInTab(current);
               }
             }}
-            accessibilityLabel="Mở trong tab mới"
+            accessibilityLabel={t('Open in new tab')}
           />
-          <IconButton icon={X} onPress={onClose} accessibilityLabel="Đóng xem trước" />
+          <IconButton icon={X} onPress={onClose} accessibilityLabel={t('Close preview')} />
         </>
       }
     >

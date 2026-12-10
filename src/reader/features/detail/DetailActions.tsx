@@ -20,6 +20,7 @@ import { Sheet } from '../../components/Sheet';
 import type { LucideIcon } from '../../components/icons';
 import { Pop } from '../../components/motion';
 import { Divider, ListItem } from '../../components/ui';
+import { t } from '../../i18n';
 import { displayUrl } from '../../lib/url';
 import { font, useTheme } from '../../theme';
 
@@ -98,32 +99,32 @@ export function DetailBottomBar({
         color={bookmarked ? c.accent : undefined}
         disabled={locked}
         onPress={onBookmark}
-        accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
-        label={bookmarked ? 'Đã lưu' : 'Lưu'}
+        accessibilityLabel={bookmarked ? t('Bookmarked') : t('Add to bookmarks')}
+        label={bookmarked ? t('Saved') : t('Save')}
         style={styles.barItem}
       />
       <ToolButton
         icon={Download}
         disabled={locked || !hasChapters}
         onPress={onDownload}
-        accessibilityLabel="Tải chương"
-        label="Tải"
+        accessibilityLabel={t('Download chapters')}
+        label={t('Download')}
         style={styles.barItem}
       />
       <ToolButton
         icon={AutoStories}
         disabled={locked || !hasChapters}
         onPress={onUpdateProgress}
-        accessibilityLabel="Cập nhật tiến độ đọc"
-        label="Tiến độ"
+        accessibilityLabel={t('Update reading progress')}
+        label={t('Progress')}
         style={styles.barItem}
       />
       <ToolButton
         icon={ascending ? ArrowUpNarrowWide : ArrowDownWideNarrow}
         disabled={locked || !hasChapters}
         onPress={onToggleOrder}
-        accessibilityLabel={ascending ? 'Xếp chương mới trước' : 'Xếp chương cũ trước'}
-        label={ascending ? 'Cũ trước' : 'Mới trước'}
+        accessibilityLabel={ascending ? t('Show newest chapters first') : t('Show oldest chapters first')}
+        label={ascending ? t('Oldest first') : t('Newest first')}
         style={styles.barItem}
       />
     </View>
@@ -162,30 +163,30 @@ export function DetailMenu({
   };
   return (
     <Sheet visible={visible} onClose={onClose} title={displayUrl(url)}>
-      <ListItem icon={Globe} title="Xem trang web gốc" onPress={() => go(onOpenWeb)} />
-      <ListItem icon={Share2} title="Chia sẻ" onPress={() => go(onShare)} />
+      <ListItem icon={Globe} title={t('View original page')} onPress={() => go(onOpenWeb)} />
+      <ListItem icon={Share2} title={t('Share')} onPress={() => go(onShare)} />
       <ListItem icon={LayoutGrid} title={`Catalog ${sourceName}`} onPress={() => go(onCatalog)} />
-      <ListItem icon={Settings2} title="Cài đặt nguồn" onPress={() => go(onSourceSettings)} />
+      <ListItem icon={Settings2} title={t('Source settings')} onPress={() => go(onSourceSettings)} />
       <Divider />
       <ListItem
         icon={AutoStories}
-        title="Cập nhật tiến độ đọc"
-        subtitle="Đánh dấu nhiều chương đã đọc hoặc chưa đọc"
+        title={t('Update reading progress')}
+        subtitle={t('Mark many chapters as read or unread')}
         disabled={!hasChapters}
         onPress={() => go(onUpdateProgress)}
       />
       <ListItem
         icon={Search}
-        title="Tìm trên nguồn khác"
-        subtitle="Tìm truyện này trên các site đã thêm"
+        title={t('Search other sources')}
+        subtitle={t('Find this story on the sites you added')}
         disabled={!mangaTitle}
         onPress={() => go(() => navigation.navigate('MangaSearch', { query: mangaTitle }))}
       />
       <Divider />
-      <ListItem icon={Bookmark} title="Bookmark" onPress={() => go(() => navigation.navigate('Bookmarks'))} />
-      <ListItem icon={History} title="Lịch sử" onPress={() => go(() => navigation.navigate('History'))} />
-      <ListItem icon={Download} title="Tải xuống" onPress={() => go(() => navigation.navigate('Downloads'))} />
-      <ListItem icon={Settings} title="Cài đặt" onPress={() => go(() => navigation.navigate('Settings'))} />
+      <ListItem icon={Bookmark} title={t('Bookmarks')} onPress={() => go(() => navigation.navigate('Bookmarks'))} />
+      <ListItem icon={History} title={t('History')} onPress={() => go(() => navigation.navigate('History'))} />
+      <ListItem icon={Download} title={t('Downloads')} onPress={() => go(() => navigation.navigate('Downloads'))} />
+      <ListItem icon={Settings} title={t('Settings')} onPress={() => go(() => navigation.navigate('Settings'))} />
     </Sheet>
   );
 }

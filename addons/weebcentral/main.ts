@@ -56,7 +56,7 @@ function idAfter(url: string, dir: 'series' | 'chapters'): string | undefined {
 function seriesIdOf(url: string): string {
   const id = idAfter(url, 'series');
   if (!id) {
-    throw new Error('Đường dẫn truyện Weeb Central không hợp lệ.');
+    throw new Error('Invalid Weeb Central manga link.');
   }
   return id;
 }
@@ -64,7 +64,7 @@ function seriesIdOf(url: string): string {
 function chapterIdOf(url: string): string {
   const id = idAfter(url, 'chapters');
   if (!id) {
-    throw new Error('Đường dẫn chương Weeb Central không hợp lệ.');
+    throw new Error('Invalid Weeb Central chapter link.');
   }
   return id;
 }
@@ -236,7 +236,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     textOf($info.find('h1')) ||
     cleanText($('meta[property="og:title"]').attr('content')).replace(/\s*\|\s*Weeb Central$/i, '');
   if (!title) {
-    throw new Error('Không tìm thấy truyện trên Weeb Central.');
+    throw new Error('Manga not found on Weeb Central.');
   }
 
   const genres = uniqBy(
@@ -280,7 +280,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     authors,
     genres,
     views:
-      Number.isFinite(subscribers) && subscribers > 0 ? `${subscribers.toLocaleString('vi-VN')} theo dõi` : undefined,
+      Number.isFinite(subscribers) && subscribers > 0 ? `${subscribers.toLocaleString('en-US')} followers` : undefined,
     chapters,
     similar: parseSimilar($, base, id),
     nsfw: /^yes/i.test(valueOf($, labelled($, $info, /^adult content/i))),
@@ -308,7 +308,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
     uri => uri,
   );
   if (!pages.length) {
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   const parts = page ? cleanText(parseHtml(page)('title').text()).split(/\s+\|\s+/) : [];
   const title = parts.length >= 3 ? parts[0] : undefined;

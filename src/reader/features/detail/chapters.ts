@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 import { formatDate } from '../../lib/time';
 import type { Chapter } from '../../sources/types';
 import type { MangaProgress } from '../../store/progress';
@@ -11,9 +12,9 @@ export type ReadTarget = {
 };
 
 export const READ_LABEL: Record<ReadKind, string> = {
-  start: 'Bắt đầu đọc',
-  continue: 'Đọc tiếp',
-  reread: 'Đọc lại',
+  start: msg('Start reading'),
+  continue: msg('Continue reading'),
+  reread: msg('Read again'),
 };
 
 export function readTarget(chapters: Chapter[], progress: MangaProgress): ReadTarget | undefined {
@@ -56,8 +57,9 @@ export function scanlatorGroups(chapters: Chapter[]): { name: string; count: num
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
+/** A known time is drawn in the app's language; otherwise the site's own date text. */
 export function chapterDate(chapter: Chapter): string | undefined {
-  return chapter.date || (chapter.time ? formatDate(chapter.time) : undefined);
+  return chapter.time ? formatDate(chapter.time) : chapter.date;
 }
 
 export function chapterMeta(chapter: Chapter): string {

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { Sheet } from '../../components/Sheet';
 import { Checkbox } from '../../components/ui';
+import { t } from '../../i18n';
 import { resolveViewerPrefs, useReaderSettings, type ViewerPrefs } from '../../store/useReaderSettings';
 import { font, space, useTheme } from '../../theme';
 import { setApplyToAll, updateViewerPrefs } from './viewerPrefs';
@@ -17,7 +18,7 @@ type Props = {
 
 export function ViewerSettingsSheet({ visible, onClose, mangaKey }: Props) {
   return (
-    <Sheet visible={visible} onClose={onClose} title="Cài đặt trình xem">
+    <Sheet visible={visible} onClose={onClose} title={t('Viewer settings')}>
       <ReaderViewerSettings mangaKey={mangaKey} />
     </Sheet>
   );
@@ -39,12 +40,12 @@ function ReaderViewerSettings({ mangaKey }: { mangaKey: string }) {
         <Checkbox
           checked={applyAll}
           onChange={checked => setApplyToAll(mangaKey, checked)}
-          label="Áp dụng cho mọi truyện"
+          label={t('Apply to all stories')}
         />
         <Text style={[font.caption, { color: c.muted }]}>
           {applyAll
-            ? 'Chế độ xem, hướng đọc và khoảng cách trang dùng chung cho mọi truyện.'
-            : 'Truyện này dùng chế độ xem, hướng đọc và khoảng cách trang riêng.'}
+            ? t('View mode, reading direction and page gap are shared by all stories.')
+            : t('This story has its own view mode, reading direction and page gap.')}
         </Text>
       </View>
       <ViewerSettingsForm prefs={resolved} onPrefsChange={onPrefsChange} />

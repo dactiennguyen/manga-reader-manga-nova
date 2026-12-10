@@ -17,6 +17,7 @@ import {
   X,
 } from '../../components/icons';
 import { EmptyState, IconButton, ListItem, Screen, confirm } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import { formatRelative } from '../../lib/time';
 import { displayUrl } from '../../lib/url';
 import { useBrowser, type BrowserTab } from '../../store/useBrowser';
@@ -33,13 +34,13 @@ export function TabsScreen() {
   const activeTabId = useBrowser(s => s.activeTabId);
   const [mode, setMode] = useState<Mode>(() => {
     const state = useBrowser.getState();
-    return state.tabs.find(t => t.id === state.activeTabId)?.incognito ? 'incognito' : 'normal';
+    return state.tabs.find(item => item.id === state.activeTabId)?.incognito ? 'incognito' : 'normal';
   });
   const [menuOpen, setMenuOpen] = useState(false);
 
   const incognito = mode === 'incognito';
-  const list = tabs.filter(t => t.incognito === incognito);
-  const normalCount = tabs.filter(t => !t.incognito).length;
+  const list = tabs.filter(item => item.incognito === incognito);
+  const normalCount = tabs.filter(item => !item.incognito).length;
   const incognitoCount = tabs.length - normalCount;
   const columns = width >= WIDE_MIN_WIDTH ? 3 : 2;
   const cardWidth = Math.floor((width - space.md * (columns + 1)) / columns);
@@ -60,9 +61,9 @@ export function TabsScreen() {
   const closeAll = async (closeIncognito: boolean) => {
     setMenuOpen(false);
     const ok = await confirm(
-      closeIncognito ? 'Đóng tất cả tab ẩn danh?' : 'Đóng tất cả tab?',
+      closeIncognito ? t('Close all incognito tabs?') : t('Close all tabs?'),
       undefined,
-      { confirmText: 'Đóng', destructive: true },
+      { confirmText: t('Close'), destructive: true },
     );
     if (ok) {
       useBrowser.getState().closeAllTabs(closeIncognito);
@@ -72,12 +73,25 @@ export function TabsScreen() {
   return (
     <Screen>
       <View style={[styles.header, { backgroundColor: c.appBar }]}>
-        <IconButton icon={ArrowLeft} color={c.onAppBar} onPress={() => navigation.goBack()} accessibilityLabel="Quay lại" />
+        <IconButton
+          icon={ArrowLeft}
+          color={c.onAppBar}
+          onPress={() => navigation.goBack()}
+          accessibilityLabel={t('Back')}
+        />
         <View style={styles.kinds} accessibilityRole="tablist">
-          <KindTab selected={!incognito} label={`${normalCount} tab`} onPress={() => setMode('normal')}>
+          <KindTab
+            selected={!incognito}
+            label={tn(normalCount, '{count} tab', '{count} tabs')}
+            onPress={() => setMode('normal')}
+          >
             <TabCountBox count={normalCount} color={c.onAppBar} />
           </KindTab>
-          <KindTab selected={incognito} label={`${incognitoCount} tab ẩn danh`} onPress={() => setMode('incognito')}>
+          <KindTab
+            selected={incognito}
+            label={tn(incognitoCount, '{count} incognito tab', '{count} incognito tabs')}
+            onPress={() => setMode('incognito')}
+          >
             <VenetianMask size={22} color={c.onAppBar} />
             <Text style={[styles.kindCount, { color: c.onAppBar }]}>{incognitoCount}</Text>
           </KindTab>
@@ -86,7 +100,7 @@ export function TabsScreen() {
           icon={EllipsisVertical}
           color={c.onAppBar}
           onPress={() => setMenuOpen(true)}
-          accessibilityLabel="Tuỳ chọn"
+          accessibilityLabel={t('Options')}
         />
       </View>
 
@@ -95,7 +109,7 @@ export function TabsScreen() {
           key={columns}
           data={list}
           numColumns={columns}
-          keyExtractor={t => t.id}
+          keyExtractor={tab => tab.id}
           contentContainerStyle={styles.list}
           columnWrapperStyle={styles.column}
           renderItem={({ item }) => (
@@ -111,20 +125,20 @@ export function TabsScreen() {
       ) : (
         <EmptyState
           icon={incognito ? VenetianMask : Layers}
-          title={incognito ? 'Các tab ẩn danh sẽ hiện ở đây' : 'Các tab đang mở sẽ hiện ở đây'}
+          title={incognito ? t('Incognito tabs will show here') : t('Open tabs will show here')}
           message={
             incognito
-              ? 'Tab ẩn danh không lưu lịch sử duyệt web và từ khoá tìm kiếm, và sẽ đóng khi bạn thoát app.'
+              ? t('Incognito tabs do not save browsing history or search terms, and close when you leave the app.')
               : undefined
           }
-          action={{ label: incognito ? 'Mở tab ẩn danh mới' : 'Mở tab mới', icon: Plus, onPress: newTab }}
+          action={{ label: incognito ? t('Open new incognito tab') : t('Open new tab'), icon: Plus, onPress: newTab }}
         />
       )}
 
       <Pressable
         onPress={newTab}
         accessibilityRole="button"
-        accessibilityLabel={incognito ? 'Tab ẩn danh mới' : 'Tab mới'}
+        accessibilityLabel={incognito ? t('New incognito tab') : t('New tab')}
         style={({ pressed }) => [
           styles.fab,
           { backgroundColor: c.accentSoft, bottom: insets.bottom + space.lg, opacity: pressed ? 0.85 : 1 },
@@ -134,12 +148,12 @@ export function TabsScreen() {
       </Pressable>
 
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)}>
-        <ListItem icon={Plus} title="Tab mới" onPress={() => openNew(false)} />
-        <ListItem icon={VenetianMask} title="Tab ẩn danh mới" onPress={() => openNew(true)} />
-        <ListItem icon={X} title="Đóng tất cả tab" destructive onPress={() => closeAll(false)} />
+        <ListItem icon={Plus} title={t('New tab')} onPress={() => openNew(false)} />
+        <ListItem icon={VenetianMask} title={t('New incognito tab')} onPress={() => openNew(true)} />
+        <ListItem icon={X} title={t('Close all tabs')} destructive onPress={() => closeAll(false)} />
         <ListItem
           icon={X}
-          title="Đóng tất cả tab ẩn danh"
+          title={t('Close all incognito tabs')}
           destructive
           disabled={!incognitoCount}
           onPress={() => closeAll(true)}
@@ -191,7 +205,7 @@ function TabCard({
 }) {
   const { c } = useTheme();
   const home = tab.showHome || !tab.url;
-  const title = home ? 'Trang chủ' : tab.title || displayUrl(tab.url);
+  const title = home ? t('Home') : tab.title || displayUrl(tab.url);
   const headerFg = active ? c.onPrimaryContainer : c.text;
   return (
     <Pressable
@@ -212,7 +226,7 @@ function TabCard({
         <Text numberOfLines={1} style={[font.caption, styles.cardTitle, { color: headerFg }]}>
           {title}
         </Text>
-        <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Đóng tab" style={styles.close}>
+        <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t('Close tab')} style={styles.close}>
           <X size={16} color={active ? c.onPrimaryContainer : c.muted} />
         </Pressable>
       </View>
@@ -226,7 +240,7 @@ function TabCard({
           numberOfLines={2}
           style={[styles.previewText, { color: tab.incognito ? c.onIncognito : c.muted }]}
         >
-          {home ? 'Manganova' : displayUrl(tab.url)}
+          {home ? 'Manga Nova' : displayUrl(tab.url)}
         </Text>
         <Text style={[styles.time, { color: tab.incognito ? c.onIncognito : c.muted }]}>
           {formatRelative(tab.lastActiveAt)}

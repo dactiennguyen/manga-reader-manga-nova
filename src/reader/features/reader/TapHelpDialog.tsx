@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Dialog, type DialogAction } from '../../components/Sheet';
+import { msg, t } from '../../i18n';
 import type { TapZone } from '../../store/useReaderSettings';
 import { font, radius, space, useTheme } from '../../theme';
 import { resolveTap, type TapAction } from './tapZones';
@@ -15,7 +16,11 @@ type Props = {
   onOpenSettings?: () => void;
 };
 
-const LABELS: Record<TapAction, string> = { prev: 'Lùi', next: 'Tiến', menu: 'Menu' };
+const LABELS: Record<TapAction, string> = {
+  prev: msg('Back|tap zone'),
+  next: msg('Forward|tap zone'),
+  menu: msg('Menu'),
+};
 const GRID = [0, 1, 2] as const;
 
 export function TapHelpDialog({ visible, onClose, tapToScroll, zone, rtl, tips, onOpenSettings }: Props) {
@@ -26,10 +31,10 @@ export function TapHelpDialog({ visible, onClose, tapToScroll, zone, rtl, tips, 
     menu: c.surfaceAlt,
   };
 
-  const actions: DialogAction[] = [{ label: 'Đã hiểu', onPress: onClose, variant: 'secondary' }];
+  const actions: DialogAction[] = [{ label: t('Got it'), onPress: onClose, variant: 'secondary' }];
   if (onOpenSettings) {
     actions.unshift({
-      label: 'Đổi vùng chạm',
+      label: t('Change tap zones'),
       variant: 'ghost',
       onPress: () => {
         onClose();
@@ -39,7 +44,7 @@ export function TapHelpDialog({ visible, onClose, tapToScroll, zone, rtl, tips, 
   }
 
   return (
-    <Dialog visible={visible} onClose={onClose} title="Vùng chạm và cử chỉ" actions={actions}>
+    <Dialog visible={visible} onClose={onClose} title={t('Tap zones and gestures')} actions={actions}>
       <View style={styles.body}>
         <View style={[styles.phone, { borderColor: c.border }]}>
           {GRID.map(row => (
@@ -57,7 +62,7 @@ export function TapHelpDialog({ visible, onClose, tapToScroll, zone, rtl, tips, 
                 return (
                   <View key={col} style={[styles.cell, { backgroundColor: fills[action] }]}>
                     <Text numberOfLines={1} style={[styles.cellLabel, { color: c.text }]}>
-                      {LABELS[action]}
+                      {t(LABELS[action])}
                     </Text>
                   </View>
                 );
@@ -68,7 +73,7 @@ export function TapHelpDialog({ visible, onClose, tapToScroll, zone, rtl, tips, 
         <View style={styles.tips}>
           {!tapToScroll && (
             <Text style={[font.caption, styles.bold, { color: c.warning }]}>
-              Đang tắt chạm để cuộn — bấm biểu tượng bàn tay để bật.
+              {t('Tap to scroll is off. Tap the hand icon to turn it on.')}
             </Text>
           )}
           {tips.map(tip => (

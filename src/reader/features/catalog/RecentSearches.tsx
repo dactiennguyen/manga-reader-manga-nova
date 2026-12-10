@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { History, X } from '../../components/icons';
 import { confirm, Divider, IconButton } from '../../components/ui';
+import { t } from '../../i18n';
 import { useHistory } from '../../store/useHistory';
 import { font, radius, space, useTheme } from '../../theme';
 
@@ -32,14 +33,18 @@ export function RecentSearches({
   }
 
   const clearAll = async () => {
-    if (await confirm('Xoá tìm kiếm gần đây?', 'Toàn bộ từ khoá tìm truyện đã lưu sẽ bị xoá.', { confirmText: 'Xoá', destructive: true })) {
+    const ok = await confirm(t('Clear recent searches?'), t('All saved story search terms will be deleted.'), {
+      confirmText: t('Clear'),
+      destructive: true,
+    });
+    if (ok) {
       clearSearches('manga');
     }
   };
 
   const content = (
     <>
-      <Text style={[font.overline, styles.title, { color: c.muted }]}>Tìm gần đây</Text>
+      <Text style={[font.overline, styles.title, { color: c.muted }]}>{t('Recent searches|stories')}</Text>
       <View style={[styles.card, { backgroundColor: c.surface }]}>
         {shown.map((query, index) => (
           <View key={query}>
@@ -58,17 +63,17 @@ export function RecentSearches({
                 size={18}
                 color={c.muted}
                 onPress={() => removeSearch(query, 'manga')}
-                accessibilityLabel={`Xoá "${query}"`}
+                accessibilityLabel={t('Remove "{query}"', { query })}
               />
             </Pressable>
           </View>
         ))}
         {!shown.length && (
-          <Text style={[font.body, styles.none, { color: c.muted }]}>Không có từ khoá nào khớp.</Text>
+          <Text style={[font.body, styles.none, { color: c.muted }]}>{t('No matching search terms.')}</Text>
         )}
       </View>
       <Pressable onPress={clearAll} hitSlop={8} style={styles.clear}>
-        <Text style={[font.label, { color: c.danger }]}>Xoá tìm kiếm gần đây</Text>
+        <Text style={[font.label, { color: c.danger }]}>{t('Clear recent searches')}</Text>
       </Pressable>
     </>
   );

@@ -67,10 +67,10 @@ const RELEVANCE = 'relevance.desc';
 const TITLE_PAGES: Record<string, ListSort> = { latest: 'latest', recent: 'new' };
 
 const STATUS: Record<string, string> = {
-  ongoing: 'Đang tiến hành',
-  completed: 'Hoàn thành',
-  hiatus: 'Tạm ngưng',
-  cancelled: 'Đã huỷ',
+  ongoing: 'Ongoing',
+  completed: 'Completed',
+  hiatus: 'Hiatus',
+  cancelled: 'Cancelled',
 };
 
 function langOf(src: SourceConfig): string {
@@ -102,7 +102,7 @@ function coverOf(manga: MangaData, size: '256' | '512' = '256'): string | undefi
 function idFrom(url: string, kind: 'title' | 'chapter'): string {
   const found = url.match(new RegExp(`/${kind}/([0-9a-f-]{36})`, 'i'));
   if (!found) {
-    throw new Error('Đường dẫn MangaDex không hợp lệ.');
+    throw new Error('Invalid MangaDex link.');
   }
   return found[1];
 }
@@ -155,7 +155,7 @@ async function listManga(
     url: `${SITE}/title/${manga.id}`,
     title: titleOf(manga, lang),
     cover: coverOf(manga),
-    subtitle: manga.attributes.lastChapter ? `Chương ${manga.attributes.lastChapter}` : undefined,
+    subtitle: manga.attributes.lastChapter ? `Chapter ${manga.attributes.lastChapter}` : undefined,
   }));
   return { items, hasNext: page * PAGE_SIZE < res.total };
 }
@@ -276,7 +276,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     ],
     genres: manga.attributes.tags.map(tag => ({ id: tag.id, name: pick(tag.attributes.name, 'en') })),
     rating: stat?.rating?.bayesian ? Math.round(stat.rating.bayesian * 10) / 20 : undefined,
-    views: stat?.follows ? `${stat.follows.toLocaleString('vi-VN')} theo dõi` : undefined,
+    views: stat?.follows ? `${stat.follows.toLocaleString('en-US')} followers` : undefined,
     chapters,
     nsfw: manga.attributes.contentRating === 'erotica' || manga.attributes.contentRating === 'pornographic',
   };
@@ -357,7 +357,7 @@ export function match({ url }: MatchInput): UrlKind | null {
   return 'list';
 }
 
-/** MangaDex chặn user agent giả trình duyệt, kể cả với ảnh, nên ảnh gửi user agent riêng của app. */
+/** MangaDex blocks fake browser user agents, images included, so images send the app's own user agent. */
 export function imageHeaders(): Record<string, string> {
   return { 'User-Agent': HEADERS['User-Agent'] };
 }

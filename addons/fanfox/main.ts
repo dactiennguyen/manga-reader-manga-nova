@@ -198,7 +198,7 @@ async function pagedImages(src: SourceConfig, firstUrl: string): Promise<string[
 function detailPageUrl(src: SourceConfig, url: string): string {
   const slug = slugOf(url);
   if (!slug) {
-    throw new Error('Đường dẫn truyện Manga Fox không hợp lệ.');
+    throw new Error('Invalid Manga Fox manga link.');
   }
   const isMobileDetail = getHost(url) === getHost(src.baseUrl) && match({ site: src, url }) === 'detail';
   return isMobileDetail ? url : mangaUrl(src, slug);
@@ -302,7 +302,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     cleanText($('meta[property="og:title"]').attr('content')) ||
     cleanText($('title').text());
   if (!title) {
-    throw new Error('Không đọc được thông tin truyện từ Manga Fox.');
+    throw new Error('Could not read the manga details from Manga Fox.');
   }
 
   return {
@@ -313,7 +313,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     status: rowText(/^status/) || undefined,
     authors: uniqBy(authors.filter(Boolean), a => a),
     genres,
-    views: rank ? `Hạng #${rank}` : undefined,
+    views: rank ? `Rank #${rank}` : undefined,
     chapters: parseChapters($, base),
     nsfw: genres.some(g => NSFW_GENRES.test(g.name)),
   };
@@ -322,7 +322,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
 async function loadChapter(site: SourceConfig, url: string): Promise<ChapterContent> {
   const path = chapterPath(url);
   if (!path) {
-    throw new Error('Đường dẫn chương Manga Fox không hợp lệ.');
+    throw new Error('Invalid Manga Fox chapter link.');
   }
   const rel = `${encodeURIComponent(path.slug)}/${path.parts.join('/')}/1.html`;
   const html = await getText(`${site.baseUrl}/roll_manga/${rel}`);
@@ -330,12 +330,12 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
   let pages = viewerImages($, site.baseUrl);
   if (!pages.length) {
     if (/licensed and not available|has been licensed/i.test(html)) {
-      throw new Error('Truyện này đã được cấp phép bản quyền, Manga Fox không cho đọc chương này nữa.');
+      throw new Error('This manga has been licensed, so Manga Fox no longer lets you read this chapter.');
     }
     pages = await pagedImages(site, `${site.baseUrl}/manga/${rel}`);
   }
   if (!pages.length) {
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   const headers = imageHeaders(site);
   return {

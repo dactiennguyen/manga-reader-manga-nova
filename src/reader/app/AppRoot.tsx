@@ -3,9 +3,10 @@ import {
   DefaultTheme,
   NavigationContainer,
   useNavigationContainerRef,
+  type NavigationState,
   type Theme,
 } from '@react-navigation/native';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Uniwind } from 'uniwind';
@@ -29,6 +30,7 @@ import { storage } from '../lib/storage';
 import { DAY_MS } from '../lib/time';
 import { sameUrl } from '../lib/url';
 import { configureSources } from '../sources/runtime';
+import { t, useReaderLocale } from '../i18n';
 import { useBrowser } from '../store/useBrowser';
 import { useLibrary } from '../store/useLibrary';
 import { useSettings } from '../store/useSettings';
@@ -44,13 +46,13 @@ const TAB_MAX_AGE = { never: 0, day: DAY_MS, week: 7 * DAY_MS, month: 30 * DAY_M
 
 function openStartPage(url: string) {
   const browser = useBrowser.getState();
-  const existing = browser.tabs.find(t => !t.incognito && sameUrl(t.url || t.request.url, url));
+  const existing = browser.tabs.find(tab => !tab.incognito && sameUrl(tab.url || tab.request.url, url));
   if (existing) {
     browser.activateTab(existing.id);
     browser.showHome(existing.id, false);
     return;
   }
-  const active = browser.tabs.find(t => t.id === browser.activeTabId);
+  const active = browser.tabs.find(tab => tab.id === browser.activeTabId);
   browser.openUrl(url, { newTab: !!(active?.url || active?.request.url) });
 }
 
@@ -111,7 +113,7 @@ function useBootstrap() {
           checkAddonUpdates(addonRepoUrl)
             .then(report => {
               if (report.installed.length) {
-                toast(`Đã cập nhật addon: ${report.installed.map(a => a.label).join(', ')}`);
+                toast(t('Addons updated: {names}', { names: report.installed.map(a => a.label).join(', ') }));
               }
             })
             .catch(() => {});
@@ -137,6 +139,10 @@ export function AppRoot() {
   }, [themeMode]);
   const hideStatusBar = useSettings(s => s.hideStatusBar);
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  // A new language redraws every screen: the container is keyed on it and comes back on the same stack.
+  const locale = useReaderLocale();
+  const navigationState = useRef<NavigationState | undefined>(undefined);
+  const started = useRef(false);
   // Snackbars sit above the Dock wherever it shows, and at the bottom everywhere else.
   const dockShown = useDockShown();
   useBootstrap();
@@ -161,13 +167,19 @@ export function AppRoot() {
     <SafeAreaProvider>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} hidden={hideStatusBar} />
       <NavigationContainer
+        key={locale}
         ref={navigationRef}
         theme={navigationTheme}
+        initialState={navigationState.current}
         navigationInChildEnabled
         onReady={() => {
           setDockRoute(navigationRef.getCurrentRoute()?.key);
-          // "Site truyện" opens a site's story list over Home, so Back lands on Home. "Tab gần nhất" and
-          // "Trang tuỳ chọn" start in the browser; "Trang chủ" stays on Home.
+          if (started.current) {
+            return;
+          }
+          started.current = true;
+          // A site's story list opens over Home, so Back lands on Home. The last tab and a custom page
+          // start in the browser; Home stays on Home.
           const { startPage, startSourceId } = useSettings.getState();
           if (startPage === 'site') {
             const source = resolveStartSource(startSourceId);
@@ -178,7 +190,10 @@ export function AppRoot() {
             navigationRef.navigate('Browser');
           }
         }}
-        onStateChange={() => setDockRoute(navigationRef.getCurrentRoute()?.key)}
+        onStateChange={state => {
+          navigationState.current = state;
+          setDockRoute(navigationRef.getCurrentRoute()?.key);
+        }}
       >
         <RootNavigator />
       </NavigationContainer>

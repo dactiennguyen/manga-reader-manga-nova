@@ -5,10 +5,12 @@ import { useShallow } from 'zustand/react/shallow';
 import { Sheet } from '../../components/Sheet';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Download, ListOrdered } from '../../components/icons';
 import { EmptyState, IconButton } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import type { Chapter } from '../../sources/types';
 import { useProgress } from '../../store/progress';
 import { useDownloads, type DownloadTask } from '../../store/useDownloads';
 import { font, space, useTheme } from '../../theme';
+import { chapterMeta } from '../detail/chapters';
 import { findChapterIndex } from './useReaderData';
 
 const ROW_HEIGHT = 60;
@@ -35,15 +37,21 @@ export function ChapterPickerSheet({ visible, onClose, chapters, currentUrl, man
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Chọn chương"
-      subtitle={chapters.length ? `${chapters.length} chương · ${ascending ? 'Cũ → mới' : 'Mới → cũ'}` : undefined}
+      title={t('Pick a chapter')}
+      subtitle={
+        chapters.length
+          ? ascending
+            ? tn(chapters.length, '{count} chapter · Old → new', '{count} chapters · Old → new')
+            : tn(chapters.length, '{count} chapter · New → old', '{count} chapters · New → old')
+          : undefined
+      }
       scroll={false}
       right={
         chapters.length > 1 ? (
           <IconButton
             icon={ascending ? ArrowUpNarrowWide : ArrowDownWideNarrow}
             onPress={toggleOrder}
-            accessibilityLabel={ascending ? 'Xếp chương mới trước' : 'Xếp chương cũ trước'}
+            accessibilityLabel={ascending ? t('Show newest chapters first') : t('Show oldest chapters first')}
           />
         ) : undefined
       }
@@ -59,8 +67,8 @@ export function ChapterPickerSheet({ visible, onClose, chapters, currentUrl, man
       ) : (
         <EmptyState
           icon={ListOrdered}
-          title="Chưa có danh sách chương"
-          message="Không tải được danh sách chương của truyện này. Thử mở lại trang truyện."
+          title={t('No chapter list yet')}
+          message={t("Couldn't load this story's chapter list. Try opening the story page again.")}
           style={styles.empty}
         />
       )}
@@ -142,7 +150,7 @@ const ChapterRow = memo(function ChapterRowView({
   onPick: (chapter: Chapter) => void;
 }) {
   const { c } = useTheme();
-  const meta = [chapter.date, chapter.scanlator].filter(Boolean).join(' · ');
+  const meta = chapterMeta(chapter);
   return (
     <Pressable
       onPress={() => onPick(chapter)}
@@ -159,7 +167,7 @@ const ChapterRow = memo(function ChapterRowView({
           </Text>
         )}
       </View>
-      {current && <Text style={[font.caption, styles.bold, { color: c.accent }]}>Đang đọc</Text>}
+      {current && <Text style={[font.caption, styles.bold, { color: c.accent }]}>{t('Reading')}</Text>}
       {downloaded && <Download size={18} color={c.success} />}
     </Pressable>
   );

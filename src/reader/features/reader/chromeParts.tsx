@@ -12,6 +12,7 @@ import {
 
 import { Sun, SunDim, type LucideIcon } from '../../components/icons';
 import { Pop } from '../../components/motion';
+import { t } from '../../i18n';
 import { darkPalette, radius, space } from '../../theme';
 import { BRIGHTNESS_RANGE, useReaderBrightness } from './readerBrightness';
 import { useStoreValue, type ValueStore } from './valueStore';
@@ -254,7 +255,7 @@ export function BrightnessSlider({
   const value = useReaderBrightness(state => state.value);
   const set = useReaderBrightness(state => state.set);
   return (
-    <View style={styles.row} accessibilityLabel={`Độ sáng ${value}%`}>
+    <View style={styles.row} accessibilityLabel={t('Brightness {value}%', { value })}>
       <SunDim size={18} color={iconColor} />
       <ChromeSlider
         value={value}

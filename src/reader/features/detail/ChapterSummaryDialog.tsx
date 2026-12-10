@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Dialog } from '../../components/Sheet';
 import { ProgressBar } from '../../components/ui';
+import { t } from '../../i18n';
 import { formatRelative } from '../../lib/time';
 import type { Chapter } from '../../sources/types';
 import { useProgress } from '../../store/progress';
@@ -48,28 +49,33 @@ export function ChapterSummaryDialog({
   const ratio = summary.total ? summary.read / summary.total : 0;
 
   const rows: [string, string][] = [
-    ['Tổng số chương', String(summary.total)],
-    ['Đã đọc', `${summary.read} (${Math.round(ratio * 100)}%)`],
-    ['Chưa đọc', String(summary.total - summary.read)],
-    ['Đã tải', summary.downloading ? `${summary.downloaded} · đang tải ${summary.downloading}` : String(summary.downloaded)],
+    [t('Total chapters'), String(summary.total)],
+    [t('Read|chapters'), `${summary.read} (${Math.round(ratio * 100)}%)`],
+    [t('Unread'), String(summary.total - summary.read)],
+    [
+      t('Downloaded'),
+      summary.downloading
+        ? t('{done} · {count} downloading', { done: summary.downloaded, count: summary.downloading })
+        : String(summary.downloaded),
+    ],
   ];
   if (summary.groups > 1) {
-    rows.push(['Nhóm dịch', String(summary.groups)]);
+    rows.push([t('Scanlation groups'), String(summary.groups)]);
   }
   if (latest) {
-    rows.push(['Mới nhất', latest.time ? `${latest.name} · ${formatRelative(latest.time)}` : latest.name]);
+    rows.push([t('Latest'), latest.time ? `${latest.name} · ${formatRelative(latest.time)}` : latest.name]);
   }
   if (last) {
     const position = last.total ? ` · ${last.page + 1}/${last.total}` : '';
-    rows.push(['Đang đọc', `${last.chapterName}${position}`]);
+    rows.push([t('Reading'), `${last.chapterName}${position}`]);
   }
 
   return (
     <Dialog
       visible={visible}
       onClose={onClose}
-      title="Tóm tắt chương"
-      actions={[{ label: 'Đóng', variant: 'primary', onPress: onClose }]}
+      title={t('Chapter summary')}
+      actions={[{ label: t('Close'), variant: 'primary', onPress: onClose }]}
     >
       <ProgressBar value={ratio} />
       <View style={styles.rows}>

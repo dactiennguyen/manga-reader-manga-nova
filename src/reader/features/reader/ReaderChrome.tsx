@@ -28,6 +28,7 @@ import {
   Sun,
   type LucideIcon,
 } from '../../components/icons';
+import { msg, t } from '../../i18n';
 import type { OrientationLock } from '../../lib/screen';
 import type { DownloadStatus } from '../../store/useDownloads';
 import { useReaderSettings, type ViewMode } from '../../store/useReaderSettings';
@@ -98,25 +99,25 @@ const MODE_ICONS: Record<ViewMode, LucideIcon> = {
 };
 
 const DOWNLOAD_LABEL: Record<DownloadStatus, string> = {
-  queued: 'Chương đang chờ tải',
-  downloading: 'Đang tải chương',
-  paused: 'Đã tạm dừng tải chương',
-  done: 'Đã tải chương',
-  error: 'Tải chương lỗi, bấm để thử lại',
+  queued: msg('Chapter waiting to download'),
+  downloading: msg('Downloading chapter'),
+  paused: msg('Chapter download paused'),
+  done: msg('Chapter downloaded'),
+  error: msg('Chapter download failed, tap to try again'),
 };
 
 const DOWNLOAD_SHORT: Record<DownloadStatus, string> = {
-  queued: 'Chờ tải',
-  downloading: 'Đang tải',
-  paused: 'Tạm dừng',
-  done: 'Đã tải',
-  error: 'Tải lại',
+  queued: msg('Queued|chapter download'),
+  downloading: msg('Downloading'),
+  paused: msg('Paused|chapter download'),
+  done: msg('Downloaded'),
+  error: msg('Retry|download'),
 };
 
 const LOCK_LABEL: Record<OrientationLock, string> = {
-  auto: 'Khoá xoay',
-  portrait: 'Khoá dọc',
-  landscape: 'Khoá ngang',
+  auto: msg('Lock rotation'),
+  portrait: msg('Portrait lock'),
+  landscape: msg('Landscape lock'),
 };
 
 type Section = 'mode' | 'auto' | 'light';
@@ -165,7 +166,7 @@ export const ReaderChrome = memo(function ReaderChromeView({
         style={[styles.edge, styles.top, { paddingTop: insets.top + space.sm }, anim.top]}
       >
         <View style={[styles.panel, styles.topPanel]}>
-          <ChromeButton icon={ArrowLeft} color={INK.text} onPress={actions.onBack} accessibilityLabel="Quay lại" />
+          <ChromeButton icon={ArrowLeft} color={INK.text} onPress={actions.onBack} accessibilityLabel={t('Back')} />
           <View style={styles.heading}>
             <Text numberOfLines={1} style={styles.title}>
               {chapterName}
@@ -178,14 +179,14 @@ export const ReaderChrome = memo(function ReaderChromeView({
               color={bookmarked ? CHROME_ACCENT : INK.text}
               filled={bookmarked}
               onPress={actions.onBookmark}
-              accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
+              accessibilityLabel={bookmarked ? t('Bookmarked') : t('Add to bookmarks')}
             />
           </View>
           <ChromeButton
             icon={Ellipsis}
             color={INK.text}
             onPress={actions.onOpenMenu}
-            accessibilityLabel="Tuỳ chọn đọc"
+            accessibilityLabel={t('Reading options')}
           />
         </View>
       </Animated.View>
@@ -196,14 +197,14 @@ export const ReaderChrome = memo(function ReaderChromeView({
       >
         <View style={[styles.panel, styles.bottomPanel]}>
           {section === 'mode' && (
-            <Drawer title="Cách đọc">
+            <Drawer title={t('Reading mode')}>
               <View style={styles.modes}>
                 {VIEW_MODE_OPTIONS.map(({ value: mode, label }) => (
                   <ModeOption
                     key={mode}
                     icon={MODE_ICONS[mode]}
-                    label={label}
-                    hint={VIEW_MODE_NAMES[mode]}
+                    label={t(label)}
+                    hint={t(VIEW_MODE_NAMES[mode])}
                     selected={mode === viewMode}
                     onPress={() => actions.onPickViewMode(mode)}
                   />
@@ -213,14 +214,14 @@ export const ReaderChrome = memo(function ReaderChromeView({
                 {vertical ? (
                   <OptionChip
                     icon={SplitScreen}
-                    label="Khoảng cách trang"
+                    label={t('Page gap')}
                     selected={pageGap}
                     onPress={actions.onToggleGap}
                   />
                 ) : (
                   <OptionChip
                     icon={ArrowLeftRight}
-                    label="Phải sang trái"
+                    label={t('Right to left|chip')}
                     selected={horizontalAxis && rtl}
                     disabled={!horizontalAxis}
                     onPress={actions.onToggleDirection}
@@ -228,14 +229,14 @@ export const ReaderChrome = memo(function ReaderChromeView({
                 )}
                 <OptionChip
                   icon={Hand}
-                  label="Chạm để cuộn"
+                  label={t('Tap to scroll')}
                   selected={tapToScroll}
                   onPress={actions.onToggleTapToScroll}
                 />
                 {orientationLock && (
                   <OptionChip
                     icon={ORIENTATION_ICONS[orientationLock]}
-                    label={LOCK_LABEL[orientationLock]}
+                    label={t(LOCK_LABEL[orientationLock])}
                     selected={orientationLock !== 'auto'}
                     onPress={actions.onToggleOrientation}
                   />
@@ -244,12 +245,12 @@ export const ReaderChrome = memo(function ReaderChromeView({
             </Drawer>
           )}
           {section === 'auto' && (
-            <Drawer title="Tự cuộn">
+            <Drawer title={t('Auto-scroll')}>
               <AutoScrollControls playing={autoPlaying} enabled={vertical} onToggle={actions.onToggleAutoScroll} />
             </Drawer>
           )}
           {section === 'light' && (
-            <Drawer title="Độ sáng">
+            <Drawer title={t('Brightness')}>
               <BrightnessSlider color={CHROME_ACCENT} iconColor={INK.muted} />
             </Drawer>
           )}
@@ -262,7 +263,7 @@ export const ReaderChrome = memo(function ReaderChromeView({
                 size={20}
                 disabled={!hasPrev}
                 onPress={actions.onPrevChapter}
-                accessibilityLabel="Chương trước"
+                accessibilityLabel={t('Previous chapter')}
               />
               <ProgressSlider
                 store={pageStore}
@@ -277,31 +278,41 @@ export const ReaderChrome = memo(function ReaderChromeView({
                 size={20}
                 disabled={!hasNext}
                 onPress={actions.onNextChapter}
-                accessibilityLabel="Chương sau"
+                accessibilityLabel={t('Next chapter')}
               />
             </View>
           )}
 
           <View style={styles.tools}>
-            <ToolTab icon={List} label="Chương" onPress={actions.onOpenChapters} />
-            <ToolTab icon={GalleryThumbnails} label="Trang" disabled={total === 0} onPress={actions.onOpenOverview} />
+            <ToolTab icon={List} label={t('Chapters')} onPress={actions.onOpenChapters} />
+            <ToolTab
+              icon={GalleryThumbnails}
+              label={t('Pages')}
+              disabled={total === 0}
+              onPress={actions.onOpenOverview}
+            />
             <ToolTab
               icon={MODE_ICONS[viewMode]}
-              label="Cách đọc"
+              label={t('Reading mode')}
               selected={section === 'mode'}
               onPress={() => toggle('mode')}
             />
             <ToolTab
               icon={autoPlaying ? Pause : Gauge}
-              label="Tự cuộn"
+              label={t('Auto-scroll')}
               selected={section === 'auto' || autoPlaying}
               onPress={() => toggle('auto')}
             />
-            <ToolTab icon={Sun} label="Độ sáng" selected={section === 'light'} onPress={() => toggle('light')} />
+            <ToolTab
+              icon={Sun}
+              label={t('Brightness')}
+              selected={section === 'light'}
+              onPress={() => toggle('light')}
+            />
             <ToolTab
               icon={Download}
-              label={downloadStatus ? DOWNLOAD_SHORT[downloadStatus] : 'Tải về'}
-              accessibilityLabel={downloadStatus ? DOWNLOAD_LABEL[downloadStatus] : 'Tải chương này'}
+              label={downloadStatus ? t(DOWNLOAD_SHORT[downloadStatus]) : t('Download|chapter')}
+              accessibilityLabel={downloadStatus ? t(DOWNLOAD_LABEL[downloadStatus]) : t('Download this chapter')}
               selected={downloaded}
               onPress={actions.onDownload}
             />
@@ -316,7 +327,7 @@ function PageCaption({ store, total }: { store: ValueStore<number>; total: numbe
   const index = useStoreValue(store);
   return (
     <Text numberOfLines={1} style={styles.caption}>
-      Trang {Math.max(1, Math.min(total, index + 1))} / {total}
+      {t('Page {n} / {total}', { n: Math.max(1, Math.min(total, index + 1)), total })}
     </Text>
   );
 }
@@ -458,12 +469,12 @@ function AutoScrollControls({
           }}
           style={styles.flex}
         />
-        <Text style={styles.autoValue}>{preview ?? speed} px/giây</Text>
+        <Text style={styles.autoValue}>{t('{speed} px/s', { speed: preview ?? speed })}</Text>
         <Pressable
           onPress={onToggle}
           disabled={!enabled}
           accessibilityRole="button"
-          accessibilityLabel={playing ? 'Dừng tự cuộn' : 'Bắt đầu tự cuộn'}
+          accessibilityLabel={playing ? t('Stop auto-scroll') : t('Start auto-scroll')}
           android_ripple={{ color: 'rgba(0,0,0,0.15)', foreground: true }}
           style={[styles.play, !enabled && styles.disabled]}
         >
@@ -474,7 +485,7 @@ function AutoScrollControls({
           )}
         </Pressable>
       </View>
-      {!enabled && <Text style={styles.note}>Chỉ dùng được khi cuộn dọc. Đổi ở mục Cách đọc.</Text>}
+      {!enabled && <Text style={styles.note}>{t('Only works in vertical scroll. Change it under Reading mode.')}</Text>}
     </>
   );
 }
@@ -499,7 +510,7 @@ export function OrientationButton({
       icon={ORIENTATION_ICONS[lock]}
       color={lock === 'auto' ? color : CHROME_ACCENT}
       onPress={onPress}
-      accessibilityLabel={lock === 'auto' ? 'Khoá xoay màn hình' : 'Bỏ khoá xoay màn hình'}
+      accessibilityLabel={lock === 'auto' ? t('Lock screen rotation') : t('Unlock screen rotation')}
     />
   );
 }

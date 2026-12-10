@@ -7,6 +7,7 @@ import { Favicon } from '../../components/Favicon';
 import { Sheet } from '../../components/Sheet';
 import { Copy, Pencil, Plus, RotateCcw, SquarePlus, Trash2, Zap } from '../../components/icons';
 import { Button, EmptyState, ListItem, confirm, toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { displayUrl } from '../../lib/url';
 import { useBrowser, type QuickAccessItem } from '../../store/useBrowser';
 import { radius, space, useTheme } from '../../theme';
@@ -25,8 +26,8 @@ export function QuickAccessTab() {
 
   const remove = async (item: QuickAccessItem) => {
     setMenu(null);
-    const ok = await confirm('Xoá lối tắt', `Xoá “${item.title}” khỏi Truy cập nhanh?`, {
-      confirmText: 'Xoá',
+    const ok = await confirm(t('Delete shortcut'), t('Delete “{title}” from Quick access?', { title: item.title }), {
+      confirmText: t('Delete'),
       destructive: true,
     });
     if (ok) {
@@ -35,13 +36,13 @@ export function QuickAccessTab() {
   };
 
   const reset = async () => {
-    const ok = await confirm('Khôi phục lối tắt mặc định', 'Các lối tắt bạn đã thêm hoặc sửa sẽ bị thay thế.', {
-      confirmText: 'Khôi phục',
+    const ok = await confirm(t('Restore default shortcuts'), t('Shortcuts you added or edited will be replaced.'), {
+      confirmText: t('Restore'),
       destructive: true,
     });
     if (ok) {
       useBrowser.getState().resetQuickAccess();
-      toast('Đã khôi phục lối tắt mặc định');
+      toast(t('Default shortcuts restored'));
     }
   };
 
@@ -55,8 +56,8 @@ export function QuickAccessTab() {
         {!items.length && (
           <EmptyState
             icon={Zap}
-            title="Chưa có lối tắt"
-            message="Thêm trang hay mở để vào nhanh từ đây và từ trang chủ trình duyệt."
+            title={t('No shortcuts yet')}
+            message={t('Add pages you open often to reach them quickly from here and from the browser start page.')}
             style={styles.empty}
           />
         )}
@@ -68,7 +69,7 @@ export function QuickAccessTab() {
               onLongPress={() => setMenu(item)}
               accessibilityRole="button"
               accessibilityLabel={item.title}
-              accessibilityHint="Nhấn giữ để sửa hoặc xoá"
+              accessibilityHint={t('Long-press to edit or delete')}
               style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
             >
               <View style={[styles.tileIcon, { backgroundColor: c.surfaceAlt }]}>
@@ -82,19 +83,19 @@ export function QuickAccessTab() {
           <Pressable
             onPress={() => setEditing('new')}
             accessibilityRole="button"
-            accessibilityLabel="Thêm lối tắt"
+            accessibilityLabel={t('Add shortcut')}
             style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
           >
             <View style={[styles.tileIcon, styles.addTile, { borderColor: c.border }]}>
               <Plus size={26} color={c.accent} />
             </View>
             <Text numberOfLines={1} style={[styles.tileLabel, { color: c.muted }]}>
-              Thêm
+              {t('Add')}
             </Text>
           </Pressable>
         </View>
         <Button
-          title="Khôi phục mặc định"
+          title={t('Restore defaults')}
           icon={RotateCcw}
           variant="ghost"
           small
@@ -112,7 +113,7 @@ export function QuickAccessTab() {
         {menu && (
           <>
             <ListItem
-              title="Mở trong tab mới"
+              title={t('Open in new tab')}
               icon={SquarePlus}
               onPress={() => {
                 setMenu(null);
@@ -120,7 +121,7 @@ export function QuickAccessTab() {
               }}
             />
             <ListItem
-              title="Sửa"
+              title={t('Edit')}
               icon={Pencil}
               onPress={() => {
                 setMenu(null);
@@ -128,15 +129,15 @@ export function QuickAccessTab() {
               }}
             />
             <ListItem
-              title="Sao chép địa chỉ"
+              title={t('Copy address')}
               icon={Copy}
               onPress={() => {
                 Clipboard.setString(menu.url);
                 setMenu(null);
-                toast('Đã sao chép địa chỉ');
+                toast(t('Address copied'));
               }}
             />
-            <ListItem title="Xoá" icon={Trash2} destructive onPress={() => remove(menu)} />
+            <ListItem title={t('Delete')} icon={Trash2} destructive onPress={() => remove(menu)} />
           </>
         )}
       </Sheet>

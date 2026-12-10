@@ -1,11 +1,13 @@
 import type { TextStyle } from 'react-native';
 import { create } from 'zustand';
 
+import { msg } from '../../i18n';
 import { storage } from '../../lib/storage';
 import { useSettings, type NovelFont, type NovelSettings, type NovelTheme } from '../../store/useSettings';
 import { darkPalette, lightPalette } from '../../theme';
 
 export type NovelPalette = {
+  /** An English key marked with msg(): draw it with t(). */
   label: string;
   bg: string;
   text: string;
@@ -34,7 +36,7 @@ const onDark = {
 export const NOVEL_THEMES: Record<NovelThemeId, NovelPalette> = {
   white: {
     ...onLight,
-    label: 'Trắng',
+    label: msg('White'),
     base: 'light',
     bg: '#FFFFFF',
     text: '#1F2328',
@@ -44,7 +46,7 @@ export const NOVEL_THEMES: Record<NovelThemeId, NovelPalette> = {
   },
   cream: {
     ...onLight,
-    label: 'Kem',
+    label: msg('Cream'),
     base: 'sepia',
     bg: '#F8F1E3',
     text: '#4B3B2A',
@@ -54,7 +56,7 @@ export const NOVEL_THEMES: Record<NovelThemeId, NovelPalette> = {
   },
   gray: {
     ...onDark,
-    label: 'Xám tối',
+    label: msg('Dark gray'),
     base: 'dark',
     bg: '#26272B',
     text: '#D4D6DA',
@@ -64,7 +66,7 @@ export const NOVEL_THEMES: Record<NovelThemeId, NovelPalette> = {
   },
   night: {
     ...onDark,
-    label: 'Xanh đêm',
+    label: msg('Night blue'),
     base: 'dark',
     bg: '#142130',
     text: '#C9D4E0',
@@ -74,7 +76,7 @@ export const NOVEL_THEMES: Record<NovelThemeId, NovelPalette> = {
   },
   paper: {
     ...onLight,
-    label: 'Nâu giấy',
+    label: msg('Paper brown'),
     base: 'sepia',
     bg: '#E6D2AE',
     text: '#3F2F1D',
@@ -84,7 +86,7 @@ export const NOVEL_THEMES: Record<NovelThemeId, NovelPalette> = {
   },
   mint: {
     ...onLight,
-    label: 'Bạc hà',
+    label: msg('Mint'),
     base: 'light',
     bg: '#E2F3EA',
     text: '#1F3A2E',
@@ -94,7 +96,7 @@ export const NOVEL_THEMES: Record<NovelThemeId, NovelPalette> = {
   },
   amber: {
     ...onDark,
-    label: 'Đen vàng',
+    label: msg('Black and gold'),
     base: 'black',
     bg: '#000000',
     text: '#E5C77A',
@@ -135,8 +137,9 @@ export function useNovelTheme(): { id: NovelThemeId; palette: NovelPalette } {
   return { id, palette: NOVEL_THEMES[id] };
 }
 
+/** Font names stay as they are; only 'System' is translated. Draw labels with t(). */
 export const NOVEL_FONTS: readonly { value: NovelFont; label: string }[] = [
-  { value: 'system', label: 'Hệ thống' },
+  { value: 'system', label: msg('System') },
   { value: 'serif', label: 'Serif' },
   { value: 'Bellota-Regular', label: 'Bellota' },
   { value: 'Charm-Regular', label: 'Charm' },
@@ -160,15 +163,18 @@ export function novelTextStyle(settings: NovelSettings, palette: NovelPalette): 
 }
 
 export const FONT_SIZE_RANGE = { min: 12, max: 32 } as const;
+/** Labels are English keys marked with msg(): draw them with t(). */
 export const LINE_HEIGHT_PRESETS = [
-  { value: 2, lines: 2, label: 'Giãn dòng rộng' },
-  { value: 1.6, lines: 3, label: 'Giãn dòng vừa' },
-  { value: 1.3, lines: 4, label: 'Giãn dòng hẹp' },
+  { value: 2, lines: 2, label: msg('Wide line spacing') },
+  { value: 1.6, lines: 3, label: msg('Medium line spacing') },
+  { value: 1.3, lines: 4, label: msg('Narrow line spacing') },
 ] as const;
 export const LINE_HEIGHT_RANGE = { min: 1.2, max: 2.4, step: 0.1 } as const;
 export const VOICE_RANGE = { min: 0.5, max: 2, step: 0.1 } as const;
 
 export const round1 = (value: number) => Math.round(value * 10) / 10;
 
-export const SAMPLE_PARAGRAPH =
-  'Gió đêm lùa qua khe cửa, mang theo mùi mưa đầu mùa. Cô khép cuốn sách lại, nhìn ánh đèn vàng hắt lên trang giấy cũ và mỉm cười — có những câu chuyện chỉ cần đọc một lần là nhớ mãi.';
+/** The font preview, in the interface language: draw and speak it with t(). */
+export const SAMPLE_PARAGRAPH = msg(
+  "The night wind slipped through the gap in the door, bringing the smell of the season's first rain. She closed her book, watched the yellow lamplight fall across the old page and smiled: some stories only need to be read once to stay with you forever.",
+);

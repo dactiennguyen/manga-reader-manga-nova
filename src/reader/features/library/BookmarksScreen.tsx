@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import type { RootStackParamList } from '../../app/routes';
 import { Header, Screen } from '../../components/ui';
+import { t } from '../../i18n';
 import { useLibrary } from '../../store/useLibrary';
 import { LibraryChips, type BookmarkView } from './LibraryFilter';
 import { MediaBookmarksTab } from './MediaBookmarksTab';
@@ -37,7 +38,7 @@ export function BookmarksScreen() {
         <MediaBookmarksTab key={view} content={view} onViewChange={setView} />
       ) : (
         <>
-          <Header title="Thư viện" />
+          <Header title={t('Library')} />
           <LibraryChips view={view} onChange={setView} />
           {view === 'web' && <WebBookmarksTab />}
           {view === 'sites' && <MediaSitesTab />}

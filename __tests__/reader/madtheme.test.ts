@@ -232,7 +232,7 @@ describe('madtheme engine', () => {
 
     mockFetch([{ match: urlStarts('https://kali.test/'), body: '<div id="chapter-images"></div>' }]);
     await expect(madtheme.chapter(kali, 'https://kali.test/manga/x/chapter-1')).rejects.toThrow(
-      'Không tìm thấy ảnh trong chương này.',
+      'No images found in this chapter.',
     );
   });
 

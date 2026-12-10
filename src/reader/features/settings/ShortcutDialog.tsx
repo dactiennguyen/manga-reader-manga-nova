@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Dialog } from '../../components/Sheet';
 import { FieldLabel, TextField, toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { ensureScheme, getHost, looksLikeUrl } from '../../lib/url';
 import { useBrowser, type QuickAccessItem } from '../../store/useBrowser';
 
@@ -28,7 +29,7 @@ export function ShortcutDialog({
   const save = () => {
     const target = url.trim();
     if (!looksLikeUrl(target)) {
-      toast('Địa chỉ trang web không hợp lệ');
+      toast(t('Invalid web address'));
       return;
     }
     const fixed = ensureScheme(target);
@@ -46,16 +47,16 @@ export function ShortcutDialog({
     <Dialog
       visible={visible}
       onClose={onClose}
-      title={item ? 'Sửa lối tắt' : 'Thêm lối tắt'}
+      title={item ? t('Edit shortcut') : t('Add shortcut')}
       actions={[
-        { label: 'Huỷ', onPress: onClose },
-        { label: 'Lưu', variant: 'primary', onPress: save, disabled: !url.trim() },
+        { label: t('Cancel'), onPress: onClose },
+        { label: t('Save'), variant: 'primary', onPress: save, disabled: !url.trim() },
       ]}
     >
       <View>
-        <FieldLabel>Tên</FieldLabel>
-        <TextField value={title} onChangeText={setTitle} placeholder="Ví dụ: MangaDex" autoFocus={!item} />
-        <FieldLabel>Địa chỉ</FieldLabel>
+        <FieldLabel>{t('Name')}</FieldLabel>
+        <TextField value={title} onChangeText={setTitle} placeholder={t('e.g. MangaDex')} autoFocus={!item} />
+        <FieldLabel>{t('Address')}</FieldLabel>
         <TextField
           value={url}
           onChangeText={setUrl}

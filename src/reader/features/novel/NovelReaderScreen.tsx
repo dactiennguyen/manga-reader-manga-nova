@@ -25,6 +25,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAppNavigation, type RootStackParamList } from '../../app/routes';
 import { ErrorView } from '../../components/ErrorView';
 import { LoadingView, toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { sameUrl } from '../../lib/url';
 import { mangaKey } from '../../sources';
 import type { Chapter } from '../../sources/types';
@@ -69,10 +70,10 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 10 };
 const MOMENTUM_FALLBACK_MS = 1500;
 const TOP_CHROME = 108;
 const HELP_TIPS = [
-  'Chạm vùng giữa để hiện hoặc ẩn thanh điều khiển.',
-  'Chạm phần trên/dưới để cuộn lên/xuống gần một màn (bật/tắt bằng biểu tượng bàn tay).',
-  'Thanh bên phải: danh sách chương, tự cuộn (↕) và đọc to.',
-  'Panel dưới: kéo tới đoạn, độ sáng, cỡ chữ, phông, giãn dòng và màu nền.',
+  msg('Tap the middle to show or hide the controls.'),
+  msg('Tap the top or bottom part to scroll up or down by about one screen (switch it with the hand icon).'),
+  msg('Right bar: chapter list, auto-scroll (↕) and read aloud.'),
+  msg('Bottom panel: drag to a paragraph, brightness, text size, font, line spacing and background.'),
 ];
 
 const paragraphKey = (_: string, index: number) => String(index);
@@ -146,7 +147,7 @@ export function NovelReaderScreen() {
   const cover = detail?.cover ?? known.cover;
   const bookmarkTarget = useBookmarkTarget(key, src, mangaUrl, detail, mangaTitle, cover);
   const bookmarked = useIsBookmarked(key);
-  const chapterName = current?.name ?? content?.title ?? 'Chương đang đọc';
+  const chapterName = current?.name ?? content?.title ?? t('Current chapter');
 
   useEffect(() => {
     if (content?.kind === 'images') {
@@ -231,7 +232,7 @@ export function NovelReaderScreen() {
   const handleTtsChapterEnd = useCallback(() => {
     const upcoming = live.current.next;
     if (!upcoming) {
-      toast('Đã đọc hết chương mới nhất.');
+      toast(t('You have finished the latest chapter.'));
       return false;
     }
     ttsContinue.current = true;
@@ -556,14 +557,14 @@ export function NovelReaderScreen() {
         if (live.current.bookmarkReady) {
           setSheet('bookmark');
         } else {
-          toast('Đang tải thông tin truyện, thử lại sau giây lát');
+          toast(t('Loading story details, try again in a moment'));
         }
       },
       onOpenFonts: () => setSheet('fonts'),
       onToggleTapToScroll: () => {
         const { tapToScroll, set } = useReaderSettings.getState();
         set({ tapToScroll: !tapToScroll });
-        toast(tapToScroll ? 'Đã tắt chạm để cuộn' : 'Đã bật chạm để cuộn');
+        toast(tapToScroll ? t('Tap to scroll off') : t('Tap to scroll on'));
       },
       onToggleAutoScroll: () => {
         if (!live.current.autoScrolling) {
@@ -672,7 +673,7 @@ export function NovelReaderScreen() {
       </View>
     );
   } else if (!ready) {
-    body = <LoadingView label="Đang tải chương…" />;
+    body = <LoadingView label={t('Loading chapter…')} />;
   } else {
     body = (
       <FlatList
@@ -755,7 +756,7 @@ export function NovelReaderScreen() {
         tapToScroll={reader.tapToScroll}
         zone="topBottom"
         rtl={false}
-        tips={HELP_TIPS}
+        tips={HELP_TIPS.map(tip => t(tip))}
       />
       {src && (
         <ReaderMenuSheet
@@ -771,7 +772,7 @@ export function NovelReaderScreen() {
           }}
           chapter={current ?? { url: chapterUrl, name: chapterName }}
           onOpenManga={openManga}
-          settings={{ label: 'Cài đặt đọc', onPress: openSettings }}
+          settings={{ label: t('Reading settings'), onPress: openSettings }}
           onHelp={() => setSheet('help')}
         />
       )}

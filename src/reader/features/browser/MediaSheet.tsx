@@ -1,6 +1,7 @@
 import { Sheet } from '../../components/Sheet';
 import { Film, Music } from '../../components/icons';
 import { ListItem, toast } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { displayUrl } from '../../lib/url';
 import { fileNameFromUrl, startFileDownload } from '../downloads/fileDownloader';
@@ -13,9 +14,9 @@ export function MediaSheet({ found, onClose }: { found: MediaFound | null; onClo
     onClose();
     try {
       await startFileDownload(item.url, { pageUrl: found?.pageUrl, kind: item.kind });
-      toast('Đang tải — xem trong Tải xuống › Tệp & media');
+      toast(t('Downloading. See Downloads › Files & media'));
     } catch (error) {
-      toast(`Không tải được: ${errorMessage(error)}`);
+      toast(t("Couldn't download: {error}", { error: errorMessage(error) }));
     }
   };
 
@@ -23,8 +24,8 @@ export function MediaSheet({ found, onClose }: { found: MediaFound | null; onClo
     <Sheet
       visible={!!found}
       onClose={onClose}
-      title="Tải video trên trang"
-      subtitle={found ? `Tìm thấy ${found.items.length} tệp media` : undefined}
+      title={t('Download videos on the page')}
+      subtitle={found ? tn(found.items.length, 'Found {count} media file', 'Found {count} media files') : undefined}
     >
       {found?.items.map(item => (
         <ListItem

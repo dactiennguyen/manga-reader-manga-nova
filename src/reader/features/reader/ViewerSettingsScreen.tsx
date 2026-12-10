@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { Eraser, RotateCcw } from '../../components/icons';
 import { Button, confirm, Header, ListItem, Screen, Section, toast } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import {
   DEFAULT_READER_SETTINGS,
   useReaderSettings,
@@ -25,48 +26,56 @@ export function ViewerSettingsScreen() {
   const setViewerPrefs = useReaderSettings(state => state.setViewerPrefs);
 
   const reset = async () => {
-    const ok = await confirm('Đặt lại cài đặt trình xem?', 'Mọi tuỳ chọn trên màn này sẽ về mặc định.', {
-      confirmText: 'Đặt lại',
+    const ok = await confirm(t('Reset viewer settings?'), t('Every option on this screen goes back to its default.'), {
+      confirmText: t('Reset'),
       destructive: true,
     });
     if (ok) {
       useReaderSettings.getState().set(defaultsWithoutOverrides());
-      toast('Đã đặt lại cài đặt trình xem');
+      toast(t('Viewer settings reset'));
     }
   };
 
   const clearOverrides = async () => {
     const ok = await confirm(
-      'Xoá cài đặt riêng?',
-      `${overrideKeys.length} truyện đang dùng chế độ xem riêng sẽ quay về dùng cài đặt chung.`,
-      { confirmText: 'Xoá', destructive: true },
+      t('Clear per-story settings?'),
+      tn(
+        overrideKeys.length,
+        '{count} story using its own view settings will go back to the shared settings.',
+        '{count} stories using their own view settings will go back to the shared settings.',
+      ),
+      { confirmText: t('Clear'), destructive: true },
     );
     if (ok) {
       const { clearOverride } = useReaderSettings.getState();
       overrideKeys.forEach(clearOverride);
-      toast('Đã xoá cài đặt riêng của các truyện');
+      toast(t('Per-story settings cleared'));
     }
   };
 
   return (
     <Screen>
-      <Header title="Cài đặt trình xem" />
+      <Header title={t('Viewer settings')} />
       <ScrollView contentContainerStyle={styles.content}>
         <ViewerSettingsForm prefs={prefs} onPrefsChange={setViewerPrefs} />
         {overrideKeys.length > 0 && (
           <Section
-            title="Cài đặt riêng"
-            footer="Tạo khi bỏ chọn “Áp dụng cho mọi truyện” trong cài đặt trình xem lúc đang đọc."
+            title={t('Per-story settings')}
+            footer={t('Created when you untick “Apply to all stories” in the viewer settings while reading.')}
           >
             <ListItem
               icon={Eraser}
-              title={`Xoá cài đặt riêng của ${overrideKeys.length} truyện`}
+              title={tn(
+                overrideKeys.length,
+                'Clear per-story settings of {count} story',
+                'Clear per-story settings of {count} stories',
+              )}
               onPress={clearOverrides}
             />
           </Section>
         )}
         <Button
-          title="Đặt lại mặc định"
+          title={t('Reset to defaults')}
           icon={RotateCcw}
           variant="secondary"
           onPress={reset}

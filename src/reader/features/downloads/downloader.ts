@@ -10,6 +10,7 @@ import {
   writeFile,
 } from '@dr.pogodin/react-native-fs';
 
+import { t } from '../../i18n';
 import { hashString } from '../../lib/id';
 import { errorMessage, getUserAgent } from '../../lib/http';
 import { getEngine } from '../../sources';
@@ -49,7 +50,7 @@ async function downloadTask(task: DownloadTask): Promise<void> {
   const { update } = useDownloads.getState();
   const source = getSource(task.sourceId);
   if (!source) {
-    update(task.id, { status: 'error', error: 'Nguồn của truyện này đã bị xoá.' });
+    update(task.id, { status: 'error', error: t("This story's source was removed.") });
     return;
   }
   const dir = chapterDir(task);
@@ -102,7 +103,7 @@ async function downloadTask(task: DownloadTask): Promise<void> {
           });
           if (result.statusCode >= 400) {
             await unlink(file).catch(() => {});
-            throw new Error(`Ảnh trả lỗi ${result.statusCode}`);
+            throw new Error(t('Image returned error {code}', { code: result.statusCode }));
           }
           if (isCancelled(task.id)) {
             await unlink(file).catch(() => {});
@@ -135,7 +136,7 @@ async function downloadTask(task: DownloadTask): Promise<void> {
 
 function nextQueued(): DownloadTask | undefined {
   return Object.values(useDownloads.getState().tasks)
-    .filter(t => t.status === 'queued')
+    .filter(task => task.status === 'queued')
     .sort((a, b) => a.createdAt - b.createdAt)[0];
 }
 
@@ -171,7 +172,7 @@ export function startDownloader(): void {
         jobs.forEach(jobId => stopDownload(jobId));
       }
     }
-    if (Object.values(state.tasks).some(t => t.status === 'queued')) {
+    if (Object.values(state.tasks).some(task => task.status === 'queued')) {
       pump();
     }
   });
@@ -186,9 +187,9 @@ export async function deleteTaskFiles(task: Pick<DownloadTask, 'mangaKey' | 'id'
 }
 
 export async function removeDownloads(tasks: DownloadTask[], deleteFiles: boolean): Promise<void> {
-  useDownloads.getState().remove(tasks.map(t => t.id));
+  useDownloads.getState().remove(tasks.map(task => task.id));
   if (deleteFiles) {
-    await Promise.all(tasks.map(t => deleteTaskFiles(t).catch(() => {})));
+    await Promise.all(tasks.map(task => deleteTaskFiles(task).catch(() => {})));
   }
 }
 

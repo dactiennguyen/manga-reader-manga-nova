@@ -1,7 +1,7 @@
 {
   "uid": "madtheme",
   "label": "MadTheme",
-  "desc": "Site dùng theme MadTheme của họ MangaBuddy. Phần lớn site cũ của họ này đã đóng; site còn chạy theme này thì thêm bằng domain.",
+  "desc": "Sites on the MadTheme theme of the MangaBuddy family. Most of the family's old sites have closed; add any site still on this theme by its domain.",
   "version": 2,
   "sdk": 1,
   "type": "catalog",
@@ -12,19 +12,19 @@
   "sorts": [
     {
       "id": "latest",
-      "label": "Mới cập nhật"
+      "label": "Latest"
     },
     {
       "id": "popular",
-      "label": "Phổ biến"
+      "label": "Popular"
     },
     {
       "id": "new",
-      "label": "Truyện mới"
+      "label": "New"
     },
     {
       "id": "rating",
-      "label": "Đánh giá"
+      "label": "Rating"
     },
     {
       "id": "az",

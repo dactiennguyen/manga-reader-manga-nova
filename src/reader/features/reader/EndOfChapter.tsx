@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BookOpen, ChevronLeft, ChevronRight, X, type LucideIcon } from '../../components/icons';
 import { Button } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import type { Chapter } from '../../sources/types';
 import { font, radius, space } from '../../theme';
 
@@ -74,7 +75,7 @@ export function EndOfChapter({ chapterName, next, prev, delay, active, tone, onN
 
   return (
     <View style={styles.root}>
-      <Text style={[font.overline, mutedColor]}>Hết chương</Text>
+      <Text style={[font.overline, mutedColor]}>{t('End of chapter')}</Text>
       <Text style={[font.heading, styles.center, textColor]} numberOfLines={2}>
         {chapterName}
       </Text>
@@ -82,28 +83,34 @@ export function EndOfChapter({ chapterName, next, prev, delay, active, tone, onN
       {next ? (
         <>
           <View style={styles.nextInfo}>
-            <Text style={[font.caption, mutedColor]}>Chương tiếp theo</Text>
+            <Text style={[font.caption, mutedColor]}>{t('Up next')}</Text>
             <Text style={[font.body, styles.bold, styles.center, textColor]} numberOfLines={2}>
               {next.name}
             </Text>
           </View>
           <View style={styles.actions}>
-            {prev && onPrev && <ToneButton title="Chương trước" icon={ChevronLeft} tone={tone} onPress={onPrev} />}
-            <Button title="Chương sau" icon={ChevronRight} variant="secondary" onPress={onNext} />
+            {prev && onPrev && (
+              <ToneButton title={t('Previous chapter')} icon={ChevronLeft} tone={tone} onPress={onPrev} />
+            )}
+            <Button title={t('Next chapter')} icon={ChevronRight} variant="secondary" onPress={onNext} />
           </View>
           {counting && (
             <View style={styles.countdown}>
-              <Text style={[font.caption, mutedColor]}>Tự chuyển sau {remaining} giây</Text>
-              <ToneButton title="Huỷ" icon={X} tone={tone} onPress={() => setCancelled(true)} />
+              <Text style={[font.caption, mutedColor]}>
+                {tn(remaining, 'Moving on in {count} second', 'Moving on in {count} seconds')}
+              </Text>
+              <ToneButton title={t('Cancel')} icon={X} tone={tone} onPress={() => setCancelled(true)} />
             </View>
           )}
         </>
       ) : (
         <>
-          <Text style={[font.body, styles.center, mutedColor]}>Đã là chương mới nhất.</Text>
+          <Text style={[font.body, styles.center, mutedColor]}>{t('This is the latest chapter.')}</Text>
           <View style={styles.actions}>
-            {prev && onPrev && <ToneButton title="Chương trước" icon={ChevronLeft} tone={tone} onPress={onPrev} />}
-            <Button title="Về trang truyện" icon={BookOpen} variant="secondary" onPress={onOpenManga} />
+            {prev && onPrev && (
+              <ToneButton title={t('Previous chapter')} icon={ChevronLeft} tone={tone} onPress={onPrev} />
+            )}
+            <Button title={t('Back to story page')} icon={BookOpen} variant="secondary" onPress={onOpenManga} />
           </View>
         </>
       )}

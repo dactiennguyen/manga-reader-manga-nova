@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { t } from '../i18n';
 import { readJSON, storage, writeJSON } from '../lib/storage';
 import type { Engine } from '../sources/types';
 import { BUILTIN_ADDONS } from './builtin.generated';
@@ -66,7 +67,7 @@ export function evaluateAddon(pkg: AddonPackage): AddonModule {
   const mod = factory(sdk);
   for (const name of ['getURL', 'fetch', 'run', 'get', 'match'] as const) {
     if (typeof mod?.[name] !== 'function') {
-      throw new Error(`Addon ${pkg.info.uid} thiếu hàm ${name}().`);
+      throw new Error(t('Addon {name} is missing the {fn}() function.', { name: pkg.info.uid, fn: name }));
     }
   }
   return mod as AddonModule;
@@ -101,7 +102,7 @@ export function addonEngineFor(uid: string): Engine | undefined {
       throw error;
     }
     if (__DEV__) {
-      console.warn(`Addon ${uid} bản cập nhật lỗi, dùng bản có sẵn:`, error);
+      console.warn(`Addon ${uid}: the update is broken, using the built-in version:`, error);
     }
     broken.add(uid);
     entries = null;
@@ -120,7 +121,7 @@ function invalidate(): void {
 
 export function installAddon(pkg: AddonPackage): void {
   if (!isCompatible(pkg.info)) {
-    throw new Error(`Addon ${pkg.info.label} cần bản app mới hơn.`);
+    throw new Error(t('Addon {name} needs a newer version of the app.', { name: pkg.info.label }));
   }
   evaluateAddon(pkg);
   writeJSON(PACKAGE_KEY(pkg.info.uid), pkg);

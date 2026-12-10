@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CircleAlert, Download, FileUp, Upload } from '../../components/icons';
 import { Button, Checkbox, Header, Screen, Section, confirm, toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { formatDate, formatTime } from '../../lib/time';
 import { font, radius, space, useTheme } from '../../theme';
@@ -17,15 +18,15 @@ import {
 } from './backup';
 
 const BACKED_UP = [
-  'Truyện đã bookmark, nhóm bookmark và tiến độ đọc',
-  'Lịch sử đọc truyện, lịch sử duyệt web và lịch sử tìm kiếm',
-  'Site truyện bạn đã thêm vào addon',
-  'Trang web đã đánh dấu và lối tắt truy cập nhanh',
-  'Cài đặt app, cài đặt trình xem và đọc tiểu thuyết',
-  'Thống kê đọc và chuỗi ngày đọc',
+  msg('Bookmarked stories, bookmark groups and reading progress'),
+  msg('Reading history, browsing history and search history'),
+  msg('Story sites you added to addons'),
+  msg('Bookmarked web pages and quick access shortcuts'),
+  msg('App settings, viewer settings and novel reading settings'),
+  msg('Reading stats and reading streak'),
 ];
 
-const NOT_BACKED_UP = 'Không gồm: tab đang mở, chương đã tải và trang web đã lưu offline.';
+const NOT_BACKED_UP = msg('Not included: open tabs, downloaded chapters and pages saved offline.');
 
 export function BackupRestoreScreen() {
   const { c } = useTheme();
@@ -44,10 +45,10 @@ export function BackupRestoreScreen() {
     setExporting(true);
     try {
       if (await exportBackupFile()) {
-        toast('Đã sao lưu dữ liệu');
+        toast(t('Data backed up'));
       }
     } catch (e) {
-      toast(`Sao lưu thất bại: ${errorMessage(e)}`);
+      toast(t('Backup failed: {error}', { error: errorMessage(e) }));
     } finally {
       setExporting(false);
     }
@@ -76,9 +77,11 @@ export function BackupRestoreScreen() {
     }
     if (options.clearExisting) {
       const ok = await confirm(
-        'Xoá dữ liệu hiện có?',
-        'Bookmark, lịch sử, tiến độ đọc, site đã thêm và lối tắt hiện tại sẽ bị thay bằng dữ liệu trong bản sao lưu.',
-        { confirmText: 'Xoá và khôi phục', destructive: true },
+        t('Delete existing data?'),
+        t(
+          'Your current bookmarks, history, reading progress, added sites and shortcuts will be replaced by the data in the backup.',
+        ),
+        { confirmText: t('Delete and restore'), destructive: true },
       );
       if (!ok) {
         return;
@@ -88,7 +91,7 @@ export function BackupRestoreScreen() {
     try {
       applyBackup(pending.data, options);
       setPending(null);
-      toast('Khôi phục dữ liệu thành công');
+      toast(t('Data restored'));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -102,32 +105,33 @@ export function BackupRestoreScreen() {
 
   return (
     <Screen>
-      <Header title="Sao lưu & khôi phục" />
+      <Header title={t('Backup & restore')} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Section title="Sao lưu dữ liệu" footer={NOT_BACKED_UP}>
+        <Section title={t('Back up data')} footer={t(NOT_BACKED_UP)}>
           <View style={styles.card}>
-            <Text style={[font.label, { color: c.text }]}>Những gì được sao lưu?</Text>
+            <Text style={[font.label, { color: c.text }]}>{t('What gets backed up?')}</Text>
             {BACKED_UP.map(item => (
               <View key={item} style={styles.bullet}>
                 <View style={[styles.dot, { backgroundColor: c.accent }]} />
-                <Text style={[font.body, styles.flex, { color: c.textSecondary }]}>{item}</Text>
+                <Text style={[font.body, styles.flex, { color: c.textSecondary }]}>{t(item)}</Text>
               </View>
             ))}
             <Text style={[font.caption, { color: c.muted }]}>
-              Dữ liệu được xuất thành một file JSON. Bạn chọn nơi lưu (bộ nhớ máy, Google Drive…) ở bước
-              tiếp theo.
+              {t(
+                'Your data is exported as a JSON file. You choose where to save it (device storage, Google Drive…) in the next step.',
+              )}
             </Text>
-            <Button title="Tạo file sao lưu" icon={Download} loading={exporting} onPress={backup} />
+            <Button title={t('Create backup file')} icon={Download} loading={exporting} onPress={backup} />
           </View>
         </Section>
 
-        <Section title="Khôi phục dữ liệu">
+        <Section title={t('Restore data')}>
           <View style={styles.card}>
             <Text style={[font.body, { color: c.textSecondary }]}>
-              Chọn file sao lưu (.json) đã tạo từ app này để nhập lại dữ liệu.
+              {t('Choose a backup file (.json) made by this app to bring your data back.')}
             </Text>
             <Button
-              title={pending ? 'Chọn file khác' : 'Chọn file sao lưu'}
+              title={pending ? t('Choose another file') : t('Choose backup file')}
               icon={FileUp}
               variant={pending ? 'secondary' : 'primary'}
               loading={picking}
@@ -143,61 +147,66 @@ export function BackupRestoreScreen() {
         </Section>
 
         {pending && summary && (
-          <Section title="Nội dung bản sao lưu">
+          <Section title={t('Backup contents')}>
             <View style={styles.card}>
               <Text style={[font.label, { color: c.text }]} numberOfLines={1}>
                 {pending.fileName}
               </Text>
               {summary.createdAt > 0 && (
                 <Text style={[font.caption, { color: c.muted }]}>
-                  Tạo lúc {formatTime(summary.createdAt)}, {formatDate(summary.createdAt, true)}
+                  {t('Created at {time}, {date}', {
+                    time: formatTime(summary.createdAt),
+                    date: formatDate(summary.createdAt, true),
+                  })}
                 </Text>
               )}
               <View style={styles.grid}>
-                <SummaryItem label="Bookmark" value={summary.bookmarks} />
-                <SummaryItem label="Nhóm" value={summary.groups} />
-                <SummaryItem label="Tiến độ đọc" value={summary.progress} />
-                <SummaryItem label="Lịch sử đọc" value={summary.reading} />
-                <SummaryItem label="Lịch sử web" value={summary.web} />
-                <SummaryItem label="Tìm kiếm" value={summary.searches} />
-                <SummaryItem label="Site đã thêm" value={summary.sources} />
-                <SummaryItem label="Trang đánh dấu" value={summary.webBookmarks} />
-                <SummaryItem label="Lối tắt" value={summary.quickAccess} />
+                <SummaryItem label={t('Bookmarks')} value={summary.bookmarks} />
+                <SummaryItem label={t('Groups')} value={summary.groups} />
+                <SummaryItem label={t('Reading progress')} value={summary.progress} />
+                <SummaryItem label={t('Reading history')} value={summary.reading} />
+                <SummaryItem label={t('Web history')} value={summary.web} />
+                <SummaryItem label={t('Searches')} value={summary.searches} />
+                <SummaryItem label={t('Added sites')} value={summary.sources} />
+                <SummaryItem label={t('Bookmarked pages')} value={summary.webBookmarks} />
+                <SummaryItem label={t('Shortcuts')} value={summary.quickAccess} />
               </View>
               <Text style={[font.caption, { color: c.muted }]}>
-                {summary.hasSettings ? 'Có cài đặt app' : 'Không có cài đặt app'} ·{' '}
-                {summary.hasStats ? 'có thống kê đọc' : 'không có thống kê đọc'}
+                {summary.hasSettings ? t('Has app settings') : t('No app settings')} ·{' '}
+                {summary.hasStats ? t('has reading stats') : t('no reading stats')}
               </Text>
 
               <View style={[styles.divider, { backgroundColor: c.border }]} />
               <Checkbox
                 checked={options.clearExisting}
                 onChange={toggle('clearExisting')}
-                label="Xoá dữ liệu hiện có trước khi khôi phục"
+                label={t('Delete existing data before restoring')}
               />
               <Checkbox
                 checked={options.overwriteSettings}
                 onChange={toggle('overwriteSettings')}
-                label="Ghi đè cài đặt hiện tại"
+                label={t('Overwrite current settings')}
               />
               <Checkbox
                 checked={options.overwriteStats}
                 onChange={toggle('overwriteStats')}
-                label="Ghi đè thống kê đọc"
+                label={t('Overwrite reading stats')}
               />
               <Text style={[font.caption, { color: c.muted }]}>
                 {options.clearExisting
-                  ? 'Bookmark, lịch sử và tiến độ đọc trên máy sẽ được thay hoàn toàn.'
-                  : 'Dữ liệu sẽ được gộp: mục đã có trên máy được giữ, mục mới từ bản sao lưu được thêm vào.'}{' '}
+                  ? t('Bookmarks, history and reading progress on this device will be fully replaced.')
+                  : t(
+                      'Data will be merged: items already on this device are kept, new items from the backup are added.',
+                    )}{' '}
                 {options.overwriteStats
-                  ? 'Thống kê đọc sẽ lấy theo bản sao lưu.'
-                  : 'Thống kê đọc lấy giá trị lớn hơn theo từng ngày.'}
+                  ? t('Reading stats will be taken from the backup.')
+                  : t('Reading stats keep the larger value for each day.')}
               </Text>
 
               <View style={styles.actions}>
-                <Button title="Huỷ" variant="secondary" onPress={() => setPending(null)} style={styles.flex} />
+                <Button title={t('Cancel')} variant="secondary" onPress={() => setPending(null)} style={styles.flex} />
                 <Button
-                  title="Khôi phục"
+                  title={t('Restore')}
                   icon={Upload}
                   loading={restoring}
                   onPress={restore}

@@ -3,6 +3,7 @@ import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from
 
 import { Puzzle } from '../../components/icons';
 import { Button, Checkbox } from '../../components/ui';
+import { t } from '../../i18n';
 import { font, radius, space, useTheme } from '../../theme';
 
 const CARD_MAX_WIDTH = 420;
@@ -35,7 +36,7 @@ export function AddonPrompt({
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel="Đóng" />
+      <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel={t('Close')} />
       <Animated.View
         accessibilityRole="alert"
         style={[styles.wrap, { width: cardWidth, opacity: appear, transform: [{ translateY }] }]}
@@ -50,11 +51,13 @@ export function AddonPrompt({
               {title}
             </Text>
           </View>
-          <Text style={[font.body, { color: c.textSecondary }]}>Trang này được addon hỗ trợ, chạy addon?</Text>
-          <Checkbox checked={autoNext} onChange={setAutoNext} label="Tự chạy addon lần sau" />
+          <Text style={[font.body, { color: c.textSecondary }]}>
+            {t('An addon supports this site. Run the addon?')}
+          </Text>
+          <Checkbox checked={autoNext} onChange={setAutoNext} label={t('Run the addon automatically next time')} />
           <View style={styles.actions}>
-            <Button title="Huỷ" variant="ghost" small onPress={onCancel} />
-            <Button title="Chạy addon" small onPress={() => onRun(autoNext)} />
+            <Button title={t('Cancel')} variant="ghost" small onPress={onCancel} />
+            <Button title={t('Run addon')} small onPress={() => onRun(autoNext)} />
           </View>
         </View>
       </Animated.View>

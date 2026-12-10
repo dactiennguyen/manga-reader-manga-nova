@@ -5,6 +5,9 @@ import { persistStorage } from '../lib/storage';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+/** The interface language. English unless the user picks another one in Settings. */
+export type LanguageChoice = 'system' | 'en' | 'vi';
+
 export type SearchEngineId = 'google' | 'bing' | 'duckduckgo' | 'yahoo' | 'yandex';
 
 export type SearchCategory = 'web' | 'manga';
@@ -52,6 +55,7 @@ export type NovelSettings = {
 
 export type AppSettings = {
   themeMode: ThemeMode;
+  language: LanguageChoice;
   searchEngine: SearchEngineId;
   searchCategory: SearchCategory;
   safeSearch: SafeSearch;
@@ -108,6 +112,7 @@ export const DEFAULT_NOVEL_SETTINGS: NovelSettings = {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   themeMode: 'system',
+  language: 'en',
   searchEngine: 'google',
   searchCategory: 'web',
   safeSearch: 'strict',

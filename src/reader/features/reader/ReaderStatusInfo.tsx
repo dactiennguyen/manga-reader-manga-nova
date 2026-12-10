@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Battery, BatteryCharging, BatteryFull, BatteryLow, ChevronLeft, ChevronRight } from '../../components/icons';
+import { t } from '../../i18n';
 import { getBatteryState, type BatteryState } from '../../lib/screen';
 import { space } from '../../theme';
 import { useStoreValue, type ValueStore } from './valueStore';
@@ -79,7 +80,7 @@ export const ReaderStatusInfo = memo(function ReaderStatusInfoView({
         onPress={() => setCollapsed(false)}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel="Hiện dòng trạng thái"
+        accessibilityLabel={t('Show status line')}
         style={[styles.pill, styles.collapsed, { bottom }]}
       >
         <ChevronLeft size={16} color={TEXT} />
@@ -93,7 +94,7 @@ export const ReaderStatusInfo = memo(function ReaderStatusInfoView({
         onPress={() => setCollapsed(true)}
         hitSlop={10}
         accessibilityRole="button"
-        accessibilityLabel="Thu gọn dòng trạng thái"
+        accessibilityLabel={t('Collapse status line')}
       >
         <ChevronRight size={14} color={MUTED} />
       </Pressable>

@@ -14,6 +14,7 @@ import {
   Type,
 } from '../../components/icons';
 import { Divider, ListItem, toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { displayUrl } from '../../lib/url';
 import { useBrowser } from '../../store/useBrowser';
@@ -47,7 +48,7 @@ export function LinkMenu({
   const openTab = (url: string, background = false) => {
     useBrowser.getState().newTab(url, { incognito, background });
     if (background) {
-      toast('Đã mở ở tab nền');
+      toast(t('Opened in a background tab'));
     }
   };
 
@@ -63,31 +64,37 @@ export function LinkMenu({
   const download = async (url: string, image: boolean) => {
     try {
       await startFileDownload(url, { pageUrl, kind: image ? 'image' : undefined });
-      toast(image ? 'Đang tải ảnh — xem trong Tải xuống › Tệp & media' : 'Đang tải — xem trong Tải xuống › Tệp & media');
+      toast(
+        image ? t('Downloading image. See Downloads › Files & media') : t('Downloading. See Downloads › Files & media'),
+      );
     } catch (error) {
-      toast(`Không tải được: ${errorMessage(error)}`);
+      toast(t("Couldn't download: {error}", { error: errorMessage(error) }));
     }
   };
 
-  const title = href ? target?.text || displayUrl(href) : 'Ảnh';
+  const title = href ? target?.text || displayUrl(href) : t('Image');
   const subtitle = href ? displayUrl(href) : isDataImage ? undefined : displayUrl(src);
 
   return (
     <Sheet visible={!!target} onClose={onClose} title={title} subtitle={subtitle}>
       {!!href && (
         <>
-          <ListItem icon={ExternalLink} title="Mở link trong tab mới" onPress={run(() => openTab(href))} />
-          <ListItem icon={Layers} title="Mở link ở tab nền" onPress={run(() => openTab(href, true))} />
+          <ListItem icon={ExternalLink} title={t('Open link in new tab')} onPress={run(() => openTab(href))} />
+          <ListItem icon={Layers} title={t('Open link in background tab')} onPress={run(() => openTab(href, true))} />
           {isWeb && onPreview && (
-            <ListItem icon={ScanEye} title="Xem trước trang" onPress={run(() => onPreview(href))} />
+            <ListItem icon={ScanEye} title={t('Preview page')} onPress={run(() => onPreview(href))} />
           )}
-          <ListItem icon={Copy} title="Sao chép địa chỉ link" onPress={run(() => copy(href, 'Đã sao chép link'))} />
+          <ListItem icon={Copy} title={t('Copy link address')} onPress={run(() => copy(href, t('Link copied')))} />
           {!!target?.text && (
-            <ListItem icon={Type} title="Sao chép chữ của link" onPress={run(() => copy(target.text, 'Đã sao chép chữ'))} />
+            <ListItem
+              icon={Type}
+              title={t('Copy link text')}
+              onPress={run(() => copy(target.text, t('Text copied')))}
+            />
           )}
-          <ListItem icon={Share2} title="Chia sẻ link" onPress={run(() => share(href))} />
+          <ListItem icon={Share2} title={t('Share link')} onPress={run(() => share(href))} />
           {isWeb && (
-            <ListItem icon={File} title="Tải tệp của link" onPress={run(() => download(href, false))} />
+            <ListItem icon={File} title={t('Download linked file')} onPress={run(() => download(href, false))} />
           )}
         </>
       )}
@@ -96,12 +103,16 @@ export function LinkMenu({
         <>
           {!isDataImage && (
             <>
-              <ListItem icon={ImageIcon} title="Mở ảnh trong tab mới" onPress={run(() => openTab(src))} />
-              <ListItem icon={Copy} title="Sao chép link ảnh" onPress={run(() => copy(src, 'Đã sao chép link ảnh'))} />
-              <ListItem icon={Share2} title="Chia sẻ ảnh (link)" onPress={run(() => share(src))} />
+              <ListItem icon={ImageIcon} title={t('Open image in new tab')} onPress={run(() => openTab(src))} />
+              <ListItem
+                icon={Copy}
+                title={t('Copy image link')}
+                onPress={run(() => copy(src, t('Image link copied')))}
+              />
+              <ListItem icon={Share2} title={t('Share image (link)')} onPress={run(() => share(src))} />
             </>
           )}
-          <ListItem icon={Download} title="Tải ảnh" onPress={run(() => download(src, true))} />
+          <ListItem icon={Download} title={t('Download image')} onPress={run(() => download(src, true))} />
         </>
       )}
     </Sheet>

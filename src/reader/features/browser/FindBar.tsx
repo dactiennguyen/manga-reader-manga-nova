@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react
 
 import { ChevronDown, ChevronUp, Search, X } from '../../components/icons';
 import { IconButton } from '../../components/ui';
+import { t } from '../../i18n';
 import { radius, space, useTheme } from '../../theme';
 
 export type FindResult = { count: number; index: number };
@@ -43,7 +44,7 @@ export function FindBar({
           ref={inputRef}
           value={text}
           onChangeText={setText}
-          placeholder="Tìm trong trang…"
+          placeholder={t('Find in page…')}
           placeholderTextColor={c.muted}
           selectionColor={c.accent}
           returnKeyType="search"
@@ -57,9 +58,19 @@ export function FindBar({
           <Text style={[styles.counter, { color: hasQuery && !result.count ? c.danger : c.muted }]}>{counter}</Text>
         )}
       </View>
-      <IconButton icon={ChevronUp} disabled={!result.count} onPress={() => onStep(-1)} accessibilityLabel="Kết quả trước" />
-      <IconButton icon={ChevronDown} disabled={!result.count} onPress={() => onStep(1)} accessibilityLabel="Kết quả sau" />
-      <IconButton icon={X} onPress={onClose} accessibilityLabel="Đóng tìm trong trang" />
+      <IconButton
+        icon={ChevronUp}
+        disabled={!result.count}
+        onPress={() => onStep(-1)}
+        accessibilityLabel={t('Previous match')}
+      />
+      <IconButton
+        icon={ChevronDown}
+        disabled={!result.count}
+        onPress={() => onStep(1)}
+        accessibilityLabel={t('Next match')}
+      />
+      <IconButton icon={X} onPress={onClose} accessibilityLabel={t('Close find in page')} />
     </View>
   );
 }

@@ -30,6 +30,7 @@ import { PreviewSheet } from '../../components/PreviewSheet';
 import { BookOpen, CirclePlay, Lock, SearchX } from '../../components/icons';
 import { SkeletonRows } from '../../components/motion';
 import { EmptyState, Fab, Header, Screen, toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { getEngine, mangaKey } from '../../sources';
 import type { Chapter, Genre, MangaItem, SourceConfig } from '../../sources/types';
 import { getProgress, useProgress } from '../../store/progress';
@@ -58,8 +59,8 @@ type Row = { type: 'chapter'; chapter: Chapter; index: number } | { type: 'simil
 type Tab = 'info' | 'chapters';
 
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'info', label: 'Mô tả' },
-  { key: 'chapters', label: 'Chương' },
+  { key: 'info', label: msg('Description') },
+  { key: 'chapters', label: msg('Chapters') },
 ];
 
 const NO_CHAPTERS: Chapter[] = [];
@@ -81,12 +82,12 @@ export function MangaDetailScreen() {
   if (!source) {
     return (
       <Screen>
-        <Header title={route.params.title ?? 'Chi tiết truyện'} />
+        <Header title={route.params.title ?? t('Story details')} />
         <EmptyState
           icon={SearchX}
-          title="Không tìm thấy nguồn"
-          message="Nguồn của truyện này đã bị xoá. Thêm lại site để tiếp tục đọc."
-          action={{ label: 'Site được hỗ trợ', onPress: () => navigation.navigate('Addons') }}
+          title={t('Source not found')}
+          message={t("This story's source was removed. Add the site again to keep reading.")}
+          action={{ label: t('Supported sites'), onPress: () => navigation.navigate('Addons') }}
         />
       </Screen>
     );
@@ -114,7 +115,7 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
   const bookmarked = useIsBookmarked(key);
   const headers = useMemo(() => getEngine(source.engine).imageHeaders(source), [source]);
 
-  const title = detail?.title || params.title || 'Đang tải…';
+  const title = detail?.title || params.title || t('Loading…');
   const cover = detail?.cover ?? params.cover;
   const chapters = detail?.chapters ?? NO_CHAPTERS;
   const similar = detail?.similar ?? NO_ITEMS;
@@ -254,7 +255,7 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
   const downloadOne = useCallback(
     (chapter: Chapter) => {
       const added = useDownloads.getState().enqueue(downloadManga, [chapter]);
-      toast(added ? 'Đã thêm chương vào hàng đợi tải' : 'Chương này đã có trong hàng đợi tải');
+      toast(added ? t('Chapter added to the download queue') : t('This chapter is already in the download queue'));
     },
     [downloadManga],
   );
@@ -335,20 +336,20 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
           center:
             !locked && target
               ? {
-                  label: readChapter || READ_LABEL[target.kind],
-                  caption: readChapter ? READ_LABEL[target.kind] : undefined,
+                  label: readChapter || t(READ_LABEL[target.kind]),
+                  caption: readChapter ? t(READ_LABEL[target.kind]) : undefined,
                   icon: PlayIcon,
                   onPress: read,
                   extended: true,
                 }
               : !locked && !detail && loading
               ? // Until the chapters arrive the button waits, so an early tap never leaves for the web.
-                { label: 'Đang tải chương', icon: PlayIcon, onPress: () => {}, extended: true }
-              : { label: 'Mở trang gốc', icon: GlobeIcon, onPress: () => openWeb(pageUrl), extended: true },
+                { label: t('Loading chapters'), icon: PlayIcon, onPress: () => {}, extended: true }
+              : { label: t('Open original page'), icon: GlobeIcon, onPress: () => openWeb(pageUrl), extended: true },
           items: [
             {
               key: 'bookmark',
-              label: bookmarked ? 'Đã lưu' : 'Lưu',
+              label: bookmarked ? t('Saved') : t('Save'),
               icon: BookmarkSimpleIcon,
               selected: bookmarked,
               disabled: locked,
@@ -356,19 +357,19 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
             },
             {
               key: 'download',
-              label: 'Tải',
+              label: t('Download'),
               icon: DownloadSimpleIcon,
               disabled: noChapters,
               onPress: downloadSheet.open,
             },
             {
               key: 'progress',
-              label: 'Tiến độ',
+              label: t('Progress'),
               icon: BookOpenTextIcon,
               disabled: noChapters,
               onPress: selectSheet.open,
             },
-            { key: 'more', label: 'Thêm', icon: MoreHorizontalIcon, onPress: () => setMenuOpen(true) },
+            { key: 'more', label: t('More'), icon: MoreHorizontalIcon, onPress: () => setMenuOpen(true) },
           ],
         }
       : null,
@@ -407,22 +408,22 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
     empty = (
       <EmptyState
         icon={Lock}
-        title="Nội dung 18+"
-        message="Manganova không mở truyện dành cho người lớn."
+        title={t('18+ content')}
+        message={t('Manga Nova does not open adult content.')}
         style={styles.inline}
       />
     );
   } else if (!detail && error) {
     empty = <ErrorView error={error} onRetry={retry} url={params.url} style={styles.inline} />;
   } else if (!detail) {
-    empty = loading ? <SkeletonRows label="Đang tải danh sách chương…" /> : null;
+    empty = loading ? <SkeletonRows label={t('Loading chapter list…')} /> : null;
   } else if (!chapters.length) {
     empty = (
       <EmptyState
         icon={BookOpen}
-        title="Chưa có chương nào"
-        message="Site chưa đăng chương hoặc addon không đọc được danh sách chương của truyện này."
-        action={{ label: 'Mở trang gốc', onPress: () => openWeb(params.url) }}
+        title={t('No chapters yet')}
+        message={t("The site hasn't posted any chapters, or the addon can't read this story's chapter list.")}
+        action={{ label: t('Open original page'), onPress: () => openWeb(params.url) }}
         style={styles.inline}
       />
     );
@@ -494,7 +495,7 @@ function DetailBody({ source, params }: { source: SourceConfig; params: DetailPa
           actions={!docked}
         />
         {!docked && !locked && target && (
-          <Fab icon={CirclePlay} label={READ_LABEL[target.kind]} onPress={read} style={styles.fab} />
+          <Fab icon={CirclePlay} label={t(READ_LABEL[target.kind])} onPress={read} style={styles.fab} />
         )}
       </View>
 

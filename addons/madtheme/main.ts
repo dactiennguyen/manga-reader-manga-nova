@@ -360,7 +360,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
 
   const rows = metaRows($);
   const find = (pattern: RegExp) => rows.find(row => pattern.test(row.label));
-  const genreRow = find(/genre|thể loại/);
+  const genreRow = find(/genre|thể loại/); // i18n-ignore: matched on Vietnamese sites
   const genres = uniqBy(
     (genreRow?.$row.find('a').toArray() ?? [])
       .map(el => ({ id: genreSlug($(el).attr('href')), name: itemName($(el).text()) }))
@@ -385,11 +385,11 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     altTitles: altTitles.length ? altTitles : undefined,
     cover: imageSrc($('#cover img, .img-cover img'), base) || $('meta[property="og:image"]').attr('content'),
     description: descriptionOf($),
-    status: rowValues($, find(/status|trạng thái/))[0],
-    authors: uniqBy(rowValues($, find(/author|tác giả/)), a => a),
+    status: rowValues($, find(/status|trạng thái/))[0], // i18n-ignore: matched on Vietnamese sites
+    authors: uniqBy(rowValues($, find(/author|tác giả/)), a => a), // i18n-ignore: matched on Vietnamese sites
     genres,
     rating: ratingOf($),
-    views: rowValues($, find(/view|lượt xem/))[0],
+    views: rowValues($, find(/view|lượt xem/))[0], // i18n-ignore: matched on Vietnamese sites
     chapters: await fetchChapters(site, url, html, $, title),
     nsfw: genres.some(g => NSFW_GENRES.test(g.name)),
   };
@@ -412,7 +412,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
     }
   }
   if (!pages.length) {
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   const headers = imageHeaders(site);
   return {

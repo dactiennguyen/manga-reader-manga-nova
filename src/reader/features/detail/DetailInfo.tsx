@@ -6,6 +6,7 @@ import { Favicon } from '../../components/Favicon';
 import { Cover } from '../../components/MangaCard';
 import { ChevronDown, ChevronRight, ChevronUp, Lock, Star } from '../../components/icons';
 import { Chip } from '../../components/ui';
+import { t } from '../../i18n';
 import { withoutAdultGenres } from '../../sources/adult';
 import type { Genre, MangaDetail, SourceConfig } from '../../sources/types';
 import { font, radius, space, useTheme } from '../../theme';
@@ -30,13 +31,13 @@ type Props = {
 export function DetailInfo(props: Props) {
   const { source, url, title, cover, headers, detail, error, locked } = props;
   const { c } = useTheme();
-  const altTitles = detail?.altTitles?.filter(t => t && t !== title) ?? [];
+  const altTitles = detail?.altTitles?.filter(name => name && name !== title) ?? [];
   const authors = detail?.authors?.filter(Boolean) ?? [];
   const latest = detail?.chapters[0];
   const updated = latest ? chapterDate(latest) : undefined;
 
   const sourceField = (
-    <Field label="Nguồn">
+    <Field label={t('Source')}>
       <Pressable
         onPress={props.onSource}
         hitSlop={6}
@@ -62,9 +63,9 @@ export function DetailInfo(props: Props) {
           <View style={[styles.lockIcon, { backgroundColor: c.dangerSoft }]}>
             <Lock size={22} color={c.danger} />
           </View>
-          <Text style={[font.heading, styles.center, { color: c.text }]}>Nội dung 18+</Text>
+          <Text style={[font.heading, styles.center, { color: c.text }]}>{t('18+ content')}</Text>
           <Text style={[font.body, styles.center, { color: c.muted }]}>
-            Truyện này có nội dung người lớn. Manganova không hiển thị truyện 18+.
+            {t('This story has adult content. Manga Nova does not show 18+ stories.')}
           </Text>
         </View>
       </>
@@ -90,14 +91,14 @@ export function DetailInfo(props: Props) {
   } else {
     body = (
       <>
-        {altTitles.length > 0 && <Field label="Tên khác" value={altTitles.join(', ')} />}
-        {authors.length > 0 && <Field label="Tác giả" value={authors.join(', ')} />}
+        {altTitles.length > 0 && <Field label={t('Other titles')} value={altTitles.join(', ')} />}
+        {authors.length > 0 && <Field label={t('Author')} value={authors.join(', ')} />}
         {sourceField}
-        <Field label="Mô tả">
+        <Field label={t('Description')}>
           <Description text={detail.description} />
         </Field>
         {!!detail.genres?.length && withoutAdultGenres(detail.genres).length > 0 && (
-          <Field label="Thể loại">
+          <Field label={t('Genres')}>
             <View style={styles.genres}>
               {withoutAdultGenres(detail.genres).map(genre => (
                 <Chip key={`${genre.id}|${genre.name}`} label={genre.name} onPress={() => props.onGenre(genre)} />
@@ -105,7 +106,7 @@ export function DetailInfo(props: Props) {
             </View>
           </Field>
         )}
-        {props.hasSimilar && <Text style={[styles.label, { color: c.text }]}>Truyện tương tự</Text>}
+        {props.hasSimilar && <Text style={[styles.label, { color: c.text }]}>{t('Similar stories')}</Text>}
       </>
     );
   }
@@ -113,11 +114,11 @@ export function DetailInfo(props: Props) {
   const stats =
     detail && !locked ? (
       <>
-        {!!detail.status && <Field label="Trạng thái" value={detail.status} first />}
-        {!!detail.views && <Field label="Độ phổ biến" value={detail.views} first={!detail.status} />}
-        {!!updated && <Field label="Cập nhật" value={updated} first={!detail.status && !detail.views} />}
+        {!!detail.status && <Field label={t('Status')} value={detail.status} first />}
+        {!!detail.views && <Field label={t('Popularity')} value={detail.views} first={!detail.status} />}
+        {!!updated && <Field label={t('Updated')} value={updated} first={!detail.status && !detail.views} />}
         {detail.rating !== undefined && detail.rating > 0 && (
-          <Field label="Đánh giá" first={!detail.status && !detail.views && !updated}>
+          <Field label={t('Rating')} first={!detail.status && !detail.views && !updated}>
             <View style={styles.rating}>
               <Star size={16} color={c.warning} fill={c.warning} />
               <Text style={[font.body, { color: c.text }]}>{detail.rating.toFixed(1)}</Text>
@@ -134,7 +135,7 @@ export function DetailInfo(props: Props) {
         <View style={styles.stats}>{stats}</View>
       </View>
       <View style={styles.fields}>
-        <Field label="Tên truyện" value={title} />
+        <Field label={t('Story title')} value={title} />
         {body}
       </View>
     </View>
@@ -171,7 +172,7 @@ function Description({ text }: { text?: string }) {
   const { c } = useTheme();
   const [expanded, setExpanded] = useState(false);
   if (!text) {
-    return <Text style={[font.body, styles.italic, { color: c.muted }]}>Chưa có mô tả</Text>;
+    return <Text style={[font.body, styles.italic, { color: c.muted }]}>{t('No description yet')}</Text>;
   }
   const long = text.length > 200 || text.split('\n').length > 4;
   const Arrow = expanded ? ChevronUp : ChevronDown;
@@ -189,7 +190,7 @@ function Description({ text }: { text?: string }) {
           onPress={() => setExpanded(v => !v)}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel={expanded ? 'Thu gọn mô tả' : 'Xem toàn bộ mô tả'}
+          accessibilityLabel={expanded ? t('Collapse description') : t('Show full description')}
           style={styles.more}
         >
           <Arrow size={26} color={c.text} />

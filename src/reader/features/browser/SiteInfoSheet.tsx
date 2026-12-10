@@ -4,6 +4,7 @@ import { Favicon } from '../../components/Favicon';
 import { Sheet } from '../../components/Sheet';
 import { CodeXml, Cookie, Lock, Puzzle, Unlock } from '../../components/icons';
 import { Divider, ListItem } from '../../components/ui';
+import { t } from '../../i18n';
 import { getHost } from '../../lib/url';
 import { font, space, useTheme } from '../../theme';
 import { AdblockPanel, type AdblockPanelProps } from './AdblockSheet';
@@ -64,8 +65,12 @@ export function SiteInfoSheet({
         <ListItem
           icon={Puzzle}
           iconColor={c.addon}
-          title="Chạy addon"
-          subtitle={`Đọc trang bằng giao diện đọc truyện của app${sourceName ? ` · ${sourceName}` : ''}`}
+          title={t('Run addon')}
+          subtitle={
+            sourceName
+              ? t("Read the page in the app's reader · {source}", { source: sourceName })
+              : t("Read the page in the app's reader")
+          }
           disabled={addonBusy}
           right={addonBusy ? <ActivityIndicator size="small" color={c.addon} /> : undefined}
           onPress={onRunAddon}
@@ -75,16 +80,16 @@ export function SiteInfoSheet({
         <ListItem
           icon={Puzzle}
           iconColor={c.addon}
-          title="Thêm site được hỗ trợ"
-          subtitle="Addon đọc được giao diện của trang này, thêm site để đọc truyện bằng app."
+          title={t('Add supported site')}
+          subtitle={t('An addon can read this site. Add the site to read its stories in the app.')}
           onPress={onRunAddon}
         />
       )}
       {!addon && (
         <ListItem
           icon={Puzzle}
-          title="Trang này không có addon"
-          subtitle="Xem các site được hỗ trợ"
+          title={t('No addon for this site')}
+          subtitle={t('See supported sites')}
           chevron
           onPress={onShowSites}
         />
@@ -93,26 +98,26 @@ export function SiteInfoSheet({
         <ListItem
           icon={Lock}
           iconColor={c.success}
-          title="Kết nối an toàn"
-          subtitle="Dữ liệu gửi tới trang này được mã hoá."
+          title={t('Connection is secure')}
+          subtitle={t('Data sent to this site is encrypted.')}
         />
       )}
       {connection === 'insecure' && (
         <ListItem
           icon={Unlock}
           iconColor={c.warning}
-          title="Kết nối không an toàn"
-          subtitle="Không nên nhập mật khẩu hay thông tin thanh toán trên trang này."
+          title={t('Connection is not secure')}
+          subtitle={t('Do not enter passwords or payment details on this site.')}
         />
       )}
-      <ListItem icon={CodeXml} title="Xem mã nguồn" onPress={onViewSource} />
+      <ListItem icon={CodeXml} title={t('View page source')} onPress={onViewSource} />
       <Divider />
       <AdblockPanel {...adblock} compact />
       <Divider />
       <ListItem
         icon={Cookie}
-        title="Xoá cookie & dữ liệu trang"
-        subtitle={host ? `Cookie và dữ liệu trang của ${host}` : undefined}
+        title={t('Clear cookies and site data')}
+        subtitle={host ? t('Cookies and site data for {host}', { host }) : undefined}
         onPress={onClearSiteData}
       />
     </Sheet>

@@ -17,6 +17,7 @@ import { AppLovinService } from '../../../native/AppLovinService';
 import { useAppNavigation, type RootStackParamList } from '../../app/routes';
 import { ErrorView, useVerify } from '../../components/ErrorView';
 import { LoadingView, SwitchRow, toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { sameUrl } from '../../lib/url';
 import { mangaKey } from '../../sources';
 import type { Chapter, Page } from '../../sources/types';
@@ -107,7 +108,7 @@ export function ReaderScreen() {
   const mangaTitle = detail?.title ?? known.title ?? '';
   const cover = detail?.cover ?? known.cover;
   const bookmarkTarget = useBookmarkTarget(key, src, mangaUrl, detail, mangaTitle, cover);
-  const chapterName = current?.name ?? content?.title ?? 'Chương đang đọc';
+  const chapterName = current?.name ?? content?.title ?? t('Current chapter');
   const vertical = prefs.viewMode === 'vertical';
   const rtlAxis = prefs.direction === 'rtl' && (prefs.viewMode === 'horizontal' || prefs.viewMode === 'double');
 
@@ -360,7 +361,7 @@ export function ReaderScreen() {
       setSheet(null);
       if (mode !== resolveViewerPrefs(useReaderSettings.getState(), key).viewMode) {
         updateViewerPrefs(key, { viewMode: mode });
-        toast(`Chế độ xem: ${VIEW_MODE_NAMES[mode]}`);
+        toast(t('View mode: {mode}', { mode: t(VIEW_MODE_NAMES[mode]) }));
       }
     },
     [key],
@@ -396,7 +397,7 @@ export function ReaderScreen() {
         if (live2.current.bookmarkTarget) {
           setSheet('bookmark');
         } else {
-          toast('Đang tải thông tin truyện, thử lại sau giây lát');
+          toast(t('Loading story details, try again in a moment'));
         }
       },
       onDownload: () => {
@@ -404,11 +405,15 @@ export function ReaderScreen() {
         const status = l.downloadTask?.status;
         if (l.downloadTask && status === 'paused') {
           useDownloads.getState().resume([l.downloadTask.id]);
-          toast('Đã tiếp tục tải chương');
+          toast(t('Chapter download resumed'));
           return;
         }
         if (status && status !== 'error') {
-          toast(status === 'done' ? 'Chương này đã tải, đọc được khi không có mạng' : 'Chương này đang trong hàng tải');
+          toast(
+            status === 'done'
+              ? t('This chapter is downloaded and readable offline')
+              : t('This chapter is in the download queue'),
+          );
           return;
         }
         if (!src) {
@@ -425,22 +430,22 @@ export function ReaderScreen() {
           },
           [l.current ?? { url: chapterUrl, name: l.chapterName }],
         );
-        toast(added ? 'Đã thêm chương vào hàng tải' : 'Chương này đã có trong danh sách tải');
+        toast(added ? t('Chapter added to downloads') : t('This chapter is already in the download list'));
       },
       onToggleTapToScroll: () => {
         const { tapToScroll, set } = useReaderSettings.getState();
         set({ tapToScroll: !tapToScroll });
-        toast(tapToScroll ? 'Đã tắt chạm để cuộn' : 'Đã bật chạm để cuộn');
+        toast(tapToScroll ? t('Tap to scroll off') : t('Tap to scroll on'));
       },
       onToggleDirection: () => {
         const rtl = resolveViewerPrefs(useReaderSettings.getState(), key).direction !== 'rtl';
         updateViewerPrefs(key, { direction: rtl ? 'rtl' : 'ltr' });
-        toast(rtl ? 'Đọc từ phải sang trái' : 'Đọc từ trái sang phải');
+        toast(rtl ? t('Reading right to left') : t('Reading left to right'));
       },
       onToggleGap: () => {
         const pageGap = !resolveViewerPrefs(useReaderSettings.getState(), key).pageGap;
         updateViewerPrefs(key, { pageGap });
-        toast(pageGap ? 'Đã bật khoảng cách giữa trang' : 'Đã tắt khoảng cách giữa trang');
+        toast(pageGap ? t('Page gap on') : t('Page gap off'));
       },
       onToggleAutoScroll: () => {
         if (!live.current.playing) {
@@ -488,7 +493,7 @@ export function ReaderScreen() {
       </View>
     );
   } else if (!ready || !area) {
-    body = <LoadingView label="Đang tải chương…" />;
+    body = <LoadingView label={t('Loading chapter…')} />;
   } else if (prefs.viewMode === 'vertical') {
     body = (
       <VerticalViewer
@@ -538,13 +543,17 @@ export function ReaderScreen() {
   const showChrome = chromeVisible || !ready;
   const helpTips = useMemo(
     () => [
-      'Chạm vùng giữa để hiện hoặc ẩn thanh điều khiển.',
-      'Chạm vùng Lùi/Tiến để cuộn hoặc lật trang; chạm Tiến ở cuối chương để sang chương sau.',
-      'Vuốt để cuộn hoặc lật trang tự do.',
-      ...(longPressDisabled ? [] : ['Nhấn giữ ảnh để sao chép, chia sẻ hoặc tải lại ảnh.']),
-      'Chạm đúp vào giữa màn hình để phóng to hoặc thu nhỏ, dùng hai ngón để phóng to tuỳ ý.',
-      'Thanh trên: bookmark, chạm để cuộn, tự cuộn và cài đặt. Thanh bên phải: tổng quan trang, đổi cuộn dọc/lật trang (nhấn giữ để chọn chế độ khác), khoá xoay.',
-      'Thanh dưới: chọn chương, tải chương, khoảng cách trang (dọc) hoặc hướng đọc (lật ngang), độ sáng.',
+      t('Tap the middle to show or hide the controls.'),
+      t('Tap the Back/Forward zones to scroll or turn the page; tap Forward at the end of a chapter for the next one.'),
+      t('Swipe to scroll or turn pages freely.'),
+      ...(longPressDisabled ? [] : [t('Long-press an image to copy, share or reload it.')]),
+      t('Double-tap the middle of the screen to zoom in or out, or pinch with two fingers to zoom freely.'),
+      t(
+        'Top bar: bookmark, tap to scroll, auto-scroll and settings. Right bar: page overview, switch vertical scroll/page turning (long-press for other modes), rotation lock.',
+      ),
+      t(
+        'Bottom bar: chapter list, download chapter, page gap (vertical) or reading direction (horizontal), brightness.',
+      ),
     ],
     [longPressDisabled],
   );
@@ -631,7 +640,7 @@ export function ReaderScreen() {
           }}
           chapter={current ?? { url: chapterUrl, name: chapterName }}
           onOpenManga={openManga}
-          settings={{ label: 'Cài đặt trình xem', onPress: openSettings }}
+          settings={{ label: t('Viewer settings'), onPress: openSettings }}
           onHelp={openHelp}
           toggles={<ReaderToggles />}
         />
@@ -654,17 +663,17 @@ function ReaderToggles() {
   return (
     <>
       <SwitchRow
-        title="Tắt menu nhấn giữ"
+        title={t('Turn off long-press menu')}
         value={longPressDisabled}
         onValueChange={disableLongPressMenu => setApp({ disableLongPressMenu })}
       />
       <SwitchRow
-        title="Ảnh độ phân giải cao"
-        subtitle="Nét hơn nhưng tốn bộ nhớ hơn"
+        title={t('High-resolution images')}
+        subtitle={t('Sharper but uses more memory')}
         value={highRes}
         onValueChange={highResImages => setReader({ highResImages })}
       />
-      <SwitchRow title="Toàn màn hình" value={immersive} onValueChange={value => setReader({ immersive: value })} />
+      <SwitchRow title={t('Full screen')} value={immersive} onValueChange={value => setReader({ immersive: value })} />
     </>
   );
 }

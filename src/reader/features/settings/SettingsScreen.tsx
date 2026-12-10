@@ -26,6 +26,7 @@ import {
   House,
   Image,
   Info,
+  Languages,
   LayoutGrid,
   MousePointerClick,
   Palette,
@@ -46,6 +47,7 @@ import {
   Zap,
 } from '../../components/icons';
 import { Divider, Header, ListItem, Screen, Section, Stepper, SwitchRow, toast } from '../../components/ui';
+import { msg, READER_LOCALE_NAME, READER_LOCALES, t, type LanguageChoice } from '../../i18n';
 import { formatBytes } from '../../lib/format';
 import { useReaderSettings, type ViewMode } from '../../store/useReaderSettings';
 import { useSettings, type AppSettings, type SafeSearch, type SearchEngineId } from '../../store/useSettings';
@@ -70,16 +72,16 @@ import { StartPageDialog } from './StartPageDialog';
 import { useDockList } from '../../components/ContextDock';
 
 const THEME_OPTIONS: Option<AppSettings['themeMode']>[] = [
-  { value: 'system', label: 'Theo hệ thống' },
-  { value: 'light', label: 'Sáng' },
-  { value: 'dark', label: 'Tối' },
+  { value: 'system', label: msg('System default') },
+  { value: 'light', label: msg('Light') },
+  { value: 'dark', label: msg('Dark') },
 ];
 
 const START_PAGE_OPTIONS: Option<AppSettings['startPage']>[] = [
-  { value: 'site', label: 'Site truyện', description: 'Vào thẳng danh sách truyện của một site đã lưu' },
-  { value: 'home', label: 'Trang chủ', description: 'Mở trang chủ của app với các widget' },
-  { value: 'lastTab', label: 'Tab gần nhất', description: 'Mở lại trang đang xem lần trước' },
-  { value: 'custom', label: 'Trang tuỳ chọn', description: 'Mở một trang web do bạn chọn' },
+  { value: 'site', label: msg('Story site'), description: msg('Go straight to the story list of a saved site') },
+  { value: 'home', label: msg('Home'), description: msg("Open the app's home page with its widgets") },
+  { value: 'lastTab', label: msg('Last tab'), description: msg('Reopen the page you were on last time') },
+  { value: 'custom', label: msg('Custom page'), description: msg('Open a web page of your choice') },
 ];
 
 const SEARCH_ENGINE_OPTIONS: Option<SearchEngineId>[] = [
@@ -91,36 +93,40 @@ const SEARCH_ENGINE_OPTIONS: Option<SearchEngineId>[] = [
 ];
 
 const SAFE_SEARCH_OPTIONS: Option<SafeSearch>[] = [
-  { value: 'strict', label: 'Lọc nội dung nhạy cảm', description: 'Ẩn kết quả nhạy cảm khỏi trang tìm kiếm' },
+  {
+    value: 'strict',
+    label: msg('Filter sensitive content'),
+    description: msg('Hide sensitive results from search pages'),
+  },
   {
     value: 'moderate',
-    label: 'Mức vừa phải',
-    description: 'Làm mờ kết quả nhạy cảm theo mặc định của công cụ tìm kiếm',
+    label: msg('Moderate'),
+    description: msg("Blur sensitive results, as the search engine's default does"),
   },
-  { value: 'off', label: 'Hiện tất cả', description: 'Không lọc kết quả tìm kiếm' },
+  { value: 'off', label: msg('Show all'), description: msg("Don't filter search results") },
 ];
 
 const SEARCH_CATEGORY_OPTIONS: Option<AppSettings['searchCategory']>[] = [
-  { value: 'web', label: 'Web', description: 'Tìm bằng công cụ tìm kiếm' },
-  { value: 'manga', label: 'Truyện', description: 'Tìm truyện trong các nguồn đang bật' },
+  { value: 'web', label: msg('Web'), description: msg('Search with a search engine') },
+  { value: 'manga', label: msg('Stories'), description: msg('Search stories in the enabled sources') },
 ];
 
 const AUTO_CLOSE_OPTIONS: Option<AppSettings['autoCloseTabs']>[] = [
-  { value: 'never', label: 'Không bao giờ' },
-  { value: 'day', label: 'Sau 1 ngày' },
-  { value: 'week', label: 'Sau 1 tuần' },
-  { value: 'month', label: 'Sau 1 tháng' },
+  { value: 'never', label: msg('Never') },
+  { value: 'day', label: msg('After 1 day') },
+  { value: 'week', label: msg('After 1 week') },
+  { value: 'month', label: msg('After 1 month') },
 ];
 
 const APP_LINK_OPTIONS: Option<AppSettings['appLinks']>[] = [
-  { value: 'ask', label: 'Luôn hỏi' },
-  { value: 'allow', label: 'Luôn cho phép' },
-  { value: 'block', label: 'Luôn chặn' },
+  { value: 'ask', label: msg('Always ask') },
+  { value: 'allow', label: msg('Always allow') },
+  { value: 'block', label: msg('Always block') },
 ];
 
 const LAYOUT_OPTIONS: Option<AppSettings['libraryLayout']>[] = [
-  { value: 'grid', label: 'Lưới' },
-  { value: 'list', label: 'Danh sách' },
+  { value: 'grid', label: msg('Grid') },
+  { value: 'list', label: msg('List') },
 ];
 
 const VIEW_MODE_SELECT: Option<ViewMode>[] = VIEW_MODE_OPTIONS.map(o => ({
@@ -134,12 +140,18 @@ const NOVEL_THEME_SELECT: Option<NovelThemeId>[] = NOVEL_THEME_ORDER.map(id => (
   label: NOVEL_THEMES[id].label,
 }));
 
+/** The option lists above hold English marked with msg(); this draws them in the language in use. */
+function translated<T extends string | number>(options: readonly Option<T>[]): Option<T>[] {
+  return options.map(o => ({ ...o, label: t(o.label), description: o.description && t(o.description) }));
+}
+
 export function SettingsScreen() {
   const dock = useDockList();
   const navigation = useAppNavigation();
   const { c } = useTheme();
   const s = useSettings(
     useShallow(state => ({
+      language: state.language,
       themeMode: state.themeMode,
       startPage: state.startPage,
       startPageUrl: state.startPageUrl,
@@ -183,6 +195,10 @@ export function SettingsScreen() {
   const startSite = useStartSiteOptions(s.startSourceId);
   const [cacheSize, setCacheSize] = useState<number | null>(null);
   const set = s.set;
+  const languageOptions: Option<LanguageChoice>[] = [
+    { value: 'system', label: t('System default') },
+    ...READER_LOCALES.map(locale => ({ value: locale, label: READER_LOCALE_NAME[locale] })),
+  ];
 
   useFocusEffect(
     useCallback(() => {
@@ -196,34 +212,45 @@ export function SettingsScreen() {
 
   return (
     <Screen>
-      <Header title="Cài đặt" />
+      <Header title={t('Settings')} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: dock.bottom }]}
         onScroll={dock.onScroll}
         scrollEventThrottle={16}
       >
-        <Section title="Chung">
+        <Section title={t('General')}>
           <SelectRow
-            title="Giao diện"
-            sheetTitle="Chọn giao diện"
+            title={t('Language')}
+            sheetTitle={t('Choose a language')}
+            icon={Languages}
+            options={languageOptions}
+            value={s.language}
+            onChange={language => set({ language })}
+          />
+          <Divider inset={52} />
+          <SelectRow
+            title={t('Theme')}
+            sheetTitle={t('Choose a theme')}
             icon={Palette}
-            options={THEME_OPTIONS}
+            options={translated(THEME_OPTIONS)}
             value={s.themeMode}
             onChange={themeMode => set({ themeMode })}
           />
           <Divider inset={52} />
           <SelectRow
-            title="Trang mở khi khởi động"
+            title={t('Open on launch')}
             subtitle={
               s.startPage === 'custom' && s.startPageUrl
                 ? s.startPageUrl
                 : s.startPage === 'site'
-                ? `Site truyện · ${startSite.current?.name ?? 'chưa có site'}`
+                ? startSite.current
+                  ? t('Story site · {name}', { name: startSite.current.name })
+                  : t('Story site · no site yet')
                 : undefined
             }
-            sheetTitle="Chọn trang mở khi khởi động"
+            sheetTitle={t('Choose what opens on launch')}
             icon={Rocket}
-            options={START_PAGE_OPTIONS}
+            options={translated(START_PAGE_OPTIONS)}
             value={s.startPage}
             onChange={startPage => {
               if (startPage === 'custom') {
@@ -245,76 +272,76 @@ export function SettingsScreen() {
           />
           <Divider inset={52} />
           <ListItem
-            title="Tuỳ chỉnh trang chủ"
-            subtitle="Chọn và sắp xếp các mục trên Trang chủ"
+            title={t('Customize home page')}
+            subtitle={t('Choose and order the sections on Home')}
             icon={House}
             chevron
             onPress={() => navigation.navigate('CustomizeHomepage')}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Ẩn thanh trạng thái"
-            subtitle="Áp dụng cho cả trình duyệt và khi đọc truyện"
+            title={t('Hide status bar')}
+            subtitle={t('Applies to the browser and the reader')}
             icon={PanelTop}
             value={s.hideStatusBar}
             onValueChange={hideStatusBar => set({ hideStatusBar })}
           />
         </Section>
 
-        <Section title="Đọc truyện tranh">
+        <Section title={t('Reading manga')}>
           <SelectRow
-            title="Chế độ xem mặc định"
+            title={t('Default view mode')}
             icon={GalleryVertical}
-            options={VIEW_MODE_SELECT}
+            options={translated(VIEW_MODE_SELECT)}
             value={viewer.viewMode}
             onChange={viewMode => viewer.set({ viewMode })}
           />
           <Divider inset={52} />
           <SelectRow
-            title="Hướng đọc khi lật trang"
-            sheetSubtitle="Phải → trái dành cho manga Nhật: vuốt sang phải để sang trang."
+            title={t('Page turn direction')}
+            sheetSubtitle={t('Right → left is for Japanese manga: swipe right to turn the page.')}
             icon={ArrowLeftRight}
-            options={DIRECTION_OPTIONS}
+            options={translated(DIRECTION_OPTIONS)}
             value={viewer.direction}
             onChange={direction => viewer.set({ direction })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Khoảng cách giữa các trang"
-            subtitle="Chèn vạch ngăn giữa các ảnh ở chế độ dọc"
+            title={t('Gap between pages')}
+            subtitle={t('Add a divider between images in vertical mode')}
             icon={SeparatorHorizontal}
             value={viewer.pageGap}
             onValueChange={pageGap => viewer.set({ pageGap })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Ảnh độ phân giải cao"
-            subtitle="Hiển thị ảnh gốc, nét hơn nhưng tốn bộ nhớ"
+            title={t('High-resolution images')}
+            subtitle={t('Show original images: sharper, but they use more memory')}
             icon={Image}
             value={viewer.highResImages}
             onValueChange={highResImages => viewer.set({ highResImages })}
           />
           <Divider inset={52} />
           <ListItem
-            title="Cài đặt trình xem"
-            subtitle="Tự cuộn, vùng chạm, tải trước, màn hình"
+            title={t('Viewer settings')}
+            subtitle={t('Auto-scroll, tap zones, preloading, screen')}
             icon={BookOpen}
             chevron
             onPress={() => navigation.navigate('ViewerSettings')}
           />
         </Section>
 
-        <Section title="Đọc tiểu thuyết">
+        <Section title={t('Reading novels')}>
           <SelectRow
-            title="Phông chữ mặc định"
+            title={t('Default font')}
             icon={Type}
-            options={NOVEL_FONTS}
+            options={translated(NOVEL_FONTS)}
             value={s.novel.font}
             onChange={fontName => s.setNovel({ font: fontName })}
           />
           <Divider inset={52} />
           <ListItem
-            title="Cỡ chữ mặc định"
+            title={t('Default font size')}
             icon={ALargeSmall}
             right={
               <Stepper
@@ -327,34 +354,34 @@ export function SettingsScreen() {
           />
           <Divider inset={52} />
           <SelectRow
-            title="Màu nền mặc định"
+            title={t('Default background')}
             icon={Contrast}
-            options={NOVEL_THEME_SELECT}
+            options={translated(NOVEL_THEME_SELECT)}
             value={novelTheme}
             onChange={setNovelTheme}
           />
           <Divider inset={52} />
           <ListItem
-            title="Cài đặt đọc tiểu thuyết"
-            subtitle="Giãn dòng, đọc thành tiếng"
+            title={t('Novel reading settings')}
+            subtitle={t('Line spacing, read aloud')}
             icon={Settings2}
             chevron
             onPress={() => navigation.navigate('NovelSettings')}
           />
         </Section>
 
-        <Section title="Thư viện">
+        <Section title={t('Library')}>
           <SelectRow
-            title="Bố cục thư viện mặc định"
+            title={t('Default library layout')}
             icon={LayoutGrid}
-            options={LAYOUT_OPTIONS}
+            options={translated(LAYOUT_OPTIONS)}
             value={s.libraryLayout}
             onChange={libraryLayout => set({ libraryLayout })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Kiểm tra chương mới khi mở app"
-            subtitle="Kiểm tra truyện đã bookmark, tối đa mỗi 6 giờ một lần"
+            title={t('Check for new chapters on launch')}
+            subtitle={t('Checks bookmarked stories, at most once every 6 hours')}
             icon={RefreshCw}
             value={s.checkUpdatesOnLaunch}
             onValueChange={checkUpdatesOnLaunch => set({ checkUpdatesOnLaunch })}
@@ -363,13 +390,15 @@ export function SettingsScreen() {
             <>
               <Divider inset={52} />
               <SwitchRow
-                title="Thông báo chương mới"
-                subtitle="Kiểm tra truyện đã bookmark ở nền khoảng 6 giờ một lần và báo khi có chương mới"
+                title={t('New chapter notifications')}
+                subtitle={t(
+                  'Checks bookmarked stories in the background about every 6 hours and tells you about new chapters',
+                )}
                 icon={Bell}
                 value={s.notifyUpdates}
                 onValueChange={async notifyUpdates => {
                   if (notifyUpdates && !(await ensureNotificationPermission())) {
-                    toast('Cần cho phép thông báo trong cài đặt máy để nhận tin chương mới');
+                    toast(t('Allow notifications in your device settings to hear about new chapters'));
                     return;
                   }
                   set({ notifyUpdates });
@@ -379,56 +408,61 @@ export function SettingsScreen() {
           )}
           <Divider inset={52} />
           <SwitchRow
-            title="Gợi ý bookmark khi đọc"
-            subtitle="Đọc vài chương của truyện chưa bookmark thì hỏi có muốn bookmark không"
+            title={t('Suggest bookmarks while reading')}
+            subtitle={t("After a few chapters of a story you haven't bookmarked, asks whether to bookmark it")}
             icon={BookmarkPlus}
             value={s.promptBookmark}
             onValueChange={promptBookmark => set({ promptBookmark })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Thông báo chuỗi ngày đọc"
-            subtitle="Chúc mừng chuỗi ngày đọc khi rời trình đọc, mỗi ngày một lần"
+            title={t('Reading streak popup')}
+            subtitle={t('Celebrates your reading streak when you leave the reader, once a day')}
             icon={Flame}
             value={s.streakPopup}
             onValueChange={streakPopup => set({ streakPopup })}
           />
           <Divider inset={52} />
-          <ListItem title="Thống kê đọc" icon={BarChart3} chevron onPress={() => navigation.navigate('ReadingStats')} />
+          <ListItem
+            title={t('Reading stats')}
+            icon={BarChart3}
+            chevron
+            onPress={() => navigation.navigate('ReadingStats')}
+          />
           <Divider inset={52} />
-          <ListItem title="Tải xuống" icon={Download} chevron onPress={() => navigation.navigate('Downloads')} />
+          <ListItem title={t('Downloads')} icon={Download} chevron onPress={() => navigation.navigate('Downloads')} />
         </Section>
 
-        <Section title="Nguồn truyện">
+        <Section title={t('Sources')}>
           <ListItem
-            title="Site truyện"
-            subtitle="Site đọc được bằng giao diện của app, ghim site"
+            title={t('Sites')}
+            subtitle={t("Sites you can read in the app's layout, pinned sites")}
             icon={Globe}
             chevron
             onPress={() => navigation.navigate('Addons', { tab: 'sites' })}
           />
           <Divider inset={52} />
           <ListItem
-            title="Addon"
-            subtitle="Cài, cập nhật addon từ kho addon"
+            title={t('Addon')}
+            subtitle={t('Install and update addons from the addon repository')}
             icon={Puzzle}
             chevron
             onPress={() => navigation.navigate('Addons', { tab: 'addons' })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Tự chạy addon trên site đã thêm"
-            subtitle="Mở site truyện đã thêm là chuyển sang giao diện đọc của app khi site hỗ trợ"
+            title={t('Auto-run addons on added sites')}
+            subtitle={t("Opening an added site switches to the app's reading layout when the site supports it")}
             icon={Zap}
             value={s.autoRunAddon}
             onValueChange={autoRunAddon => set({ autoRunAddon })}
           />
         </Section>
 
-        <Section title="Trình duyệt">
+        <Section title={t('Browser')}>
           <SelectRow
-            title="Công cụ tìm kiếm mặc định"
-            sheetTitle="Chọn công cụ tìm kiếm"
+            title={t('Default search engine')}
+            sheetTitle={t('Choose a search engine')}
             icon={Search}
             options={SEARCH_ENGINE_OPTIONS}
             value={s.searchEngine}
@@ -436,99 +470,99 @@ export function SettingsScreen() {
           />
           <Divider inset={52} />
           <SelectRow
-            title="Hạng mục tìm kiếm mặc định"
-            sheetTitle="Chọn hạng mục tìm kiếm mặc định"
+            title={t('Default search category')}
+            sheetTitle={t('Choose the default search category')}
             icon={Globe}
-            options={SEARCH_CATEGORY_OPTIONS}
+            options={translated(SEARCH_CATEGORY_OPTIONS)}
             value={s.searchCategory}
             onChange={searchCategory => set({ searchCategory })}
           />
           <Divider inset={52} />
           <SelectRow
-            title="Tìm kiếm an toàn"
-            sheetTitle="Chọn mức tìm kiếm an toàn"
-            sheetSubtitle="Áp dụng cho kết quả của công cụ tìm kiếm mặc định"
+            title={t('Safe search')}
+            sheetTitle={t('Choose a safe search level')}
+            sheetSubtitle={t('Applies to results from the default search engine')}
             icon={ShieldCheck}
-            options={SAFE_SEARCH_OPTIONS}
+            options={translated(SAFE_SEARCH_OPTIONS)}
             value={s.safeSearch}
             onChange={safeSearch => set({ safeSearch })}
           />
           <Divider inset={52} />
           <SelectRow
-            title="Tự đóng tab"
-            sheetTitle="Tự đóng tab không dùng"
-            sheetSubtitle="Tab không mở lại trong khoảng thời gian này sẽ được đóng khi khởi động"
+            title={t('Auto-close tabs')}
+            sheetTitle={t('Auto-close unused tabs')}
+            sheetSubtitle={t('Tabs not reopened within this time are closed on launch')}
             icon={Timer}
-            options={AUTO_CLOSE_OPTIONS}
+            options={translated(AUTO_CLOSE_OPTIONS)}
             value={s.autoCloseTabs}
             onChange={autoCloseTabs => set({ autoCloseTabs })}
           />
           <Divider inset={52} />
           <SelectRow
-            title="Mở ứng dụng khác từ trang web"
-            sheetTitle="Cho phép trang web mở ứng dụng khác"
+            title={t('Open other apps from web pages')}
+            sheetTitle={t('Allow web pages to open other apps')}
             icon={SquareArrowOutUpRight}
-            options={APP_LINK_OPTIONS}
+            options={translated(APP_LINK_OPTIONS)}
             value={s.appLinks}
             onChange={appLinks => set({ appLinks })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Mở link gốc trong tab mới"
-            subtitle="Ví dụ nút “Xem trang gốc” ở chi tiết truyện"
+            title={t('Open original links in a new tab')}
+            subtitle={t('For example the “View original page” button on story details')}
             icon={AppWindow}
             value={s.openNativeLinksInNewTab}
             onValueChange={openNativeLinksInNewTab => set({ openNativeLinksInNewTab })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Tắt menu nhấn giữ"
-            subtitle="Không hiện menu khi nhấn giữ liên kết hoặc ảnh"
+            title={t('Turn off long-press menu')}
+            subtitle={t("Don't show a menu when you long-press a link or image")}
             icon={MousePointerClick}
             value={s.disableLongPressMenu}
             onValueChange={disableLongPressMenu => set({ disableLongPressMenu })}
           />
           <Divider inset={52} />
           <ListItem
-            title="Chặn quảng cáo"
-            subtitle={s.adblock ? 'Đang bật' : 'Đang tắt'}
+            title={t('Ad blocking')}
+            subtitle={s.adblock ? t('On|state') : t('Off|state')}
             icon={ShieldBan}
             chevron
             onPress={() => navigation.navigate('AdblockSettings')}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Chặn popup"
-            subtitle="Chặn trang tự mở cửa sổ mới"
+            title={t('Block popups')}
+            subtitle={t('Stop pages from opening new windows on their own')}
             icon={Ban}
             value={s.blockPopups}
             onValueChange={blockPopups => set({ blockPopups })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Chống theo dõi"
-            subtitle="Chặn tracker và script thống kê của bên thứ ba"
+            title={t('Tracking protection')}
+            subtitle={t('Block third-party trackers and analytics scripts')}
             icon={EyeOff}
             value={s.trackingProtection}
             onValueChange={trackingProtection => set({ trackingProtection })}
           />
         </Section>
 
-        <Section title="Dữ liệu & quyền riêng tư">
+        <Section title={t('Data & privacy')}>
           <ListItem
-            title="Sao lưu & khôi phục"
-            subtitle="Bookmark, lịch sử, cài đặt"
+            title={t('Backup & restore')}
+            subtitle={t('Bookmarks, history, settings')}
             icon={DatabaseBackup}
             chevron
             onPress={() => navigation.navigate('BackupRestore')}
           />
           <Divider inset={52} />
           <ListItem
-            title="Xoá dữ liệu duyệt web"
+            title={t('Clear browsing data')}
             subtitle={
               cacheSize === null
-                ? 'Lịch sử, cookie, bộ nhớ đệm…'
-                : `Bộ nhớ đệm ${formatBytes(cacheSize)} · lịch sử, cookie…`
+                ? t('History, cookies, cache…')
+                : t('Cache {size} · history, cookies…', { size: formatBytes(cacheSize) })
             }
             icon={Eraser}
             chevron
@@ -536,30 +570,30 @@ export function SettingsScreen() {
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Chống chụp màn hình"
-            subtitle="Chặn chụp và quay màn hình trong app"
+            title={t('Block screenshots')}
+            subtitle={t('Block screenshots and screen recording in the app')}
             icon={ScreenShareOff}
             value={s.preventCapture}
             onValueChange={preventCapture => set({ preventCapture })}
           />
         </Section>
 
-        <Section title="Giới thiệu">
+        <Section title={t('About')}>
           <ListItem
-            title="Xem lại hướng dẫn"
+            title={t('Show the tour again')}
             icon={CircleHelp}
             onPress={() => {
               set({ tourDone: false });
-              toast('Hướng dẫn sẽ hiện lại khi mở trình duyệt');
+              toast(t('The tour will show again when you open the browser'));
             }}
           />
           <Divider inset={52} />
-          <ListItem title="Giới thiệu" icon={Info} chevron onPress={() => navigation.navigate('About')} />
+          <ListItem title={t('About')} icon={Info} chevron onPress={() => navigation.navigate('About')} />
           <Divider inset={52} />
           <ListItem
-            title="Phiên bản"
+            title={t('Version')}
             icon={Smartphone}
-            right={<Text style={[font.caption, { color: c.muted }]}>Manganova {packageJson.version}</Text>}
+            right={<Text style={[font.caption, { color: c.muted }]}>Manga Nova {packageJson.version}</Text>}
           />
         </Section>
       </ScrollView>
@@ -574,8 +608,8 @@ export function SettingsScreen() {
         <OptionSheet
           visible={startSitePicker}
           onClose={() => setStartSitePicker(false)}
-          title="Site mở khi khởi động"
-          subtitle="Chọn trong các site truyện đã lưu."
+          title={t('Site to open on launch')}
+          subtitle={t('Choose from your saved story sites.')}
           options={startSite.options}
           value={startSite.current.id}
           onSelect={startSourceId => set({ startPage: 'site', startSourceId })}

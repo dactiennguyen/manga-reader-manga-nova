@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Eraser } from '../../components/icons';
 import { Button, Checkbox, Divider, Header, Screen, Section, confirm, toast } from '../../components/ui';
+import { msg, t, tn } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { clearDetailCache } from '../../sources/cache';
 import { useBrowser } from '../../store/useBrowser';
@@ -17,20 +18,20 @@ import { formatBytes, formatCount } from '../../lib/format';
 type ItemId = 'tabs' | 'web' | 'cookies' | 'cache' | 'reading' | 'searches' | 'downloads';
 
 const ITEMS: { id: ItemId; title: string; description?: string }[] = [
-  { id: 'tabs', title: 'Đóng tất cả tab' },
-  { id: 'web', title: 'Lịch sử duyệt web', description: 'Các trang web đã mở trong trình duyệt.' },
-  { id: 'cookies', title: 'Cookie & dữ liệu trang', description: 'Đăng xuất bạn khỏi hầu hết các trang.' },
+  { id: 'tabs', title: msg('Close all tabs') },
+  { id: 'web', title: msg('Browsing history'), description: msg('Web pages you opened in the browser.') },
+  { id: 'cookies', title: msg('Cookies & site data'), description: msg('Signs you out of most sites.') },
   {
     id: 'cache',
-    title: 'Ảnh & file đệm',
-    description: 'Giải phóng dung lượng. Một số trang có thể tải chậm hơn ở lần sau.',
+    title: msg('Cached images & files'),
+    description: msg('Frees up space. Some sites may load more slowly next time.'),
   },
-  { id: 'reading', title: 'Lịch sử đọc truyện', description: 'Danh sách truyện đã đọc gần đây.' },
-  { id: 'searches', title: 'Lịch sử tìm kiếm', description: 'Từ khoá đã tìm truyện và tìm trên web.' },
+  { id: 'reading', title: msg('Reading history|clear data'), description: msg('Stories you read recently.') },
+  { id: 'searches', title: msg('Search history'), description: msg('Terms you searched for stories and on the web.') },
   {
     id: 'downloads',
-    title: 'Toàn bộ chương đã tải',
-    description: 'Xoá file chương đã tải và danh sách tải xuống.',
+    title: msg('All downloaded chapters'),
+    description: msg('Deletes downloaded chapter files and the download list.'),
   },
 ];
 
@@ -85,29 +86,32 @@ export function ClearDataScreen() {
   }, []);
 
   const taskList = Object.values(tasks);
-  const downloadBytes = taskList.reduce((sum, t) => sum + t.bytes, 0);
+  const downloadBytes = taskList.reduce((sum, task) => sum + task.bytes, 0);
 
   const description: Partial<Record<ItemId, string>> = {
-    tabs: `Đóng ${formatCount(tabCount)} tab đang mở`,
+    tabs: tn(tabCount, 'Close {n} open tab', 'Close {n} open tabs', { n: formatCount(tabCount) }),
   };
 
   const detail: Record<ItemId, string | undefined> = {
     tabs: undefined,
-    web: `${formatCount(webCount)} mục`,
+    web: tn(webCount, '{n} item', '{n} items', { n: formatCount(webCount) }),
     cookies: undefined,
-    cache: cacheSize === null ? 'Đang tính dung lượng…' : formatBytes(cacheSize),
-    reading: `${formatCount(readingCount)} truyện`,
-    searches: `${formatCount(searchCount)} từ khoá`,
-    downloads: `${formatCount(taskList.length)} chương · ${formatBytes(downloadBytes)}`,
+    cache: cacheSize === null ? t('Calculating size…') : formatBytes(cacheSize),
+    reading: tn(readingCount, '{n} story', '{n} stories', { n: formatCount(readingCount) }),
+    searches: tn(searchCount, '{n} search term', '{n} search terms', { n: formatCount(searchCount) }),
+    downloads: tn(taskList.length, '{n} chapter · {size}', '{n} chapters · {size}', {
+      n: formatCount(taskList.length),
+      size: formatBytes(downloadBytes),
+    }),
   };
 
   const selected = ITEMS.filter(item => checked[item.id]);
 
   const clear = async () => {
     const ok = await confirm(
-      'Xoá dữ liệu đã chọn?',
-      `${selected.map(item => `• ${item.title}`).join('\n')}\n\nKhông thể hoàn tác thao tác này.`,
-      { confirmText: 'Xoá', destructive: true },
+      t('Clear the selected data?'),
+      `${selected.map(item => `• ${t(item.title)}`).join('\n')}\n\n${t('This cannot be undone.')}`,
+      { confirmText: t('Clear'), destructive: true },
     );
     if (!ok) {
       return;
@@ -121,7 +125,8 @@ export function ClearDataScreen() {
       try {
         await task();
       } catch (error) {
-        failures.push(`${ITEMS.find(i => i.id === id)?.title}: ${errorMessage(error)}`);
+        const title = ITEMS.find(i => i.id === id)?.title;
+        failures.push(`${title ? t(title) : id}: ${errorMessage(error)}`);
       }
     };
     const history = useHistory.getState();
@@ -144,14 +149,18 @@ export function ClearDataScreen() {
     });
     await run('downloads', () => removeDownloads(Object.values(useDownloads.getState().tasks), true));
     setClearing(false);
-    toast(failures.length ? `Một số mục chưa xoá được — ${failures.join('; ')}` : 'Đã xoá dữ liệu');
+    toast(
+      failures.length
+        ? t("Some items couldn't be cleared — {errors}", { errors: failures.join('; ') })
+        : t('Data cleared'),
+    );
   };
 
   return (
     <Screen>
-      <Header title="Xoá dữ liệu" />
+      <Header title={t('Clear data')} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Section footer="Bookmark, tiến độ đọc, cài đặt và trang web đã lưu offline không bị ảnh hưởng.">
+        <Section footer={t("Bookmarks, reading progress, settings and pages saved offline aren't affected.")}>
           {ITEMS.map((item, index) => (
             <View key={item.id}>
               {index > 0 && <Divider inset={space.lg + 34} />}
@@ -165,8 +174,10 @@ export function ClearDataScreen() {
                   onChange={value => setChecked(current => ({ ...current, [item.id]: value }))}
                 />
                 <View style={styles.flex}>
-                  <Text style={[font.body, { color: c.text }]}>{item.title}</Text>
-                  <Text style={[font.caption, { color: c.muted }]}>{description[item.id] ?? item.description}</Text>
+                  <Text style={[font.body, { color: c.text }]}>{t(item.title)}</Text>
+                  <Text style={[font.caption, { color: c.muted }]}>
+                    {description[item.id] ?? (item.description && t(item.description))}
+                  </Text>
                   {!!detail[item.id] && (
                     <Text style={[font.caption, styles.detail, { color: c.textSecondary }]}>
                       {detail[item.id]}
@@ -178,7 +189,7 @@ export function ClearDataScreen() {
           ))}
         </Section>
         <Button
-          title="Xoá dữ liệu"
+          title={t('Clear data')}
           icon={Eraser}
           variant="danger"
           loading={clearing}

@@ -55,7 +55,7 @@ const pagePath = (page: number) => (page > 1 ? `page/${page}/` : '');
 
 const NSFW_GENRES = /adult|mature|smut|hentai|ecchi|18\+|erotic/i;
 
-const PLACEHOLDER = /^(-+|n\/?a|none|unknown|updating|đang cập nhật)$/i;
+const PLACEHOLDER = /^(-+|n\/?a|none|unknown|updating|đang cập nhật)$/i; // i18n-ignore: matched on Vietnamese sites
 
 function parseListing($: CheerioAPI, base: string, scope?: string, harvestDir?: string): ListPage {
   const root = scope ? $(scope) : $.root();
@@ -112,7 +112,7 @@ function readerImages(html: string): string[] {
 function statusOf($: CheerioAPI): string | undefined {
   const fromImptdt = $('.imptdt, .tsinfo .imptdt')
     .toArray()
-    .find(el => /status|estado|statut|durum|trạng thái/i.test($(el).text()));
+    .find(el => /status|estado|statut|durum|trạng thái/i.test($(el).text())); // i18n-ignore: matched on Vietnamese sites
   if (fromImptdt) {
     return textOf($(fromImptdt).find('i, a')) || undefined;
   }
@@ -126,7 +126,7 @@ function authorsOf($: CheerioAPI): string[] {
   const values: string[] = [];
   $('.imptdt, .fmed, .infotable tr').each((_, el) => {
     const text = cleanText($(el).text());
-    if (/author|artist|autor|tác giả|yazar/i.test(text)) {
+    if (/author|artist|autor|tác giả|yazar/i.test(text)) { // i18n-ignore: matched on Vietnamese sites
       const value = textOf($(el).find('i, span, td:last-child, a'));
       if (value && !PLACEHOLDER.test(value)) {
         values.push(...value.split(/,\s*/));
@@ -233,7 +233,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
       .filter(uri => uri && !uri.startsWith('data:'));
   }
   if (!pages.length) {
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   const headers = imageHeaders(site);
   return {

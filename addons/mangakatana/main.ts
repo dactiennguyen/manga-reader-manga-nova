@@ -61,7 +61,7 @@ async function load(url: string, options?: RequestOptions): Promise<{ url: strin
       return res;
     }
     if (attempt >= RETRY_DELAYS.length) {
-      throw new HttpError('MangaKatana không trả về dữ liệu. Thử lại sau ít phút.', res.status, url);
+      throw new HttpError('MangaKatana returned no data. Try again in a few minutes.', res.status, url);
     }
     await sleep(RETRY_DELAYS[attempt]);
   }
@@ -264,7 +264,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
   const $book = $('#single_book');
   const title = textOf($book.find('h1.heading')) || cleanText($('meta[property="og:title"]').attr('content'));
   if (!$book.length || !title) {
-    throw new Error('Không tìm thấy truyện trên MangaKatana.');
+    throw new Error('Manga not found on MangaKatana.');
   }
 
   const genres = uniqBy(
@@ -318,7 +318,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
     u => u,
   );
   if (!pages.length) {
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   const title =
     textOf($('.uk-breadcrumb li.uk-active')) || cleanText($('title').text()).split(/\s+-\s+/)[0] || undefined;

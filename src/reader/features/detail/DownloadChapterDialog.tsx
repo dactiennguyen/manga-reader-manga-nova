@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-n
 import { Sheet } from '../../components/Sheet';
 import { Download } from '../../components/icons';
 import { Button, Radio, toast } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import type { Chapter } from '../../sources/types';
 import { useProgress } from '../../store/progress';
 import { downloadId, useDownloads, type DownloadManga } from '../../store/useDownloads';
@@ -55,7 +56,11 @@ export function DownloadChapterDialog({
 
   const confirmDownload = () => {
     const added = useDownloads.getState().enqueue(manga, pending);
-    toast(added ? `Đã thêm ${added} chương vào hàng đợi tải` : 'Các chương này đã có trong hàng đợi tải');
+    toast(
+      added
+        ? tn(added, 'Added {count} chapter to the download queue', 'Added {count} chapters to the download queue')
+        : t('These chapters are already in the download queue'),
+    );
     onClose();
   };
 
@@ -82,30 +87,30 @@ export function DownloadChapterDialog({
   }
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Tải chương" subtitle={manga.mangaTitle} scroll={false}>
+    <Sheet visible={visible} onClose={onClose} title={t('Download chapters')} subtitle={manga.mangaTitle} scroll={false}>
       <ScrollView bounces={false} style={{ maxHeight: height * 0.55 }}>
         <Radio
           selected={mode === 'all'}
-          label="Tất cả chương"
-          description={`${counts.all} chương`}
+          label={t('All chapters')}
+          description={tn(counts.all, '{count} chapter', '{count} chapters')}
           onPress={() => setMode('all')}
         />
         <Radio
           selected={mode === 'unread'}
-          label="Chương chưa đọc"
-          description={`${counts.unread} chương`}
+          label={t('Unread chapters')}
+          description={tn(counts.unread, '{count} chapter', '{count} chapters')}
           onPress={() => setMode('unread')}
         />
         <Radio
           selected={mode === 'missing'}
-          label="Chương chưa tải"
-          description={`${counts.missing} chương`}
+          label={t('Chapters not downloaded')}
+          description={tn(counts.missing, '{count} chapter', '{count} chapters')}
           onPress={() => setMode('missing')}
         />
         <Radio
           selected={mode === 'range'}
-          label="Chọn khoảng"
-          description="Chọn khoảng chương cần tải"
+          label={t('Choose a range')}
+          description={t('Choose the range of chapters to download')}
           onPress={() => setMode('range')}
         />
         {mode === 'range' && ordered.length > 0 && (
@@ -114,17 +119,27 @@ export function DownloadChapterDialog({
       </ScrollView>
 
       <View style={[styles.summary, { borderTopColor: c.border }]}>
-        <Text style={[font.label, { color: c.text }]}>Sẽ tải {pending.length} chương</Text>
+        <Text style={[font.label, { color: c.text }]}>
+          {tn(pending.length, 'Will download {count} chapter', 'Will download {count} chapters')}
+        </Text>
         {skipped > 0 && (
           <Text style={[font.caption, { color: c.muted }]}>
-            Bỏ qua {skipped} chương đã tải hoặc đang trong hàng đợi
+            {tn(
+              skipped,
+              'Skipping {count} chapter already downloaded or queued',
+              'Skipping {count} chapters already downloaded or queued',
+            )}
           </Text>
         )}
       </View>
       <View style={styles.actions}>
-        <Button title="Huỷ" variant="secondary" onPress={onClose} style={styles.flex} />
+        <Button title={t('Cancel')} variant="secondary" onPress={onClose} style={styles.flex} />
         <Button
-          title={pending.length ? `Tải ${pending.length} chương` : 'Tải'}
+          title={
+            pending.length
+              ? tn(pending.length, 'Download {count} chapter', 'Download {count} chapters')
+              : t('Download')
+          }
           icon={Download}
           disabled={!pending.length}
           onPress={confirmDownload}

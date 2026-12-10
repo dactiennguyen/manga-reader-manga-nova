@@ -582,7 +582,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
   const rows = infoRows($);
   const find = (pattern: RegExp) => rows.find(row => pattern.test(row.label));
 
-  const genreRow = find(/genre|thể loại|category/);
+  const genreRow = find(/genre|thể loại|category/); // i18n-ignore: matched on Vietnamese sites
   const genres = uniqBy(
     (genreRow?.$value.find('a').toArray() ?? [])
       .map(el => {
@@ -597,7 +597,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     textOf($('.col-info-desc .desc h3.title, .books .title, h3.title')) ||
     textOf($('.detail-novel h1, h1')) ||
     cleanText($('meta[property="og:title"]').attr('content'));
-  const altRow = find(/alternative|other name|tên khác/);
+  const altRow = find(/alternative|other name|tên khác/); // i18n-ignore: matched on Vietnamese sites
   const altTitles = altRow
     ? cleanText(altRow.$value.text())
         .split(/\s*[;,]\s*/)
@@ -614,11 +614,11 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
       imageSrc($('.m-imgtxt .pic img, .book img, .info-holder img, .detail-novel img'), `${base}/`) ||
       $('meta[property="og:image"]').attr('content'),
     description: descriptionOf($),
-    status: rowLinks($, find(/status|trạng thái/))[0],
-    authors: rowLinks($, find(/author|tác giả/)),
+    status: rowLinks($, find(/status|trạng thái/))[0], // i18n-ignore: matched on Vietnamese sites
+    authors: rowLinks($, find(/author|tác giả/)), // i18n-ignore: matched on Vietnamese sites
     genres,
     rating: ratingOf($),
-    views: rowLinks($, find(/view|lượt xem/))[0],
+    views: rowLinks($, find(/view|lượt xem/))[0], // i18n-ignore: matched on Vietnamese sites
     chapters,
     nsfw: genres.some(g => NSFW_GENRES.test(g.name)),
   };
@@ -629,7 +629,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
   const selector = CONTENT_SELECTORS.find(sel => $(sel).length);
   const $root = selector ? $(selector).first().clone() : undefined;
   if (!$root) {
-    throw new Error('Không tìm thấy nội dung chương này.');
+    throw new Error('Could not find the content of this chapter.');
   }
   $root
     .find(
@@ -638,7 +638,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
     .remove();
   const paragraphs = cleanParagraphs(paragraphsOf($, $root), site);
   if (!paragraphs.length) {
-    throw new Error('Chương này không có nội dung chữ.');
+    throw new Error('This chapter has no text.');
   }
   const title =
     textOf($('.chr-title .chr-text, .chr-title')) ||

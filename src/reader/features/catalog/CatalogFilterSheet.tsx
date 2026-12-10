@@ -5,6 +5,7 @@ import { ErrorView } from '../../components/ErrorView';
 import { Sheet } from '../../components/Sheet';
 import { X } from '../../components/icons';
 import { Button, Chip, SearchField } from '../../components/ui';
+import { t } from '../../i18n';
 import type { Genre, SourceConfig } from '../../sources/types';
 import { font, space, useTheme } from '../../theme';
 import { getCachedGenres, loadGenres } from './genreCache';
@@ -40,11 +41,11 @@ export function CatalogFilterSheet({
   const token = useRequestToken();
 
   const load = useCallback(() => {
-    const t = token.next();
+    const ticket = token.next();
     setError(undefined);
     loadGenres(source).then(
-      list => token.isCurrent(t) && setGenres(list),
-      e => token.isCurrent(t) && setError(e),
+      list => token.isCurrent(ticket) && setGenres(list),
+      e => token.isCurrent(ticket) && setError(e),
     );
   }, [source, token]);
 
@@ -82,7 +83,7 @@ export function CatalogFilterSheet({
             value={genreFilter}
             onChangeText={setGenreFilter}
             onClear={() => setGenreFilter('')}
-            placeholder="Lọc thể loại"
+            placeholder={t('Filter genres')}
             style={styles.field}
           />
         )}
@@ -92,11 +93,13 @@ export function CatalogFilterSheet({
           ))}
         </View>
         {!shownGenres.length && (
-          <Text style={[font.body, styles.message, { color: c.muted }]}>Không có thể loại nào khớp.</Text>
+          <Text style={[font.body, styles.message, { color: c.muted }]}>{t('No matching genres.')}</Text>
         )}
       </>
     ) : (
-      <Text style={[font.body, styles.message, { color: c.muted }]}>Site này không cung cấp danh sách thể loại.</Text>
+      <Text style={[font.body, styles.message, { color: c.muted }]}>
+        {t("This site doesn't provide a genre list.")}
+      </Text>
     );
   } else if (error) {
     genreBody = <ErrorView error={error} onRetry={load} style={styles.inline} />;
@@ -104,7 +107,7 @@ export function CatalogFilterSheet({
     genreBody = (
       <View style={styles.loading}>
         <ActivityIndicator color={c.accent} />
-        <Text style={[font.body, { color: c.muted }]}>Đang tải thể loại…</Text>
+        <Text style={[font.body, { color: c.muted }]}>{t('Loading genres…')}</Text>
       </View>
     );
   }
@@ -113,12 +116,12 @@ export function CatalogFilterSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Tìm & lọc"
+      title={t('Search & filter')}
       subtitle={source.name}
       right={
         (!!query || !!genre) && (
           <Button
-            title="Bỏ lọc"
+            title={t('Clear filters')}
             icon={X}
             variant="ghost"
             small
@@ -135,12 +138,12 @@ export function CatalogFilterSheet({
         onChangeText={setInput}
         onClear={() => setInput('')}
         onSubmitEditing={() => submit(input)}
-        placeholder="Tìm theo tên truyện"
+        placeholder={t('Search by story title')}
         style={styles.field}
       />
       <RecentSearches filter={input} onPick={submit} limit={5} embedded />
       <Text style={[font.overline, styles.title, { color: c.muted }]}>
-        Thể loại{genres?.length ? ` (${genres.length})` : ''}
+        {genres?.length ? t('Genres ({count})', { count: genres.length }) : t('Genres')}
       </Text>
       {genreBody}
     </Sheet>

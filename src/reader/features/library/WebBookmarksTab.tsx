@@ -16,6 +16,7 @@ import {
   confirm,
   toast,
 } from '../../components/ui';
+import { t } from '../../i18n';
 import { formatDate } from '../../lib/time';
 import { displayUrl, ensureScheme, looksLikeUrl } from '../../lib/url';
 import { useBrowser, type WebBookmark } from '../../store/useBrowser';
@@ -54,7 +55,7 @@ function WebBookmarkRowBase({
         size={18}
         color={c.muted}
         onPress={() => onMenu(item)}
-        accessibilityLabel="Tuỳ chọn"
+        accessibilityLabel={t('Options')}
       />
     </Pressable>
   );
@@ -100,7 +101,7 @@ export function WebBookmarksTab() {
       return;
     }
     if (!looksLikeUrl(url.trim())) {
-      toast('Địa chỉ trang web không hợp lệ');
+      toast(t('Invalid web address'));
       return;
     }
     updateWebBookmark(editing.id, { title: title.trim(), url: ensureScheme(url.trim()) });
@@ -109,10 +110,11 @@ export function WebBookmarksTab() {
 
   const remove = async (item: WebBookmark) => {
     setMenu(null);
-    const ok = await confirm('Xoá đánh dấu', `Xoá “${item.title || displayUrl(item.url)}” khỏi trang đã đánh dấu?`, {
-      confirmText: 'Xoá',
-      destructive: true,
-    });
+    const ok = await confirm(
+      t('Delete bookmark'),
+      t('Delete “{title}” from bookmarked pages?', { title: item.title || displayUrl(item.url) }),
+      { confirmText: t('Delete'), destructive: true },
+    );
     if (ok) {
       removeWebBookmarks([item.id]);
     }
@@ -122,8 +124,8 @@ export function WebBookmarksTab() {
     return (
       <EmptyState
         icon={Bookmark}
-        title="Chưa có trang đánh dấu"
-        message="Bạn chưa đánh dấu trang web nào. Mở một trang trong trình duyệt rồi chọn “Đánh dấu trang” trong menu để lưu vào đây."
+        title={t('No bookmarked pages yet|library')}
+        message={t("You haven't bookmarked any web pages. Open a page in the browser and choose “Bookmark this page” in the menu to save it here.")}
       />
     );
   }
@@ -135,7 +137,7 @@ export function WebBookmarksTab() {
           value={query}
           onChangeText={setQuery}
           onClear={() => setQuery('')}
-          placeholder="Lọc theo tiêu đề, địa chỉ…"
+          placeholder={t('Filter by title or address…')}
         />
       </View>
       {items.length ? (
@@ -149,36 +151,36 @@ export function WebBookmarksTab() {
           scrollEventThrottle={16}
         />
       ) : (
-        <EmptyState icon={SearchX} title="Không tìm thấy kết quả" message="Thử từ khoá khác." />
+        <EmptyState icon={SearchX} title={t('No results|bookmarks')} message={t('Try another keyword.')} />
       )}
 
       <Sheet
         visible={menu !== null}
         onClose={() => setMenu(null)}
         title={menu?.title || (menu ? displayUrl(menu.url) : undefined)}
-        subtitle={menu ? `Đánh dấu ngày ${formatDate(menu.addedAt)}` : undefined}
+        subtitle={menu ? t('Bookmarked on {date}', { date: formatDate(menu.addedAt) }) : undefined}
       >
         {menu && (
           <>
             <ListItem
-              title="Mở trong tab mới"
+              title={t('Open in new tab')}
               icon={SquarePlus}
               onPress={() => {
                 setMenu(null);
                 open(menu);
               }}
             />
-            <ListItem title="Sửa" icon={Pencil} onPress={() => startEdit(menu)} />
+            <ListItem title={t('Edit')} icon={Pencil} onPress={() => startEdit(menu)} />
             <ListItem
-              title="Sao chép địa chỉ"
+              title={t('Copy address')}
               icon={Copy}
               onPress={() => {
                 Clipboard.setString(menu.url);
                 setMenu(null);
-                toast('Đã sao chép địa chỉ');
+                toast(t('Address copied'));
               }}
             />
-            <ListItem title="Xoá" icon={Trash2} destructive onPress={() => remove(menu)} />
+            <ListItem title={t('Delete')} icon={Trash2} destructive onPress={() => remove(menu)} />
           </>
         )}
       </Sheet>
@@ -186,16 +188,16 @@ export function WebBookmarksTab() {
       <Dialog
         visible={editing !== null}
         onClose={() => setEditing(null)}
-        title="Sửa trang đánh dấu"
+        title={t('Edit bookmarked page')}
         actions={[
-          { label: 'Huỷ', onPress: () => setEditing(null) },
-          { label: 'Lưu', variant: 'primary', onPress: saveEdit, disabled: !url.trim() },
+          { label: t('Cancel'), onPress: () => setEditing(null) },
+          { label: t('Save'), variant: 'primary', onPress: saveEdit, disabled: !url.trim() },
         ]}
       >
         <View>
-          <FieldLabel>Tiêu đề</FieldLabel>
-          <TextField value={title} onChangeText={setTitle} placeholder="Tiêu đề trang" />
-          <FieldLabel>Địa chỉ</FieldLabel>
+          <FieldLabel>{t('Title')}</FieldLabel>
+          <TextField value={title} onChangeText={setTitle} placeholder={t('Page title')} />
+          <FieldLabel>{t('Address')}</FieldLabel>
           <TextField
             value={url}
             onChangeText={setUrl}

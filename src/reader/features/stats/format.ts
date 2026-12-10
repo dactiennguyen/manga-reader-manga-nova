@@ -1,3 +1,5 @@
+import { t } from '../../i18n';
+
 export function formatMinutesShort(minutes: number): string {
   const m = Math.round(minutes);
   if (m < 60) {
@@ -5,16 +7,16 @@ export function formatMinutesShort(minutes: number): string {
   }
   const h = Math.floor(m / 60);
   const rest = m % 60;
-  return rest ? `${h}g${String(rest).padStart(2, '0')}` : `${h}g`;
+  return rest ? t('{h}h{m}', { h, m: String(rest).padStart(2, '0') }) : t('{h}h', { h });
 }
 
 export function formatDurationShort(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
   if (s < 60) {
-    return `${s} giây`;
+    return t('{s} s', { s });
   }
   if (s < 3600) {
-    return `${Math.floor(s / 60)} phút`;
+    return t('{m} min', { m: Math.floor(s / 60) });
   }
   return formatMinutesShort(Math.floor(s / 60));
 }

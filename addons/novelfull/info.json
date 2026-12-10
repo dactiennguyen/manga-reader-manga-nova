@@ -1,7 +1,7 @@
 {
   "uid": "novelfull",
   "label": "NovelFull",
-  "desc": "Site novel dùng chung mã NovelFull/NovelBin/FreeWebNovel (NovelBin, NovelLive, LightNovelPub.me, AllNovelUpdates, NovGo…).",
+  "desc": "Novel sites sharing the NovelFull/NovelBin/FreeWebNovel code (NovelBin, NovelLive, LightNovelPub.me, AllNovelUpdates, NovGo…).",
   "version": 2,
   "sdk": 1,
   "type": "catalog",
@@ -12,15 +12,15 @@
   "sorts": [
     {
       "id": "latest",
-      "label": "Mới cập nhật"
+      "label": "Latest"
     },
     {
       "id": "popular",
-      "label": "Phổ biến"
+      "label": "Popular"
     },
     {
       "id": "new",
-      "label": "Truyện mới"
+      "label": "New"
     }
   ],
   "itemLinkSelector": ".novel-title a, .truyen-title a, .li-row .tit a, .ul-list1 .tit a, .list-novel .title-home-novel a",

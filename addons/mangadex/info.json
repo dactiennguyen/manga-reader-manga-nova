@@ -1,7 +1,7 @@
 {
   "uid": "mangadex",
   "label": "MangaDex",
-  "desc": "Dùng API chính thức của MangaDex. Chọn ngôn ngữ chương trong phần cài đặt nguồn.",
+  "desc": "Uses the official MangaDex API. Pick the chapter language in the source settings.",
   "version": 2,
   "sdk": 1,
   "type": "catalog",
@@ -12,19 +12,19 @@
   "sorts": [
     {
       "id": "latest",
-      "label": "Mới cập nhật"
+      "label": "Latest"
     },
     {
       "id": "popular",
-      "label": "Theo dõi nhiều"
+      "label": "Most followed"
     },
     {
       "id": "new",
-      "label": "Truyện mới"
+      "label": "New"
     },
     {
       "id": "rating",
-      "label": "Đánh giá"
+      "label": "Rating"
     },
     {
       "id": "az",

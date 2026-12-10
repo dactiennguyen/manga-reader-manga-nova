@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Dialog } from '../../components/Sheet';
 import { ShieldAlert } from '../../components/icons';
+import { t } from '../../i18n';
 import { useSettings } from '../../store/useSettings';
 import { font, useTheme } from '../../theme';
 
@@ -22,9 +23,9 @@ export function AdultContentDialog({
       visible={visible}
       onClose={onClose}
       actions={[
-        { label: 'Tôi chưa đủ 18 tuổi', variant: 'secondary', onPress: onClose },
+        { label: t("I'm under 18"), variant: 'secondary', onPress: onClose },
         {
-          label: 'Tôi đủ 18 tuổi',
+          label: t("I'm 18 or older"),
           variant: 'primary',
           onPress: () => {
             set({ ageConfirmed: true, showNsfw: true });
@@ -37,13 +38,12 @@ export function AdultContentDialog({
       <View style={[styles.icon, { backgroundColor: c.dangerSoft }]}>
         <ShieldAlert size={26} color={c.danger} />
       </View>
-      <Text style={[font.heading, { color: c.text }]}>Nội dung nhạy cảm</Text>
+      <Text style={[font.heading, { color: c.text }]}>{t('Sensitive content')}</Text>
       <Text style={[font.body, { color: c.textSecondary }]}>
-        Khi tiếp tục, bạn xác nhận mình đủ 18 tuổi hoặc đủ tuổi trưởng thành theo luật nơi bạn sống.
+        {t('By continuing, you confirm that you are 18 or older, or an adult under the law where you live.')}
       </Text>
       <Text style={[font.caption, { color: c.muted }]}>
-        Nếu bạn chưa đủ 18 tuổi, vui lòng rời khỏi phần này. Bạn có thể tắt nội dung 18+ bất cứ lúc
-        nào trong Cài đặt.
+        {t("If you're under 18, please leave this section. You can turn off 18+ content at any time in Settings.")}
       </Text>
     </Dialog>
   );

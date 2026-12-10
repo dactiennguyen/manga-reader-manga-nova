@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { RootStackParamList } from '../../app/routes';
 import { Dialog } from '../../components/Sheet';
 import { Flame, PartyPopper } from '../../components/icons';
+import { t, tn } from '../../i18n';
 import { addDays, dayKey } from '../../lib/time';
 import { useSettings } from '../../store/useSettings';
 import { computeStreak, useStats } from '../../store/useStats';
@@ -32,12 +33,12 @@ function pendingCelebration(): Celebration | null {
 
 function celebrationMessage({ days, record }: Celebration): string {
   if (days <= 1) {
-    return 'Khởi đầu tốt! Bạn vừa bắt đầu chuỗi ngày đọc mới. Tiếp tục nhé! 📖';
+    return t('Great start! You just began a new reading streak. Keep it up! 📖');
   }
   if (record) {
-    return `Kỷ lục mới! ${days} ngày đọc liên tiếp, chuỗi dài nhất từ trước đến nay. 🏆`;
+    return t('New record! {days} days of reading in a row, your longest streak ever. 🏆', { days });
   }
-  return `Bạn đã đọc ${days} ngày liên tiếp. Ngày mai nhớ quay lại để giữ chuỗi nhé! 🔥`;
+  return t("You've read {days} days in a row. Come back tomorrow to keep your streak going! 🔥", { days });
 }
 
 export function StreakCelebration({ navigation }: { navigation: NavigationContainerRef<RootStackParamList> }) {
@@ -79,22 +80,22 @@ export function StreakCelebration({ navigation }: { navigation: NavigationContai
       onClose={close}
       actions={[
         {
-          label: 'Xem thống kê',
+          label: t('View stats'),
           onPress: () => {
             close();
             navigation.navigate('ReadingStats');
           },
         },
-        { label: 'Đọc tiếp', variant: 'primary', onPress: close },
+        { label: t('Continue reading'), variant: 'primary', onPress: close },
       ]}
     >
       <View style={styles.top}>
         <View style={[styles.badge, { backgroundColor: c.accentSoft }]}>
           <Icon size={32} color={c.accent} />
         </View>
-        <Text style={[font.heading, { color: c.text }]}>Chuỗi ngày đọc</Text>
+        <Text style={[font.heading, { color: c.text }]}>{t('Reading streak')}</Text>
         <Text style={[styles.hero, { color: c.text }]}>
-          {celebration.days} <Text style={[font.body, { color: c.muted }]}>ngày</Text>
+          {celebration.days} <Text style={[font.body, { color: c.muted }]}>{tn(celebration.days, 'day', 'days')}</Text>
         </Text>
       </View>
       <Text style={[font.body, styles.center, { color: c.textSecondary }]}>{celebrationMessage(celebration)}</Text>

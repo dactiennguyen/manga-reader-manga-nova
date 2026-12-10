@@ -19,6 +19,7 @@ import {
   Section,
   toast,
 } from '../../components/ui';
+import { t } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { getHost } from '../../lib/url';
 import { languageName } from '../../sources';
@@ -29,7 +30,7 @@ import { useSources } from '../../store/useSources';
 import { font, radius, space, useTheme } from '../../theme';
 import { AddonIcon, addonHomeUrl, contentLabel } from './AddonsTab';
 
-/** Sites shown on the detail screen before "Xem tất cả". */
+/** Sites shown on the detail screen before "See all". */
 const SITE_PREVIEW = 5;
 
 export function AddonDetailScreen() {
@@ -60,7 +61,7 @@ export function AddonDetailScreen() {
     return (
       <Screen>
         <Header title="Addon" />
-        <EmptyState icon={Puzzle} title="Không tìm thấy addon" message="Addon này không còn trong app." />
+        <EmptyState icon={Puzzle} title={t('Addon not found')} message={t('This addon is no longer in the app.')} />
       </Screen>
     );
   }
@@ -70,7 +71,11 @@ export function AddonDetailScreen() {
   const update = pendingUpdates(manifest).find(e => e.uid === uid);
   const fromRepoOnly = entry.origin === 'update' && entry.builtinVersion === undefined;
   const updatedBuiltin = entry.origin === 'update' && entry.builtinVersion !== undefined;
-  const source = fromRepoOnly ? 'Cài từ kho' : updatedBuiltin ? 'Cập nhật từ kho' : 'Có sẵn trong app';
+  const source = fromRepoOnly
+    ? t('Installed from repo')
+    : updatedBuiltin
+      ? t('Updated from repo')
+      : t('Built into the app');
 
   const runUpdate = async () => {
     if (!update || !repoUrl) {
@@ -78,33 +83,33 @@ export function AddonDetailScreen() {
     }
     try {
       const pkg = await installFromRepo(update, repoUrl);
-      toast(`Đã cập nhật ${pkg.info.label} v${pkg.info.version}`);
+      toast(t('Updated {name} to v{version}', { name: pkg.info.label, version: pkg.info.version }));
     } catch (error) {
-      toast(`Không cập nhật được: ${errorMessage(error)}`);
+      toast(t('Could not update: {error}', { error: errorMessage(error) }));
     }
   };
 
   const restore = async () => {
     const ok = await confirm(
-      `Gỡ bản cập nhật của ${info.label}?`,
-      `Addon sẽ quay về bản có sẵn trong app (v${entry.builtinVersion}).`,
-      { confirmText: 'Gỡ bản cập nhật' },
+      t('Remove the update of {name}?', { name: info.label }),
+      t('The addon goes back to the version built into the app (v{version}).', { version: String(entry.builtinVersion) }),
+      { confirmText: t('Remove update') },
     );
     if (ok) {
       uninstallAddon(uid);
-      toast(`${info.label}: đã về bản có sẵn`);
+      toast(t('{name}: back to the built-in version', { name: info.label }));
     }
   };
 
   const remove = async () => {
     const ok = await confirm(
-      `Gỡ ${info.label}?`,
-      'Các site dùng addon này sẽ không mở được bằng giao diện của app cho tới khi bạn cài lại.',
-      { confirmText: 'Gỡ addon', destructive: true },
+      t('Remove {name}?', { name: info.label }),
+      t("Sites that use this addon won't open in the app's own view until you install it again."),
+      { confirmText: t('Remove addon'), destructive: true },
     );
     if (ok) {
       uninstallAddon(uid);
-      toast(`Đã gỡ ${info.label}`);
+      toast(t('Removed {name}', { name: info.label }));
       navigation.goBack();
     }
   };
@@ -121,10 +126,12 @@ export function AddonDetailScreen() {
                 {info.label}
               </Text>
               <Text style={[font.label, { color: c.textSecondary }]}>
-                Phiên bản {info.version} · {source}
+                {t('Version {version}', { version: info.version })} · {source}
               </Text>
               <Text style={[font.caption, { color: c.muted }]}>
-                {[contentLabel(info.content), info.allowCustomSites ? 'thêm được site khác' : ''].filter(Boolean).join(' · ')}
+                {[contentLabel(info.content), info.allowCustomSites ? t('other sites can be added') : '']
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
             </View>
           </View>
@@ -132,7 +139,11 @@ export function AddonDetailScreen() {
             <View style={styles.actions}>
               {update && (
                 <Button
-                  title={update.sdk > SDK_VERSION ? `v${update.version} cần app mới hơn` : `Cập nhật lên v${update.version}`}
+                  title={
+                    update.sdk > SDK_VERSION
+                      ? t('v{version} needs a newer app', { version: update.version })
+                      : t('Update to v{version}', { version: update.version })
+                  }
                   icon={RefreshCw}
                   disabled={update.sdk > SDK_VERSION}
                   loading={busy}
@@ -142,7 +153,7 @@ export function AddonDetailScreen() {
               )}
               {updatedBuiltin && (
                 <Button
-                  title={`Về bản có sẵn (v${entry.builtinVersion})`}
+                  title={t('Back to built-in (v{version})', { version: String(entry.builtinVersion) })}
                   icon={RotateCcw}
                   variant="secondary"
                   onPress={restore}
@@ -150,19 +161,19 @@ export function AddonDetailScreen() {
                 />
               )}
               {fromRepoOnly && (
-                <Button title="Gỡ addon" icon={Trash2} variant="danger" onPress={remove} style={styles.flex} />
+                <Button title={t('Remove addon')} icon={Trash2} variant="danger" onPress={remove} style={styles.flex} />
               )}
             </View>
           )}
         </View>
 
         {!!info.desc && (
-          <Section title="Giới thiệu">
-            <Text style={[font.body, styles.desc, { color: c.textSecondary }]}>{info.desc}</Text>
+          <Section title={t('About|addon')}>
+            <Text style={[font.body, styles.desc, { color: c.textSecondary }]}>{t(info.desc)}</Text>
           </Section>
         )}
 
-        <Section title={`Site · ${sites.length}`}>
+        <Section title={t('Sites · {count}', { count: sites.length })}>
           {sites.slice(0, SITE_PREVIEW).map((site, index) => (
             <View key={site.id}>
               {index > 0 && <Divider inset={68} />}
@@ -180,7 +191,7 @@ export function AddonDetailScreen() {
             <>
               <Divider />
               <ListItem
-                title={`Xem tất cả ${sites.length} site`}
+                title={t('See all {count} sites', { count: sites.length })}
                 chevron
                 onPress={() => navigation.navigate('Addons', { engine: uid, tab: 'sites' })}
               />
@@ -190,7 +201,7 @@ export function AddonDetailScreen() {
             <>
               {sites.length > 0 && <Divider />}
               <ListItem
-                title="Thêm site dùng addon này"
+                title={t('Add a site that uses this addon')}
                 icon={Plus}
                 iconColor={c.accent}
                 onPress={() => navigation.navigate('AddSite', { engine: uid })}
@@ -198,7 +209,7 @@ export function AddonDetailScreen() {
             </>
           )}
           {!sites.length && !info.allowCustomSites && (
-            <Text style={[font.body, styles.desc, { color: c.muted }]}>Addon này chưa có site nào.</Text>
+            <Text style={[font.body, styles.desc, { color: c.muted }]}>{t('This addon has no sites yet.')}</Text>
           )}
         </Section>
       </ScrollView>

@@ -8,6 +8,7 @@ import type { RootStackParamList } from '../../app/routes';
 import { ErrorView } from '../../components/ErrorView';
 import { ChevronDown, ChevronUp, Copy, ListFilter, TextWrap } from '../../components/icons';
 import { Header, IconButton, LoadingView, Screen, SearchField, toast } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import { getText } from '../../lib/http';
 import { displayUrl } from '../../lib/url';
 import { space, useTheme } from '../../theme';
@@ -106,11 +107,11 @@ export function ViewSourceScreen() {
       return;
     }
     if (html.length > MAX_COPY) {
-      toast('Mã nguồn quá lớn để sao chép toàn bộ');
+      toast(t('The source is too large to copy in full'));
       return;
     }
     Clipboard.setString(html);
-    toast('Đã sao chép mã nguồn');
+    toast(t('Source copied'));
   };
 
   const renderText = (row: Row) => {
@@ -166,7 +167,7 @@ export function ViewSourceScreen() {
   return (
     <Screen>
       <Header
-        title="Mã nguồn"
+        title={t('Page source')}
         subtitle={displayUrl(url)}
         right={
           <>
@@ -174,13 +175,13 @@ export function ViewSourceScreen() {
               icon={TextWrap}
               active={wrap}
               onPress={() => setWrap(w => !w)}
-              accessibilityLabel="Tự xuống dòng"
+              accessibilityLabel={t('Wrap lines')}
             />
-            <IconButton icon={Copy} disabled={!html} onPress={copyAll} accessibilityLabel="Sao chép toàn bộ" />
+            <IconButton icon={Copy} disabled={!html} onPress={copyAll} accessibilityLabel={t('Copy all')} />
           </>
         }
       />
-      {state.status === 'loading' && <LoadingView label="Đang tải mã nguồn…" />}
+      {state.status === 'loading' && <LoadingView label={t('Loading source…')} />}
       {state.status === 'error' && <ErrorView error={state.error} url={url} onRetry={() => setAttempt(n => n + 1)} />}
       {state.status === 'ready' && (
         <>
@@ -189,7 +190,7 @@ export function ViewSourceScreen() {
               value={search}
               onChangeText={setSearch}
               onClear={() => setSearch('')}
-              placeholder="Tìm trong mã"
+              placeholder={t('Find in source')}
               onSubmitEditing={() => step(1)}
               style={styles.flex}
             />
@@ -198,18 +199,30 @@ export function ViewSourceScreen() {
                 {matches.length ? `${Math.min(cursor, matches.length - 1) + 1}/${matches.length}` : '0/0'}
               </Text>
             )}
-            <IconButton icon={ChevronUp} disabled={!matches.length} onPress={() => step(-1)} accessibilityLabel="Kết quả trước" />
-            <IconButton icon={ChevronDown} disabled={!matches.length} onPress={() => step(1)} accessibilityLabel="Kết quả sau" />
+            <IconButton
+              icon={ChevronUp}
+              disabled={!matches.length}
+              onPress={() => step(-1)}
+              accessibilityLabel={t('Previous match')}
+            />
+            <IconButton
+              icon={ChevronDown}
+              disabled={!matches.length}
+              onPress={() => step(1)}
+              accessibilityLabel={t('Next match')}
+            />
             <IconButton
               icon={ListFilter}
               active={filterOnly}
               disabled={!term}
               onPress={() => setFilterOnly(f => !f)}
-              accessibilityLabel="Chỉ hiện dòng khớp"
+              accessibilityLabel={t('Show matching lines only')}
             />
           </View>
           <Text style={[styles.meta, { color: c.muted }]}>
-            {`${lineCount} dòng · ${(html.length / 1024).toFixed(1)} KB`}
+            {tn(lineCount, '{count} line · {size} KB', '{count} lines · {size} KB', {
+              size: (html.length / 1024).toFixed(1),
+            })}
           </Text>
           <View style={styles.flex} onLayout={e => setHeight(e.nativeEvent.layout.height)}>
             {wrap ? (

@@ -263,6 +263,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
         .join('\n\n')
     : cleanText(descriptionEl.text());
   const rating = parseFloat(textOf($('#averagerate, .post-total-rating .score, .score')));
+  // i18n-ignore: matched on Vietnamese sites
   const alt = findRow(rows, /alt|other name|tên khác|alternativ|otros nombres/);
 
   return {
@@ -271,7 +272,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     altTitles: alt ? alt.split(/[;,/]\s*/).filter(Boolean) : undefined,
     cover: imageSrc($('.summary_image img'), base) || $('meta[property="og:image"]').attr('content'),
     description: description || undefined,
-    status: findRow(rows, /status|trạng thái|estado|statut|durum/),
+    status: findRow(rows, /status|trạng thái|estado|statut|durum/), // i18n-ignore: matched on Vietnamese sites
     authors: uniqBy(
       $('.author-content a, .artist-content a')
         .toArray()
@@ -281,7 +282,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     ),
     genres,
     rating: Number.isFinite(rating) ? rating : undefined,
-    views: findRow(rows, /rank|views|lượt xem/),
+    views: findRow(rows, /rank|views|lượt xem/), // i18n-ignore: matched on Vietnamese sites
     chapters: await fetchChapters(site, url, $),
     similar: uniqBy(
       $('.related-reading-wrap, .related-manga .related-reading-content')
@@ -335,9 +336,9 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
   }
   if (!pages.length) {
     if (/chapter_data|wpmangaprotectornonce/.test(html)) {
-      throw new Error('Chương này bị site mã hoá ảnh. Hãy mở trên web để đọc.');
+      throw new Error('The site encrypts the images of this chapter. Open it on the web to read it.');
     }
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   const headers = imageHeaders(site);
   return { kind: 'images', title, pages: uniqBy(pages, u => u).map(uri => ({ uri, headers })) };

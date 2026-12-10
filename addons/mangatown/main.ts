@@ -160,7 +160,7 @@ function normalizeStatus(value: string): string | undefined {
 function detailPageUrl(src: SourceConfig, url: string): string {
   const slug = slugOf(url);
   if (!slug) {
-    throw new Error('Đường dẫn truyện MangaTown không hợp lệ.');
+    throw new Error('Invalid MangaTown manga link.');
   }
   const isMobileDetail = getHost(url) === getHost(src.baseUrl) && match({ site: src, url }) === 'detail';
   return isMobileDetail ? url : mangaUrl(src, slug);
@@ -246,7 +246,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
 
   const title = textOf($top.find('.title')) || cleanText($('title').text());
   if (!title) {
-    throw new Error('Không đọc được thông tin truyện từ MangaTown.');
+    throw new Error('Could not read the manga details from MangaTown.');
   }
 
   return {
@@ -264,7 +264,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
     authors: uniqBy(authors.filter(Boolean), a => a),
     genres,
     rating: Number.isFinite(rating) && rating > 0 ? rating : undefined,
-    views: rank ? `Hạng #${rank}` : undefined,
+    views: rank ? `Rank #${rank}` : undefined,
     chapters: parseChapters($, base),
     nsfw: genres.some(g => NSFW_GENRES.test(g.name)),
   };
@@ -273,7 +273,7 @@ async function loadDetail(site: SourceConfig, url: string): Promise<MangaDetail>
 async function loadChapter(site: SourceConfig, url: string): Promise<ChapterContent> {
   const first = chapterBase(site, url);
   if (!first) {
-    throw new Error('Đường dẫn chương MangaTown không hợp lệ.');
+    throw new Error('Invalid MangaTown chapter link.');
   }
   const $ = parseHtml(await getText(first));
   let pages = viewerImages($, site.baseUrl);
@@ -292,7 +292,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
     pages = [...pages, ...more.flat()];
   }
   if (!pages.length) {
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   const headers = imageHeaders(site);
   const title = textOf($('.title a').first()).replace(/\s+Page\s+\d+$/i, '');

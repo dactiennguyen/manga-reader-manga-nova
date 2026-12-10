@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Cover } from '../../components/MangaCard';
 import { X } from '../../components/icons';
 import { IconButton } from '../../components/ui';
+import { t } from '../../i18n';
 import { displayUrl } from '../../lib/url';
 import { formatTime } from '../../lib/time';
 import { useProgress } from '../../store/progress';
@@ -29,20 +30,25 @@ function ReadingHistoryItemBase({
   const { c } = useTheme();
   const progress = useProgress(entry.key);
   const last = progress.last?.chapterUrl === entry.chapterUrl ? progress.last : undefined;
+  const at = last ? `${last.page + 1}${last.total ? `/${last.total}` : ''}` : '';
   const position = last
     ? entry.content === 'novel'
-      ? `Đoạn ${last.page + 1}${last.total ? `/${last.total}` : ''}`
-      : `Trang ${last.page + 1}${last.total ? `/${last.total}` : ''}`
+      ? t('Paragraph {at}', { at })
+      : t('Page {at}', { at })
     : undefined;
 
   return (
     <Pressable
       onPress={() => onOpen(entry)}
       android_ripple={{ color: c.border }}
-      accessibilityHint="Đọc tiếp chương này"
+      accessibilityHint={t('Continue reading this chapter')}
       style={styles.row}
     >
-      <Pressable onPress={() => onOpenDetail(entry)} hitSlop={4} accessibilityLabel={`Mở ${entry.title}`}>
+      <Pressable
+        onPress={() => onOpenDetail(entry)}
+        hitSlop={4}
+        accessibilityLabel={t('Open {title}', { title: entry.title })}
+      >
         <Cover uri={entry.cover} headers={headers} blur={blur} style={styles.cover} />
       </Pressable>
       <View style={styles.body}>
@@ -62,7 +68,7 @@ function ReadingHistoryItemBase({
         size={18}
         color={c.muted}
         onPress={() => onRemove(entry)}
-        accessibilityLabel={`Xoá ${entry.title} khỏi lịch sử`}
+        accessibilityLabel={t('Remove {title} from history', { title: entry.title })}
       />
     </Pressable>
   );
@@ -97,7 +103,7 @@ function WebHistoryItemBase({
         size={18}
         color={c.muted}
         onPress={() => onRemove(entry)}
-        accessibilityLabel="Xoá khỏi lịch sử"
+        accessibilityLabel={t('Remove from history')}
       />
     </Pressable>
   );

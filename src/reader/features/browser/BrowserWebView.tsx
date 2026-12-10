@@ -12,6 +12,7 @@ import type {
 import { Globe, RotateCw } from '../../components/icons';
 import { Button } from '../../components/ui';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewRef } from '../../components/WebView';
+import { t } from '../../i18n';
 import { classifyUrl, matchBlockedHost } from '../../lib/adblock';
 import { sameUrl } from '../../lib/url';
 import { useAdblock, type BlockKind } from '../../store/useAdblock';
@@ -285,11 +286,11 @@ export const BrowserWebView = memo(function TabWebView({
       <View style={[styles.errorIcon, { backgroundColor: c.surfaceAlt }]}>
         <Globe size={30} color={c.muted} />
       </View>
-      <Text style={[font.heading, styles.center, { color: c.text }]}>Không mở được trang</Text>
+      <Text style={[font.heading, styles.center, { color: c.text }]}>{t("Couldn't open the page")}</Text>
       <Text style={[font.body, styles.center, { color: c.muted }]}>
-        {description || 'Kiểm tra kết nối mạng hoặc địa chỉ trang rồi thử lại.'}
+        {description || t('Check your network connection or the page address and try again.')}
       </Text>
-      <Button title="Thử lại" icon={RotateCw} onPress={() => webRef.current?.reload()} />
+      <Button title={t('Retry')} icon={RotateCw} onPress={() => webRef.current?.reload()} />
     </View>
   );
 

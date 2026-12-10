@@ -5,6 +5,7 @@ import { TabCountButton } from '../../components/AddressBarParts';
 import { useDockList } from '../../components/ContextDock';
 import { Globe, Puzzle } from '../../components/icons';
 import { Header, IconButton, Screen } from '../../components/ui';
+import { t } from '../../i18n';
 import { useBrowser } from '../../store/useBrowser';
 import { font, radius, space, useTheme } from '../../theme';
 import { HomePage } from '../browser/HomePage';
@@ -19,8 +20,8 @@ export function HomeScreen() {
   const { c } = useTheme();
   // Count the tabs the browser will show: those in the same mode (normal or incognito) as the active tab.
   const tabCount = useBrowser(s => {
-    const incognito = !!s.tabs.find(t => t.id === s.activeTabId)?.incognito;
-    return s.tabs.reduce((n, t) => (!!t.incognito === incognito ? n + 1 : n), 0);
+    const incognito = !!s.tabs.find(item => item.id === s.activeTabId)?.incognito;
+    return s.tabs.reduce((n, item) => (!!item.incognito === incognito ? n + 1 : n), 0);
   });
   const dock = useDockList();
 
@@ -32,14 +33,14 @@ export function HomeScreen() {
   return (
     <Screen>
       <Header
-        title="Manganova"
+        title="Manga Nova"
         right={
           <>
             <IconButton
               icon={Puzzle}
               color={c.onAppBar}
               onPress={() => navigation.navigate('Addons', { tab: 'sites' })}
-              accessibilityLabel="Nguồn và addon"
+              accessibilityLabel={t('Sources and addons')}
             />
             <TabCountButton count={tabCount} onPress={openTabs} />
           </>
@@ -49,13 +50,13 @@ export function HomeScreen() {
         <Pressable
           onPress={() => navigation.push('Browser', { focus: true })}
           accessibilityRole="search"
-          accessibilityLabel="Tìm trên web hoặc nhập địa chỉ"
+          accessibilityLabel={t('Search the web or type an address')}
           android_ripple={{ color: c.border }}
           style={({ pressed }) => [styles.field, { backgroundColor: c.appBarField }, pressed && styles.pressed]}
         >
           <Globe size={20} color={c.textSecondary} />
           <Text numberOfLines={1} style={[font.body, styles.flex, { color: c.muted }]}>
-            Tìm trên web hoặc nhập địa chỉ
+            {t('Search the web or type an address')}
           </Text>
         </Pressable>
       </View>

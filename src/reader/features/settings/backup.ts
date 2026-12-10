@@ -9,6 +9,7 @@ import {
   type DocumentPickerResponse,
 } from '@react-native-documents/picker';
 
+import { t } from '../../i18n';
 import { dayKey } from '../../lib/time';
 import { hasEngine } from '../../sources';
 import type { SourceConfig } from '../../sources/types';
@@ -185,7 +186,7 @@ export async function pickBackupFile(): Promise<{ data: BackupData; fileName: st
     destination: 'cachesDirectory',
   });
   if (copy.status === 'error') {
-    throw new Error(`Không đọc được file: ${copy.copyError}`);
+    throw new Error(t("Couldn't read the file: {error}", { error: String(copy.copyError) }));
   }
   try {
     const text = await readFile(copy.localUri, 'utf8');
@@ -274,16 +275,16 @@ export function parseBackup(text: string): BackupData {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new Error('File không phải JSON hợp lệ.');
+    throw new Error(t("The file isn't valid JSON."));
   }
   if (!isRecord(raw) || raw.app !== BACKUP_APP) {
-    throw new Error('File này không phải bản sao lưu của trình đọc Manganova.');
+    throw new Error(t("This file isn't a Manga Nova reader backup."));
   }
   if (!isNumber(raw.version) || raw.version < 1) {
-    throw new Error('Bản sao lưu thiếu thông tin phiên bản.');
+    throw new Error(t('The backup has no version information.'));
   }
   if (raw.version > BACKUP_VERSION) {
-    throw new Error('Bản sao lưu được tạo từ phiên bản app mới hơn. Hãy cập nhật app rồi thử lại.');
+    throw new Error(t('The backup was made by a newer version of the app. Update the app and try again.'));
   }
 
   const data: BackupData = {

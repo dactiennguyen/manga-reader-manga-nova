@@ -1,0 +1,21 @@
+{
+  "Today": "Hôm nay",
+  "Yesterday": "Hôm qua",
+  "just now": "vừa xong",
+  "{count} minute ago": "{count} phút trước",
+  "{count} minutes ago": "{count} phút trước",
+  "{count} hour ago": "{count} giờ trước",
+  "{count} hours ago": "{count} giờ trước",
+  "{count} day ago": "{count} ngày trước",
+  "{count} days ago": "{count} ngày trước",
+  "{h} h {m} min": "{h} giờ {m} phút",
+  "{h} h": "{h} giờ",
+  "{m} min": "{m} phút",
+  "{s} s": "{s} giây",
+  "Home": "Trang chủ",
+  "Library": "Thư viện",
+  "History": "Lịch sử",
+  "Settings": "Cài đặt",
+  "Search stories": "Tìm truyện",
+  "Addons updated: {names}": "Đã cập nhật addon: {names}"
+}

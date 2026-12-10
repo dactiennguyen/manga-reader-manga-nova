@@ -10,6 +10,7 @@ import { Dialog, Sheet } from '../../components/Sheet';
 import { SideTabs } from '../../components/SideTabs';
 import { BookOpen, Download, FileText, Pause, Play, Trash2 } from '../../components/icons';
 import { Button, Checkbox, Chip, ChipRow, EmptyState, Header, IconButton, Screen, confirm, toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { formatBytes } from '../../lib/format';
 import { formatDate } from '../../lib/time';
 import { displayUrl } from '../../lib/url';
@@ -35,13 +36,11 @@ import { FileDownloads } from './FileDownloads';
 type DownloadView = ContentType | 'web' | 'files';
 
 const VIEW_OPTIONS = [
-  { value: 'manga', label: 'Truyện tranh' },
-  { value: 'novel', label: 'Tiểu thuyết' },
-  { value: 'web', label: 'Trang web' },
-  { value: 'files', label: 'Tệp & media' },
+  { value: 'manga', label: msg('Manga') },
+  { value: 'novel', label: msg('Novel') },
+  { value: 'web', label: msg('Web pages') },
+  { value: 'files', label: msg('Files & media') },
 ] as const;
-
-const CONTENT_NAME: Record<ContentType, string> = { manga: 'truyện tranh', novel: 'tiểu thuyết' };
 
 type TabParam = NonNullable<RootStackParamList['Downloads']>['tab'];
 
@@ -53,7 +52,7 @@ function viewFromParam(tab: TabParam): DownloadView {
     return 'files';
   }
   const tasks = Object.values(useDownloads.getState().tasks);
-  return !tasks.some(t => t.content === 'manga') && tasks.some(t => t.content === 'novel') ? 'novel' : 'manga';
+  return !tasks.some(task => task.content === 'manga') && tasks.some(task => task.content === 'novel') ? 'novel' : 'manga';
 }
 
 export function DownloadsScreen() {
@@ -65,6 +64,7 @@ export function DownloadsScreen() {
   const tasks = useDownloads(s => s.tasks);
   const pause = useDownloads(s => s.pause);
   const resume = useDownloads(s => s.resume);
+  const viewOptions = useMemo(() => VIEW_OPTIONS.map(option => ({ ...option, label: t(option.label) })), []);
 
   useEffect(() => {
     if (tabParam) {
@@ -73,7 +73,7 @@ export function DownloadsScreen() {
   }, [tabParam]);
 
   const scoped = useMemo(
-    () => (view === 'web' || view === 'files' ? [] : Object.values(tasks).filter(t => t.content === view)),
+    () => (view === 'web' || view === 'files' ? [] : Object.values(tasks).filter(task => task.content === view)),
     [tasks, view],
   );
   const active = scoped.filter(isActive);
@@ -91,23 +91,23 @@ export function DownloadsScreen() {
   return (
     <Screen>
       <Header
-        title="Tải xuống"
+        title={t('Downloads')}
         right={
           <>
             {active.length > 0 && (
               <IconButton
                 icon={Pause}
                 color={c.onAppBar}
-                onPress={() => pause(active.map(t => t.id))}
-                accessibilityLabel="Tạm dừng tất cả"
+                onPress={() => pause(active.map(task => task.id))}
+                accessibilityLabel={t('Pause all')}
               />
             )}
             {resumable.length > 0 && (
               <IconButton
                 icon={Play}
                 color={c.onAppBar}
-                onPress={() => resume(resumable.map(t => t.id))}
-                accessibilityLabel="Tiếp tục tất cả"
+                onPress={() => resume(resumable.map(task => task.id))}
+                accessibilityLabel={t('Resume all')}
               />
             )}
           </>
@@ -115,13 +115,13 @@ export function DownloadsScreen() {
       />
       {wide ? (
         <View style={styles.split}>
-          <SideTabs value={view} options={VIEW_OPTIONS} onChange={setView} />
+          <SideTabs value={view} options={viewOptions} onChange={setView} />
           <View style={styles.pane}>{body}</View>
         </View>
       ) : (
         <>
           <ChipRow>
-            {VIEW_OPTIONS.map(option => (
+            {viewOptions.map(option => (
               <Chip
                 key={option.value}
                 label={option.label}
@@ -169,11 +169,11 @@ function ChapterDownloads({
 
   const openSheet = useCallback((group: DownloadGroup) => setOpenKey(group.mangaKey), []);
   const pauseGroup = useCallback(
-    (group: DownloadGroup) => pause(group.tasks.filter(isActive).map(t => t.id)),
+    (group: DownloadGroup) => pause(group.tasks.filter(isActive).map(task => task.id)),
     [pause],
   );
   const resumeGroup = useCallback(
-    (group: DownloadGroup) => resume(group.tasks.filter(isResumable).map(t => t.id)),
+    (group: DownloadGroup) => resume(group.tasks.filter(isResumable).map(task => task.id)),
     [resume],
   );
   const askRemoveGroup = useCallback((group: DownloadGroup) => {
@@ -201,11 +201,11 @@ function ChapterDownloads({
   const openChapter = useCallback(
     (task: DownloadTask) => {
       if (task.status !== 'done') {
-        toast('Chương chưa tải xong. Bạn vẫn có thể đọc online từ trang truyện.');
+        toast(t("This chapter hasn't finished downloading. You can still read it online from the story page."));
         return;
       }
       if (!getSource(task.sourceId)) {
-        toast('Nguồn của truyện này đã bị xoá. Thêm lại site trong Addon để đọc.');
+        toast(t("This story's source was removed. Add the site again in Addons to read it."));
         return;
       }
       setOpenKey(null);
@@ -226,15 +226,23 @@ function ChapterDownloads({
     const target = removing;
     setRemoving(null);
     await removeDownloads(target.tasks, deleteFiles);
-    toast(target.tasks.length > 1 ? `Đã xoá ${target.tasks.length} chương` : 'Đã xoá chương');
+    toast(
+      target.tasks.length > 1
+        ? t('Deleted {count} chapters', { count: target.tasks.length })
+        : t('Chapter deleted'),
+    );
   };
 
   if (!groups.length) {
     return (
       <EmptyState
         icon={Download}
-        title="Chưa có chương nào"
-        message={`Bạn có thể tải chương ${CONTENT_NAME[content]} để đọc offline tại đây. Hiện chưa có chương nào được tải.`}
+        title={t('No chapters yet')}
+        message={
+          content === 'novel'
+            ? t('You can download novel chapters here to read offline. No chapters are downloaded yet.')
+            : t('You can download manga chapters here to read offline. No chapters are downloaded yet.')
+        }
       />
     );
   }
@@ -274,7 +282,7 @@ function ChapterDownloads({
           <>
             <View style={styles.sheetActions}>
               <Button
-                title="Mở truyện"
+                title={t('Open story')}
                 icon={BookOpen}
                 variant="secondary"
                 small
@@ -282,7 +290,7 @@ function ChapterDownloads({
               />
               {canPause && (
                 <Button
-                  title="Tạm dừng tất cả"
+                  title={t('Pause all')}
                   icon={Pause}
                   variant="ghost"
                   small
@@ -291,7 +299,7 @@ function ChapterDownloads({
               )}
               {canResume && (
                 <Button
-                  title="Tiếp tục tất cả"
+                  title={t('Resume all')}
                   icon={Play}
                   variant="ghost"
                   small
@@ -299,7 +307,7 @@ function ChapterDownloads({
                 />
               )}
               <Button
-                title="Xoá tất cả"
+                title={t('Delete all')}
                 icon={Trash2}
                 variant="danger"
                 small
@@ -326,18 +334,22 @@ function ChapterDownloads({
       <Dialog
         visible={removing !== null}
         onClose={() => setRemoving(null)}
-        title={removing && removing.tasks.length > 1 ? `Xoá ${removing.tasks.length} chương?` : 'Xoá chương?'}
+        title={
+          removing && removing.tasks.length > 1
+            ? t('Delete {count} chapters?', { count: removing.tasks.length })
+            : t('Delete chapter?')
+        }
         message={
           removing && removing.tasks.length > 1
-            ? `Các chương của “${removing.title}” sẽ bị gỡ khỏi danh sách tải.`
-            : 'Chương sẽ bị gỡ khỏi danh sách tải.'
+            ? t('The chapters of “{title}” will be removed from the download list.', { title: removing.title })
+            : t('The chapter will be removed from the download list.')
         }
         actions={[
-          { label: 'Huỷ', onPress: () => setRemoving(null) },
-          { label: 'Xoá', variant: 'danger', onPress: confirmRemove },
+          { label: t('Cancel'), onPress: () => setRemoving(null) },
+          { label: t('Delete'), variant: 'danger', onPress: confirmRemove },
         ]}
       >
-        <Checkbox checked={deleteFiles} onChange={setDeleteFiles} label="Xoá luôn file đã tải" />
+        <Checkbox checked={deleteFiles} onChange={setDeleteFiles} label={t('Also delete the downloaded files')} />
       </Dialog>
     </>
   );
@@ -351,14 +363,15 @@ function SavedPages() {
   const removeSavedPages = useBrowser(s => s.removeSavedPages);
 
   const remove = async (page: SavedPage) => {
-    const ok = await confirm('Xoá trang đã lưu', `Xoá “${page.title || displayUrl(page.url)}” khỏi máy?`, {
-      confirmText: 'Xoá',
-      destructive: true,
-    });
+    const ok = await confirm(
+      t('Delete saved page'),
+      t('Delete “{title}” from this device?', { title: page.title || displayUrl(page.url) }),
+      { confirmText: t('Delete'), destructive: true },
+    );
     if (ok) {
       await unlink(page.file.replace(/^file:\/\//, '')).catch(() => {});
       removeSavedPages([page.id]);
-      toast('Đã xoá trang đã lưu');
+      toast(t('Saved page deleted'));
     }
   };
 
@@ -366,8 +379,8 @@ function SavedPages() {
     return (
       <EmptyState
         icon={FileText}
-        title="Chưa có trang nào"
-        message="Bạn có thể lưu trang web để xem offline (menu trình duyệt → Lưu trang). Hiện chưa có trang nào được lưu."
+        title={t('No pages yet')}
+        message={t('You can save web pages to view offline (browser menu → Save page). No pages are saved yet.')}
       />
     );
   }
@@ -401,7 +414,7 @@ function SavedPages() {
             size={18}
             color={c.muted}
             onPress={() => remove(page)}
-            accessibilityLabel="Xoá trang đã lưu"
+            accessibilityLabel={t('Delete saved page')}
           />
         </Pressable>
       )}

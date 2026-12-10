@@ -1,5 +1,6 @@
 import type { CheerioAPI } from 'cheerio/slim';
 
+import { t } from '../../i18n';
 import { request } from '../../lib/http';
 import { ensureScheme, getHost, getOrigin, pathSegments, resolveUrl } from '../../lib/url';
 import { detectEngine, getEngine, SITE_LANGUAGES } from '../../sources';
@@ -46,7 +47,7 @@ function siteName($: CheerioAPI, host: string): string {
   const parts = cleanText($('title').first().text())
     .split(/\s+[|–—-]\s+|\s*[|–—]\s*/)
     .map(p => p.trim())
-    .filter(p => p && !/^(home|trang chủ|inicio|accueil|beranda)$/i.test(p));
+    .filter(p => p && !/^(home|trang chủ|inicio|accueil|beranda)$/i.test(p)); // i18n-ignore: matched on site titles
   if (parts[0]) {
     return parts[0];
   }
@@ -188,7 +189,7 @@ function guessNsfw($: CheerioAPI): boolean {
 export async function probeSite(input: string): Promise<SiteProbe> {
   const origin = getOrigin(ensureScheme(input));
   if (!origin || !getHost(origin)) {
-    throw new Error('Địa chỉ site không hợp lệ.');
+    throw new Error(t('Invalid site address.'));
   }
   const res = await request(`${origin}/`, { timeoutMs: 60_000 });
   const baseUrl = getOrigin(res.url) || origin;

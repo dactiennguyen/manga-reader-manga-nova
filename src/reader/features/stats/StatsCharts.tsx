@@ -1,6 +1,8 @@
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../../i18n';
+import { weekdayShort } from '../../lib/time';
 import { font, radius, space, useTheme } from '../../theme';
 import { niceTicks } from './format';
 
@@ -211,7 +213,8 @@ export type HeatCell = {
 };
 
 const LEVEL_ALPHA = [0, 0.3, 0.52, 0.76, 1];
-const WEEKDAY_HEADER = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+/** Weeks start on Monday; 0 is Sunday, as `Date.getDay()`. */
+const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 function CalendarHeatmapBase({
   weeks,
@@ -236,9 +239,9 @@ function CalendarHeatmapBase({
       </Text>
       <View style={styles.heatRow}>
         <View style={styles.heatRowLabel} />
-        {WEEKDAY_HEADER.map(day => (
+        {WEEKDAY_ORDER.map(day => (
           <Text key={day} style={[styles.heatHeader, { color: c.muted }]}>
-            {day}
+            {weekdayShort(day)}
           </Text>
         ))}
       </View>
@@ -267,11 +270,11 @@ function CalendarHeatmapBase({
         </View>
       ))}
       <View style={styles.heatLegend}>
-        <Text style={[font.caption, { color: c.muted }]}>Ít</Text>
+        <Text style={[font.caption, { color: c.muted }]}>{t('Less|heatmap')}</Text>
         {LEVEL_ALPHA.map((_, level) => (
           <View key={level} style={[styles.heatLegendCell, { backgroundColor: fill(level) }]} />
         ))}
-        <Text style={[font.caption, { color: c.muted }]}>Nhiều</Text>
+        <Text style={[font.caption, { color: c.muted }]}>{t('More|heatmap')}</Text>
       </View>
     </View>
   );

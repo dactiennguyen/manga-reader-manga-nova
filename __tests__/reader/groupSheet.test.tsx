@@ -5,6 +5,7 @@ import ReactTestRenderer from 'react-test-renderer';
 import { BookmarkDialog } from '../../src/reader/features/detail/BookmarkDialog';
 import { GroupSheet } from '../../src/reader/features/library/GroupSheet';
 import { useLibrary } from '../../src/reader/store/useLibrary';
+import { useSettings } from '../../src/reader/store/useSettings';
 
 jest.mock('react-native-reanimated', () => require('./helpers/reanimated'));
 
@@ -41,6 +42,8 @@ function pressButton(renderer: ReactTestRenderer.ReactTestRenderer, title: strin
 }
 
 beforeEach(() => {
+  // Checked in Vietnamese, which also exercises the translations.
+  useSettings.getState().set({ language: 'vi' });
   useLibrary.getState().clear();
   for (const name of ['Action', 'Later', 'Cũ']) {
     useLibrary.getState().addGroup(name);

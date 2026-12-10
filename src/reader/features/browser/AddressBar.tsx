@@ -29,6 +29,7 @@ import {
   X,
 } from '../../components/icons';
 import { IconButton } from '../../components/ui';
+import { msg, t, tn } from '../../i18n';
 import type { SearchCategory, SearchEngineId } from '../../store/useSettings';
 import { radius, space, useTheme } from '../../theme';
 import { withAlpha } from './hooks';
@@ -40,7 +41,8 @@ export type AddressBarHandle = { focus: () => void; blur: () => void };
 
 export type AddonState = 'source' | 'detected' | null;
 
-export const ADDRESS_PLACEHOLDER = 'Tìm kiếm hoặc nhập địa chỉ web';
+/** Drawn with t(ADDRESS_PLACEHOLDER). */
+export const ADDRESS_PLACEHOLDER = msg('Search or type a web address');
 
 const ENGINE_HOMES: { id: SearchEngineId; url: string }[] = [
   { id: 'google', url: 'https://www.google.com/' },
@@ -160,9 +162,9 @@ export function AddressBar({
   };
 
   const siteLabel = [
-    'Thông tin trang',
-    addon === 'source' ? 'trang được addon hỗ trợ' : addon === 'detected' ? 'có thể thêm site được hỗ trợ' : '',
-    blocked ? `đã chặn ${blocked} quảng cáo và tracker` : '',
+    t('Site info'),
+    addon === 'source' ? t('supported by an addon') : addon === 'detected' ? t('can be added as a supported site') : '',
+    blocked ? tn(blocked, '{count} ad or tracker blocked', '{count} ads and trackers blocked') : '',
   ]
     .filter(Boolean)
     .join(', ');
@@ -182,20 +184,20 @@ export function AddressBar({
                   color={wide.canBack ? fg : muted}
                   disabled={!wide.canBack}
                   onPress={wide.onBack}
-                  accessibilityLabel="Quay lại"
+                  accessibilityLabel={t('Back|browser')}
                 />
                 <IconButton
                   icon={ArrowRight}
                   color={wide.canForward ? fg : muted}
                   disabled={!wide.canForward}
                   onPress={wide.onForward}
-                  accessibilityLabel="Tiến"
+                  accessibilityLabel={t('Forward')}
                 />
                 <IconButton
                   icon={wide.loading ? X : RotateCw}
                   color={fg}
                   onPress={wide.onReload}
-                  accessibilityLabel={wide.loading ? 'Dừng tải' : 'Tải lại'}
+                  accessibilityLabel={wide.loading ? t('Stop loading') : t('Reload')}
                 />
               </>
             )}
@@ -249,7 +251,7 @@ export function AddressBar({
                 onPress={openEngineMenu}
                 hitSlop={4}
                 accessibilityRole="button"
-                accessibilityLabel={`Công cụ tìm kiếm: ${getSearchEngine(engine).name}`}
+                accessibilityLabel={t('Search engine: {name}', { name: getSearchEngine(engine).name })}
                 android_ripple={{ color: c.border, borderless: true, radius: 22 }}
                 style={styles.engine}
               >
@@ -266,7 +268,7 @@ export function AddressBar({
               onFocus={onFocus}
               onBlur={onBlur}
               onSubmitEditing={onSubmit}
-              placeholder={category === 'manga' ? 'Tìm truyện trên các nguồn đã thêm' : ADDRESS_PLACEHOLDER}
+              placeholder={category === 'manga' ? t('Search stories in your sources') : t(ADDRESS_PLACEHOLDER)}
               placeholderTextColor={muted}
               selectionColor={incognito ? c.onIncognito : c.accent}
               selectTextOnFocus
@@ -281,13 +283,13 @@ export function AddressBar({
                 {connection === 'secure' && <Lock size={13} color={muted} />}
                 {connection === 'insecure' && <Unlock size={13} color={incognito ? fg : c.warning} />}
                 <Text numberOfLines={1} style={[styles.displayText, { color: url ? fg : muted }]}>
-                  {url ? shownUrl(url) : ADDRESS_PLACEHOLDER}
+                  {url ? shownUrl(url) : t(ADDRESS_PLACEHOLDER)}
                 </Text>
               </View>
             )}
           </View>
           {editing && !!query && (
-            <Pressable onPress={() => onChangeQuery('')} hitSlop={8} accessibilityLabel="Xoá chữ">
+            <Pressable onPress={() => onChangeQuery('')} hitSlop={8} accessibilityLabel={t('Clear text')}>
               <X size={18} color={muted} />
             </Pressable>
           )}
@@ -300,7 +302,7 @@ export function AddressBar({
                 icon={wide.bookmarked ? BookmarkCheck : BookmarkPlus}
                 color={wide.bookmarked && !incognito ? c.accent : fg}
                 onPress={wide.onBookmarkPress}
-                accessibilityLabel={wide.bookmarked ? 'Sửa bookmark' : 'Bookmark trang này'}
+                accessibilityLabel={wide.bookmarked ? t('Edit bookmark') : t('Bookmark this page')}
               />
             )}
             {!docked && (

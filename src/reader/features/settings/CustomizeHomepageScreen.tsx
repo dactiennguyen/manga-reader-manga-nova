@@ -31,6 +31,7 @@ import {
   confirm,
   toast,
 } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { displayUrl } from '../../lib/url';
 import { useBrowser, type QuickAccessItem } from '../../store/useBrowser';
 import { HOME_WIDGET_LIMITS, useSettings, type HomeWidget, type HomeWidgetId } from '../../store/useSettings';
@@ -39,20 +40,22 @@ import { Favicon } from '../../components/Favicon';
 import { ShortcutDialog } from './ShortcutDialog';
 
 const WIDGET_INFO: Record<HomeWidgetId, { title: string; icon: LucideIcon }> = {
-  quickAccess: { title: 'Truy cập nhanh', icon: Zap },
-  continueReading: { title: 'Đọc tiếp', icon: History },
-  sourceFeed: { title: 'Mới cập nhật trên một site', icon: Newspaper },
-  mediaSites: { title: 'Site truyện đã lưu', icon: Globe },
-  mangaBookmarks: { title: 'Truyện tranh đã lưu', icon: BookOpen },
-  novelBookmarks: { title: 'Tiểu thuyết đã lưu', icon: ScrollText },
-  webBookmarks: { title: 'Trang đã đánh dấu', icon: Bookmark },
+  quickAccess: { title: msg('Quick access'), icon: Zap },
+  continueReading: { title: msg('Continue reading'), icon: History },
+  sourceFeed: { title: msg('Latest updates on a site'), icon: Newspaper },
+  mediaSites: { title: msg('Saved story sites'), icon: Globe },
+  mangaBookmarks: { title: msg('Saved manga'), icon: BookOpen },
+  novelBookmarks: { title: msg('Saved novels'), icon: ScrollText },
+  webBookmarks: { title: msg('Bookmarked pages'), icon: Bookmark },
 };
 
 /** Home and a new browser tab show the same start page, so there is one list. */
 const WIDGET_GROUPS: { title: string; footer: string; ids: readonly HomeWidgetId[] }[] = [
   {
-    title: 'Trang bắt đầu',
-    footer: 'Hiện ở tab Trang chủ và mỗi tab mới của trình duyệt, theo thứ tự này. Đọc tiếp chỉ hiện khi có truyện đọc dở.',
+    title: msg('Start page'),
+    footer: msg(
+      'Shown on the Home tab and every new browser tab, in this order. Continue reading only shows when you have a story in progress.',
+    ),
     ids: ['continueReading', 'mediaSites', 'sourceFeed', 'mangaBookmarks', 'novelBookmarks', 'webBookmarks', 'quickAccess'],
   },
 ];
@@ -81,29 +84,31 @@ export function CustomizeHomepageScreen() {
   const [editing, setEditing] = useState<QuickAccessItem | 'new' | null>(null);
 
   const resetWidgets = async () => {
-    const ok = await confirm('Khôi phục mặc định', 'Thứ tự, trạng thái bật/tắt, thu gọn và số mục của widget sẽ về mặc định.', {
-      confirmText: 'Khôi phục',
-    });
+    const ok = await confirm(
+      t('Restore defaults'),
+      t('The order, on/off state, collapsed state and number of items of each widget go back to the defaults.'),
+      { confirmText: t('Restore') },
+    );
     if (ok) {
       resetHomeWidgets();
-      toast('Đã khôi phục widget mặc định');
+      toast(t('Default widgets restored'));
     }
   };
 
   const resetShortcuts = async () => {
-    const ok = await confirm('Khôi phục lối tắt mặc định', 'Các lối tắt bạn đã thêm hoặc sửa sẽ bị thay thế.', {
-      confirmText: 'Khôi phục',
+    const ok = await confirm(t('Restore default shortcuts'), t("Shortcuts you've added or edited will be replaced."), {
+      confirmText: t('Restore'),
       destructive: true,
     });
     if (ok) {
       resetQuickAccess();
-      toast('Đã khôi phục lối tắt mặc định');
+      toast(t('Default shortcuts restored'));
     }
   };
 
   const removeShortcut = async (item: QuickAccessItem) => {
-    const ok = await confirm('Xoá lối tắt', `Xoá “${item.title}” khỏi Truy cập nhanh?`, {
-      confirmText: 'Xoá',
+    const ok = await confirm(t('Delete shortcut'), t('Remove “{title}” from Quick access?', { title: item.title }), {
+      confirmText: t('Delete'),
       destructive: true,
     });
     if (ok) {
@@ -113,12 +118,12 @@ export function CustomizeHomepageScreen() {
 
   return (
     <Screen>
-      <Header title="Tuỳ chỉnh trang chủ" />
+      <Header title={t('Customize home page')} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {WIDGET_GROUPS.map(group => {
           const list = homeWidgets.filter(w => group.ids.includes(w.id));
           return (
-            <Section key={group.title} title={group.title} footer={group.footer}>
+            <Section key={group.title} title={t(group.title)} footer={t(group.footer)}>
               {list.map((widget, index) => (
                 <View key={widget.id}>
                   {index > 0 && <Divider />}
@@ -136,16 +141,19 @@ export function CustomizeHomepageScreen() {
           );
         })}
         <Button
-          title="Khôi phục widget mặc định"
+          title={t('Restore default widgets')}
           icon={RotateCcw}
           variant="ghost"
           onPress={resetWidgets}
           style={styles.inlineButton}
         />
 
-        <Section title="Lối tắt Truy cập nhanh" footer="Lối tắt tới các trang web, hiện trong mục Truy cập nhanh khi bạn bật mục đó ở trên.">
+        <Section
+          title={t('Quick access shortcuts')}
+          footer={t('Shortcuts to web pages, shown in Quick access when you turn that section on above.')}
+        >
           {quickAccess.length === 0 && (
-            <Text style={[font.body, styles.emptyText, { color: c.muted }]}>Chưa có lối tắt nào.</Text>
+            <Text style={[font.body, styles.emptyText, { color: c.muted }]}>{t('No shortcuts yet.')}</Text>
           )}
           {quickAccess.map((item, index) => (
             <View key={item.id}>
@@ -162,14 +170,14 @@ export function CustomizeHomepageScreen() {
                       size={18}
                       color={c.muted}
                       onPress={() => setEditing(item)}
-                      accessibilityLabel={`Sửa ${item.title}`}
+                      accessibilityLabel={t('Edit {title}', { title: item.title })}
                     />
                     <IconButton
                       icon={Trash2}
                       size={18}
                       color={c.muted}
                       onPress={() => removeShortcut(item)}
-                      accessibilityLabel={`Xoá ${item.title}`}
+                      accessibilityLabel={t('Delete {title}', { title: item.title })}
                     />
                   </View>
                 }
@@ -177,10 +185,10 @@ export function CustomizeHomepageScreen() {
             </View>
           ))}
           <Divider />
-          <ListItem title="Thêm lối tắt" icon={Plus} iconColor={c.accent} onPress={() => setEditing('new')} />
+          <ListItem title={t('Add shortcut')} icon={Plus} iconColor={c.accent} onPress={() => setEditing('new')} />
         </Section>
         <Button
-          title="Khôi phục lối tắt mặc định"
+          title={t('Restore default shortcuts')}
           icon={RotateCcw}
           variant="ghost"
           onPress={resetShortcuts}
@@ -214,32 +222,33 @@ function WidgetRow({
 }) {
   const { c } = useTheme();
   const info = WIDGET_INFO[widget.id];
+  const title = t(info.title);
   const Icon = info.icon;
   return (
     <View style={styles.widget}>
       <View style={styles.widgetHead}>
         <Icon size={20} color={widget.enabled ? c.accent : c.muted} />
         <Text style={[font.body, styles.flex, { color: c.text }]} numberOfLines={2}>
-          {info.title}
+          {title}
         </Text>
-        <StudioSwitch value={widget.enabled} onValueChange={onToggle} label={`Hiện ${info.title}`} />
+        <StudioSwitch value={widget.enabled} onValueChange={onToggle} label={t('Show {title}', { title })} />
       </View>
       <View style={[styles.widgetLimit, !widget.enabled && styles.dimmed]} pointerEvents={widget.enabled ? 'auto' : 'none'}>
         <Stepper value={widget.limit} min={MIN_ITEMS} max={MAX_ITEMS} step={ITEM_STEP} onChange={onLimit} />
-        <Text style={[font.caption, styles.flex, { color: c.muted }]}>mục</Text>
+        <Text style={[font.caption, styles.flex, { color: c.muted }]}>{t('items')}</Text>
         <IconButton
           icon={ChevronUp}
           size={20}
           disabled={first}
           onPress={() => onMove(-1)}
-          accessibilityLabel={`Đưa ${info.title} lên`}
+          accessibilityLabel={t('Move {title} up', { title })}
         />
         <IconButton
           icon={ChevronDown}
           size={20}
           disabled={last}
           onPress={() => onMove(1)}
-          accessibilityLabel={`Đưa ${info.title} xuống`}
+          accessibilityLabel={t('Move {title} down', { title })}
         />
       </View>
     </View>

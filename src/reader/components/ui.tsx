@@ -28,6 +28,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { toast as studioToast } from '../../ui/Toast';
 
+import { t } from '../i18n';
 import { FAB_SHADOW, font, onBadge, radius, space, useTheme } from '../theme';
 import type { LucideIcon } from './icons';
 import { MOTION, PressableScale } from './motion';
@@ -123,7 +124,7 @@ export function Header({
           icon={ArrowLeft}
           color={c.onAppBar}
           onPress={onBack ?? (() => navigation.goBack())}
-          accessibilityLabel="Quay lại"
+          accessibilityLabel={t('Back')}
         />
       )}
       <View style={[styles.flex, styles.headerTitle, noBack && { paddingLeft: space.md }]}>
@@ -371,6 +372,9 @@ export function Segmented<T extends string | number>({
           >
             <Text
               numberOfLines={1}
+              // A longer word ("Horizontal") shrinks a little instead of being cut.
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
               style={[font.label, { color: active ? c.text : c.textSecondary }]}
             >
               {option.label}

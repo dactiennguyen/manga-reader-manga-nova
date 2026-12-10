@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { speak, stopSpeech } from '../../../native/speech';
 
 import { toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 
 
 export type TtsState = 'idle' | 'playing' | 'paused';
@@ -16,7 +17,8 @@ export type Tts = {
   stop: () => void;
 };
 
-export const TTS_UNSUPPORTED = 'Thiết bị không hỗ trợ đọc văn bản';
+/** An English key marked with msg(): show it with t(). */
+export const TTS_UNSUPPORTED = msg("This device doesn't support text-to-speech");
 
 const MAX_CHUNK = 3900;
 // Android's TextToSpeech takes up to 4000 characters per utterance.
@@ -108,7 +110,7 @@ export function useTts({
 
   const fail = useCallback(() => {
     reset();
-    toast(TTS_UNSUPPORTED);
+    toast(t(TTS_UNSUPPORTED));
   }, [reset]);
 
   const advanceRef = useRef<() => void>(() => {});

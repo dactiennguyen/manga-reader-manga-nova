@@ -34,6 +34,7 @@ import {
   confirm,
   toast,
 } from '../../components/ui';
+import { msg, t, tn } from '../../i18n';
 import { getHost } from '../../lib/url';
 import { getEngine } from '../../sources';
 import { getCachedChapters } from '../../sources/cache';
@@ -50,16 +51,11 @@ import { runLibraryUpdateCheck } from './runUpdateCheck';
 import { refreshUnread, useUpdateCheck } from './updates';
 
 const SORT_OPTIONS: { value: LibrarySort; label: string }[] = [
-  { value: 'updated', label: 'Mới cập nhật' },
-  { value: 'added', label: 'Mới thêm' },
-  { value: 'title', label: 'Tên (A–Z)' },
-  { value: 'unread', label: 'Chưa đọc nhiều' },
+  { value: 'updated', label: msg('Recently updated') },
+  { value: 'added', label: msg('Recently added') },
+  { value: 'title', label: msg('Title (A–Z)') },
+  { value: 'unread', label: msg('Most unread') },
 ];
-
-const CONTENT_NAME: Record<ContentType, string> = {
-  manga: 'truyện tranh',
-  novel: 'tiểu thuyết',
-};
 
 export function MediaBookmarksTab({
   content,
@@ -204,15 +200,15 @@ export function MediaBookmarksTab({
 
   const applyGroups = (changes: GroupChanges) => {
     setBookmarkGroups(groupKeys, changes);
-    toast(`Đã đặt nhóm cho ${groupKeys.length} truyện`);
+    toast(tn(groupKeys.length, 'Set groups for {count} story', 'Set groups for {count} stories'));
     clearSelection();
   };
 
   const markAllRead = async () => {
     const ok = await confirm(
-      'Đánh dấu đã đọc hết',
-      `Đánh dấu toàn bộ chương của ${selectedKeys.length} truyện là đã đọc?`,
-      { confirmText: 'Đánh dấu' },
+      t('Mark all as read'),
+      tn(selectedKeys.length, 'Mark every chapter of {count} story as read?', 'Mark every chapter of {count} stories as read?'),
+      { confirmText: t('Mark') },
     );
     if (!ok) {
       return;
@@ -236,8 +232,11 @@ export function MediaBookmarksTab({
     }
     toast(
       missing
-        ? `Đã đánh dấu ${done} truyện. ${missing} truyện chưa có danh sách chương — hãy mở truyện hoặc kiểm tra cập nhật trước.`
-        : `Đã đánh dấu đã đọc ${done} truyện`,
+        ? t('Marked {done} stories. {missing} stories have no chapter list yet — open them or check for updates first.', {
+            done,
+            missing,
+          })
+        : tn(done, 'Marked {count} story as read', 'Marked {count} stories as read'),
     );
     clearSelection();
   };
@@ -249,13 +248,13 @@ export function MediaBookmarksTab({
   };
 
   const removeSelected = async () => {
-    const ok = await confirm('Xoá bookmark', 'Các bookmark đã chọn sẽ bị xoá.', {
-      confirmText: 'Xoá',
+    const ok = await confirm(t('Delete bookmarks'), t('The selected bookmarks will be deleted.'), {
+      confirmText: t('Delete'),
       destructive: true,
     });
     if (ok) {
       removeBookmarks(selectedKeys);
-      toast(`Đã xoá ${selectedKeys.length} bookmark`);
+      toast(tn(selectedKeys.length, 'Deleted {count} bookmark', 'Deleted {count} bookmarks'));
       clearSelection();
     }
   };
@@ -273,22 +272,26 @@ export function MediaBookmarksTab({
   if (!all.length) {
     return (
       <>
-        <Header title="Thư viện" />
+        <Header title={t('Library')} />
         <LibraryChips view={content} onChange={onViewChange} />
         <View style={styles.flex}>
           <EmptyState
             icon={content === 'novel' ? ScrollText : BookOpen}
-            title="Chưa có bookmark"
-            message={`Bạn chưa bookmark ${CONTENT_NAME[content]} nào. Mở một truyện rồi bấm biểu tượng bookmark để lưu vào đây.`}
+            title={t('No bookmarks yet')}
+            message={
+              content === 'novel'
+                ? t("You haven't bookmarked any novels. Open a story and tap the bookmark icon to save it here.")
+                : t("You haven't bookmarked any manga. Open a story and tap the bookmark icon to save it here.")
+            }
             action={{
-              label: 'Tìm truyện',
+              label: t('Search stories'),
               icon: Search,
               onPress: () => navigation.navigate('MangaSearch'),
             }}
             style={styles.emptyFill}
           />
           <Button
-            title="Xem nguồn"
+            title={t('See sources')}
             icon={Puzzle}
             variant="ghost"
             onPress={() => navigation.navigate('Addons')}
@@ -300,20 +303,21 @@ export function MediaBookmarksTab({
     );
   }
 
-  const sortLabel = SORT_OPTIONS.find(o => o.value === sort)?.label;
+  const sortOptions = SORT_OPTIONS.map(o => ({ ...o, label: t(o.label) }));
+  const sortLabel = sortOptions.find(o => o.value === sort)?.label;
 
   let header: ReactNode;
   if (selecting) {
     header = (
       <Header
-        title={`Đã chọn ${selectedKeys.length}`}
+        title={t('{count} selected', { count: selectedKeys.length })}
         onBack={clearSelection}
         right={
           <IconButton
             icon={ListChecks}
             color={c.onAppBar}
             onPress={() => setSelected(allSelected ? new Set() : new Set(items.map(b => b.key)))}
-            accessibilityLabel={allSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+            accessibilityLabel={allSelected ? t('Deselect all') : t('Select all')}
           />
         }
       />
@@ -325,7 +329,7 @@ export function MediaBookmarksTab({
           value={query}
           onChangeText={setQuery}
           onClear={() => setQuery('')}
-          placeholder={`Tìm ${CONTENT_NAME[content]} đã bookmark`}
+          placeholder={content === 'novel' ? t('Search bookmarked novels') : t('Search bookmarked manga')}
           autoFocus
           style={[styles.headerSearch, { backgroundColor: c.appBarField }]}
           inputStyle={{ color: c.onAppBar }}
@@ -335,21 +339,21 @@ export function MediaBookmarksTab({
   } else {
     header = (
       <Header
-        title="Thư viện"
+        title={t('Library')}
         right={
           <>
             <IconButton
               icon={Search}
               color={c.onAppBar}
               onPress={() => setSearching(true)}
-              accessibilityLabel="Tìm trong thư viện"
+              accessibilityLabel={t('Search the library')}
             />
             <RefreshButton running={update.running} onPress={refresh} />
             <IconButton
               icon={EllipsisVertical}
               color={c.onAppBar}
               onPress={() => setMenuOpen(true)}
-              accessibilityLabel="Tuỳ chọn khác"
+              accessibilityLabel={t('More options')}
             />
           </>
         }
@@ -365,20 +369,22 @@ export function MediaBookmarksTab({
       {!selecting && <GroupChips groups={groupFilter} />}
       <View style={styles.countRow}>
         <Text style={[font.label, styles.flex, { color: c.textSecondary }]}>
-          {items.length} {CONTENT_NAME[content]}
+          {content === 'novel'
+            ? tn(items.length, '{count} novel', '{count} novels')
+            : tn(items.length, '{count} manga', '{count} manga|plural')}
         </Text>
         <DropdownButton
           value={sort}
-          options={SORT_OPTIONS}
+          options={sortOptions}
           onChange={setSort}
-          accessibilityLabel={`Sắp xếp: ${sortLabel}`}
+          accessibilityLabel={t('Sort: {label}', { label: sortLabel ?? '' })}
         />
       </View>
 
       {update.running && (
         <View style={styles.progress}>
           <Text style={[font.caption, { color: c.textSecondary }]}>
-            Đang kiểm tra {Math.min(update.done + 1, update.total)}/{update.total}…
+            {t('Checking {done}/{total}…', { done: Math.min(update.done + 1, update.total), total: update.total })}
           </Text>
           <ProgressBar value={update.total ? update.done / update.total : 0} color={c.accent} />
         </View>
@@ -400,11 +406,11 @@ export function MediaBookmarksTab({
         ) : (
           <EmptyState
             icon={SearchX}
-            title="Không có truyện phù hợp"
+            title={t('No matching stories|library')}
             message={
               query.trim()
-                ? 'Không có bookmark nào khớp với từ khoá.'
-                : 'Nhóm này chưa có truyện. Nhấn giữ một truyện rồi chọn “Đặt nhóm”.'
+                ? t('No bookmarks match the keyword.')
+                : t('This group has no stories yet. Long-press a story and choose “Set groups”.')
             }
           />
         )}
@@ -412,27 +418,27 @@ export function MediaBookmarksTab({
 
       {selecting && (
         <View style={[styles.actionBar, { backgroundColor: c.surface, borderTopColor: c.border }]}>
-          <ActionButton icon={Tag} label="Đặt nhóm" onPress={openGroupSheet} />
-          <ActionButton icon={CheckCheck} label="Đã đọc hết" onPress={markAllRead} />
-          <ActionButton icon={RefreshCw} label="Kiểm tra" onPress={checkSelected} disabled={update.running} />
-          <ActionButton icon={Trash2} label="Xoá" onPress={removeSelected} danger />
+          <ActionButton icon={Tag} label={t('Set groups')} onPress={openGroupSheet} />
+          <ActionButton icon={CheckCheck} label={t('All read')} onPress={markAllRead} />
+          <ActionButton icon={RefreshCw} label={t('Check')} onPress={checkSelected} disabled={update.running} />
+          <ActionButton icon={Trash2} label={t('Delete')} onPress={removeSelected} danger />
         </View>
       )}
 
-      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="Thư viện">
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title={t('Library')}>
         <ListItem
-          title={layout === 'grid' ? 'Xem dạng danh sách' : 'Xem dạng lưới'}
+          title={layout === 'grid' ? t('Show as list') : t('Show as grid')}
           icon={layout === 'grid' ? Rows3 : LayoutGrid}
           onPress={closeMenuThen(() => setSettings({ libraryLayout: layout === 'grid' ? 'list' : 'grid' }))}
         />
         <ListItem
-          title="Chọn tất cả"
-          subtitle="Đặt nhóm, đánh dấu đã đọc, kiểm tra hoặc xoá nhiều truyện"
+          title={t('Select all')}
+          subtitle={t('Set groups, mark as read, check or delete many stories')}
           icon={ListChecks}
           disabled={!items.length}
           onPress={closeMenuThen(() => setSelected(new Set(items.map(b => b.key))))}
         />
-        <ListItem title="Nhóm mới" icon={FolderPlus} onPress={closeMenuThen(() => setNewGroup(true))} />
+        <ListItem title={t('New group')} icon={FolderPlus} onPress={closeMenuThen(() => setNewGroup(true))} />
       </Sheet>
 
       <GroupSheet visible={groupSheet} onClose={() => setGroupSheet(false)} keys={groupKeys} onApply={applyGroups} />
@@ -488,7 +494,7 @@ function RefreshButton({ running, onPress }: { running: boolean; onPress: () => 
         icon={RefreshCw}
         color={c.onAppBar}
         onPress={onPress}
-        accessibilityLabel={running ? 'Đang kiểm tra cập nhật' : 'Kiểm tra cập nhật'}
+        accessibilityLabel={running ? t('Checking for updates') : t('Check for updates')}
       />
     </Animated.View>
   );

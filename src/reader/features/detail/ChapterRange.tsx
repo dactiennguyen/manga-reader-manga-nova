@@ -2,6 +2,7 @@ import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from
 
 import { ArrowLeft, ChevronRight } from '../../components/icons';
 import { IconButton } from '../../components/ui';
+import { t } from '../../i18n';
 import type { Chapter } from '../../sources/types';
 import { font, radius, space, useTheme } from '../../theme';
 import { chapterMeta } from './chapters';
@@ -24,9 +25,9 @@ export function RangeFields({
   const { c } = useTheme();
   return (
     <View style={[styles.range, { backgroundColor: c.surfaceAlt }]}>
-      <RangeRow label="Từ chương" chapter={chapters[from]} onPress={() => onPick('from')} />
+      <RangeRow label={t('From chapter')} chapter={chapters[from]} onPress={() => onPick('from')} />
       <View style={[styles.rangeDivider, { backgroundColor: c.border }]} />
-      <RangeRow label="Đến chương" chapter={chapters[to]} onPress={() => onPick('to')} />
+      <RangeRow label={t('To chapter')} chapter={chapters[to]} onPress={() => onPick('to')} />
     </View>
   );
 }
@@ -62,9 +63,9 @@ export function ChapterPicker({
   return (
     <>
       <View style={styles.pickHeader}>
-        <IconButton icon={ArrowLeft} onPress={onBack} accessibilityLabel="Quay lại" />
+        <IconButton icon={ArrowLeft} onPress={onBack} accessibilityLabel={t('Back')} />
         <Text style={[font.heading, styles.flex, { color: c.text }]}>
-          {end === 'from' ? 'Từ chương' : 'Đến chương'}
+          {end === 'from' ? t('From chapter') : t('To chapter')}
         </Text>
       </View>
       <FlatList

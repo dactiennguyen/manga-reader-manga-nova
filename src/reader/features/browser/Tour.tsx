@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { Modal, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { Button } from '../../components/ui';
+import { t } from '../../i18n';
 import { font, radius, space, useTheme } from '../../theme';
 
 
@@ -176,13 +177,13 @@ export function CoachMarks({
                 !below && !cardHeight && styles.hidden,
               ]}
             >
-              <Text style={[font.body, { color: c.text }]}>{current ? steps[current.index].text : ''}</Text>
+              <Text style={[font.body, { color: c.text }]}>{current ? t(steps[current.index].text) : ''}</Text>
               <View style={styles.cardFooter}>
                 <Text style={[font.caption, styles.flex, { color: c.muted }]}>
                   {current ? `${current.index + 1}/${steps.length}` : ''}
                 </Text>
-                {!isLast && <Button title="Bỏ qua" variant="ghost" small onPress={finish} />}
-                <Button title={isLast ? 'Xong' : 'Tiếp'} small onPress={next} />
+                {!isLast && <Button title={t('Skip')} variant="ghost" small onPress={finish} />}
+                <Button title={isLast ? t('Done') : t('Next')} small onPress={next} />
               </View>
             </View>
           </>

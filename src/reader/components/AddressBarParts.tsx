@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppNavigation } from '../app/routes';
+import { t, tn } from '../i18n';
 import { useActiveTab, useBrowser } from '../store/useBrowser';
 import { radius, space, useTheme } from '../theme';
 import { AppDrawer, useAppDrawerActions } from './AppDrawer';
@@ -78,7 +79,11 @@ export function TabCountButton({
         onLongPress={onLongPress}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel={`${count} tab${incognito ? ' ẩn danh' : ''}`}
+        accessibilityLabel={
+          incognito
+            ? tn(count, '{count} incognito tab', '{count} incognito tabs')
+            : tn(count, '{count} tab', '{count} tabs')
+        }
         android_ripple={{ color: c.border, borderless: true, radius: 22 }}
         style={styles.tabButton}
       >
@@ -105,7 +110,7 @@ export function AddonBar({
   const insets = useSafeAreaInsets();
   const navigation = useAppNavigation();
   const tab = useActiveTab();
-  const tabCount = useBrowser(s => s.tabs.reduce((n, t) => (t.incognito === tab.incognito ? n + 1 : n), 0));
+  const tabCount = useBrowser(s => s.tabs.reduce((n, item) => (item.incognito === tab.incognito ? n + 1 : n), 0));
   const [ownDrawer, setOwnDrawer] = useState(false);
   const drawer = menu ? menu.open : ownDrawer;
   const closeDrawer = menu ? menu.onClose : () => setOwnDrawer(false);
@@ -123,11 +128,11 @@ export function AddonBar({
           <IconButton icon={Menu} color={fg} onPress={() => setOwnDrawer(true)} accessibilityLabel="Menu" />
         )}
         <View style={[styles.field, { backgroundColor: c.appBarField }]}>
-          <PuzzleButton active onPress={openWeb} accessibilityLabel="Xem trang web gốc" />
+          <PuzzleButton active onPress={openWeb} accessibilityLabel={t('View original site')} />
           <Pressable
             onPress={openWeb}
             accessibilityRole="button"
-            accessibilityLabel={`Mở ${url} trên trình duyệt`}
+            accessibilityLabel={t('Open {url} in the browser', { url })}
             style={styles.urlButton}
           >
             <Text numberOfLines={1} style={[styles.url, { color: fg }]}>
@@ -136,7 +141,7 @@ export function AddonBar({
           </Pressable>
         </View>
         <TabCountButton count={tabCount} incognito={tab.incognito} onPress={() => navigation.navigate('Tabs')} />
-        {onMenu && <IconButton icon={EllipsisVertical} color={fg} onPress={onMenu} accessibilityLabel="Tuỳ chọn" />}
+        {onMenu && <IconButton icon={EllipsisVertical} color={fg} onPress={onMenu} accessibilityLabel={t('Options')} />}
       </View>
       <AppDrawer
         visible={drawer}

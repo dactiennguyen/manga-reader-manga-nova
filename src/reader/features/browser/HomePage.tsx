@@ -13,6 +13,7 @@ import {
 
 import { useAppNavigation } from '../../app/routes';
 import { Globe, VenetianMask } from '../../components/icons';
+import { t } from '../../i18n';
 import { useSettings, type HomeWidget } from '../../store/useSettings';
 import { font, radius, space, useTheme } from '../../theme';
 import {
@@ -27,7 +28,7 @@ import type { TourRegister } from './Tour';
 
 /**
  * The start page: Home in the Dock and every new browser tab show the same widgets, in the order the user set
- * in "Tuỳ chỉnh trang chủ". Home puts its own header above, so it hides the brand row.
+ * in "Customize home page". Home puts its own header above, so it hides the brand row.
  */
 export const HomePage = memo(function StartPage({
   incognito = false,
@@ -98,7 +99,7 @@ export const HomePage = memo(function StartPage({
                 )}
               </View>
               <Text numberOfLines={1} style={[styles.appName, { color: c.text }]}>
-                Trình duyệt
+                {t('Browser')}
               </Text>
             </View>
           )}
@@ -106,7 +107,7 @@ export const HomePage = memo(function StartPage({
             <View style={[styles.notice, { backgroundColor: c.incognito }]}>
               <VenetianMask size={18} color={c.onIncognito} />
               <Text style={[font.caption, styles.flex, { color: c.onIncognito }]}>
-                Bạn đang dùng tab ẩn danh — lịch sử duyệt web và từ khoá tìm kiếm sẽ không được lưu.
+                {t('You are in an incognito tab. Browsing history and search terms will not be saved.')}
               </Text>
             </View>
           )}
@@ -121,7 +122,7 @@ export const HomePage = memo(function StartPage({
         android_ripple={{ color: c.border }}
         style={({ pressed }) => [styles.customize, pressed && styles.pressed]}
       >
-        <Text style={[font.label, { color: c.accent }]}>Tuỳ chỉnh trang chủ</Text>
+        <Text style={[font.label, { color: c.accent }]}>{t('Customize home page')}</Text>
       </Pressable>
     </ScrollView>
   );

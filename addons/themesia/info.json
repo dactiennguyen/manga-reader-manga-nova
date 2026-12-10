@@ -1,7 +1,7 @@
 {
   "uid": "themesia",
   "label": "MangaThemesia",
-  "desc": "Site WordPress dùng theme MangaThemesia (giao diện \"mangareader\"). Phổ biến với nhóm dịch manhwa.",
+  "desc": "WordPress sites on the MangaThemesia theme (the \"mangareader\" layout). Popular with manhwa translation groups.",
   "version": 2,
   "sdk": 1,
   "type": "catalog",
@@ -12,15 +12,15 @@
   "sorts": [
     {
       "id": "latest",
-      "label": "Mới cập nhật"
+      "label": "Latest"
     },
     {
       "id": "popular",
-      "label": "Phổ biến"
+      "label": "Popular"
     },
     {
       "id": "new",
-      "label": "Truyện mới"
+      "label": "New"
     },
     {
       "id": "az",

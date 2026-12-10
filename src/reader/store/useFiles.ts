@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { t } from '../i18n';
 import { persistStorage } from '../lib/storage';
 
 export type FileKind = 'image' | 'video' | 'audio' | 'file';
@@ -44,7 +45,7 @@ export const useFiles = create<FilesState>()(
         return {
           ...current,
           files: saved.map(f =>
-            f.status === 'downloading' ? { ...f, status: 'error', error: 'Bị gián đoạn khi đóng app' } : f,
+            f.status === 'downloading' ? { ...f, status: 'error', error: t('Interrupted when the app closed') } : f,
           ),
         };
       },

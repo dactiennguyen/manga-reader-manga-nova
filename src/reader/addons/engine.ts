@@ -1,11 +1,14 @@
 import type { Engine, SourceConfig } from '../sources/types';
 import type { AddonInfo, AddonModule, ListParams, Widget, WidgetOf } from './types';
+import { t } from '../i18n';
 import { withoutAdultGenres } from '../sources/adult';
 
 export function addonEngine(info: AddonInfo, addon: AddonModule): Engine {
   const expect = <K extends Widget['widget']>(result: Widget, kind: K): WidgetOf<K> => {
     if (!result || result.widget !== kind) {
-      throw new Error(`Addon ${info.label} trả về "${result?.widget}", cần "${kind}".`);
+      throw new Error(
+        t('Addon {name} returned "{got}" instead of "{want}".', { name: info.label, got: String(result?.widget), want: kind }),
+      );
     }
     return result as WidgetOf<K>;
   };

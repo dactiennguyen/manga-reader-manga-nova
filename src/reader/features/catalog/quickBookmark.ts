@@ -1,4 +1,5 @@
 import { toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { mangaKey } from '../../sources';
 import { getCachedDetail } from '../../sources/cache';
 import type { MangaItem, SourceConfig } from '../../sources/types';
@@ -10,7 +11,7 @@ export function toggleQuickBookmark(source: SourceConfig, item: MangaItem): void
   const library = useLibrary.getState();
   if (library.bookmarks[key]) {
     library.removeBookmarks([key]);
-    toast(`Đã bỏ "${item.title}" khỏi bookmark`);
+    toast(t('Removed "{title}" from bookmarks', { title: item.title }));
     return;
   }
   const detail = getCachedDetail(key);
@@ -26,5 +27,5 @@ export function toggleQuickBookmark(source: SourceConfig, item: MangaItem): void
     latestChapter: detail?.chapters[0]?.name,
     unread: detail ? countUnread(key, detail.chapters) : undefined,
   });
-  toast(`Đã thêm "${item.title}" vào bookmark`);
+  toast(t('Added "{title}" to bookmarks', { title: item.title }));
 }

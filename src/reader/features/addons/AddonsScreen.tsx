@@ -17,6 +17,7 @@ import {
   SearchField,
   Segmented,
 } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { getHost } from '../../lib/url';
 import { languageName, useEngineSummaries } from '../../sources';
 import { CATALOG_NOTES, catalogSite, catalogSources } from '../../sources/catalog';
@@ -29,18 +30,18 @@ import { LanguageSheet } from './LanguageSheet';
 type Tab = 'sites' | 'addons';
 
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'sites', label: 'Site truyện' },
-  { value: 'addons', label: 'Addon' },
+  { value: 'sites', label: msg('Sites') },
+  { value: 'addons', label: msg('Addons') },
 ];
 
 const CONTENT_FILTERS: { value: ContentType; label: string }[] = [
-  { value: 'manga', label: 'Truyện tranh' },
-  { value: 'novel', label: 'Tiểu thuyết' },
+  { value: 'manga', label: msg('Manga') },
+  { value: 'novel', label: msg('Novel') },
 ];
 
-const CONTENT_NAME: Record<ContentType, string> = { manga: 'Truyện tranh', novel: 'Tiểu thuyết' };
+const CONTENT_NAME: Record<ContentType, string> = { manga: msg('Manga'), novel: msg('Novel') };
 
-/** "Nguồn": the sites the app reads in its own layout, and the addons that read them. */
+/** "Sources": the sites the app reads in its own layout, and the addons that read them. */
 export function AddonsScreen() {
   const navigation = useAppNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'Addons'>>();
@@ -86,14 +87,14 @@ export function AddonsScreen() {
             onChangeText={setText}
             onClear={() => setText('')}
             autoFocus
-            placeholder="Tìm site theo tên hoặc domain"
+            placeholder={t('Search sites by name or domain')}
             style={[styles.headerSearch, { backgroundColor: c.appBarField }]}
             inputStyle={{ color: c.onAppBar }}
           />
         </Header>
       ) : (
         <Header
-          title="Nguồn"
+          title={t('Sources|screen')}
           right={
             showSites ? (
               <>
@@ -101,13 +102,13 @@ export function AddonsScreen() {
                   icon={Search}
                   color={c.onAppBar}
                   onPress={() => setSearching(true)}
-                  accessibilityLabel="Tìm site"
+                  accessibilityLabel={t('Search sites')}
                 />
                 <IconButton
                   icon={Plus}
                   color={c.onAppBar}
                   onPress={() => navigation.navigate('AddSite')}
-                  accessibilityLabel="Thêm site"
+                  accessibilityLabel={t('Add site')}
                 />
               </>
             ) : undefined
@@ -117,7 +118,7 @@ export function AddonsScreen() {
 
       {!searching && (
         <View style={styles.tabs}>
-          <Segmented options={TABS} value={tab} onChange={setTab} />
+          <Segmented options={TABS.map(o => ({ ...o, label: t(o.label) }))} value={tab} onChange={setTab} />
         </View>
       )}
 
@@ -178,8 +179,18 @@ function SitesTab({ query, onClearQuery }: { query: string; onClearQuery: () => 
     const pinned = shown.filter(s => s.enabled);
     const rest = shown.filter(s => !s.enabled);
     return [
-      ...(pinned.length ? [{ key: 'pinned', title: `Đã ghim · ${pinned.length}`, data: pinned }] : []),
-      ...(rest.length ? [{ key: 'rest', title: `${pinned.length ? 'Site khác' : 'Tất cả site'} · ${rest.length}`, data: rest }] : []),
+      ...(pinned.length ? [{ key: 'pinned', title: t('Pinned · {count}', { count: pinned.length }), data: pinned }] : []),
+      ...(rest.length
+        ? [
+            {
+              key: 'rest',
+              title: pinned.length
+                ? t('Other sites · {count}', { count: rest.length })
+                : t('All sites · {count}', { count: rest.length }),
+              data: rest,
+            },
+          ]
+        : []),
     ];
   }, [sources, engineFilter, content, activeLang, q]);
 
@@ -208,24 +219,25 @@ function SitesTab({ query, onClearQuery }: { query: string; onClearQuery: () => 
 
   const empty = sources.length ? (
     <View style={styles.noMatch}>
-      <Text style={[font.body, styles.center, { color: c.muted }]}>Không có site nào khớp bộ lọc.</Text>
-      {filtered && <Button title="Bỏ lọc" variant="ghost" small onPress={clearFilters} />}
+      <Text style={[font.body, styles.center, { color: c.muted }]}>{t('No sites match the filters.')}</Text>
+      {filtered && <Button title={t('Clear filters')} variant="ghost" small onPress={clearFilters} />}
     </View>
   ) : (
     <EmptyState
       icon={Puzzle}
-      title="Chưa có site nào"
-      message="Thêm domain của site dùng theme được hỗ trợ để đọc truyện bằng giao diện của app."
-      action={{ label: 'Thêm site', icon: Plus, onPress: () => addSite() }}
+      title={t('No sites yet')}
+      message={t("Add the domain of a site that uses a supported theme to read it in the app's own layout.")}
+      action={{ label: t('Add site'), icon: Plus, onPress: () => addSite() }}
     />
   );
 
   const footer = (
     <View style={[styles.addCard, { backgroundColor: c.surface }]}>
-      <Text style={[font.heading, { color: c.text }]}>Site chưa có trong danh sách?</Text>
+      <Text style={[font.heading, { color: c.text }]}>{t('Site not on the list?')}</Text>
       <Text style={[font.caption, { color: c.textSecondary }]}>
-        Site dùng chung theme với các addon dưới đây thì thêm được bằng domain. Ghim site để nó hiện ở Trang chủ và Thư
-        viện; nhấn giữ một site để đổi tên hoặc thư mục.
+        {t(
+          'A site that shares its theme with one of the addons below can be added by its domain. Pin a site to show it on Home and in the Library; long-press a site to rename it or change its folder.',
+        )}
       </Text>
       <View style={styles.engines}>
         {customEngines.map(engine => (
@@ -240,14 +252,14 @@ function SitesTab({ query, onClearQuery }: { query: string; onClearQuery: () => 
       <ChipRow>
         {!!engineLabel && <Chip icon={X} label={engineLabel} selected onPress={() => setEngineFilter(null)} />}
         <DropdownChip
-          label={activeLang ? languageName(activeLang) : 'Mọi ngôn ngữ'}
+          label={activeLang ? languageName(activeLang) : t('All languages')}
           selected={!!activeLang}
           onPress={() => setLangOpen(true)}
         />
         {CONTENT_FILTERS.map(option => (
           <Chip
             key={option.value}
-            label={option.label}
+            label={t(option.label)}
             selected={content === option.value}
             onPress={() => setContent(current => (current === option.value ? null : option.value))}
           />
@@ -288,8 +300,8 @@ function SitesTab({ query, onClearQuery }: { query: string; onClearQuery: () => 
         onClose={() => setLangOpen(false)}
         value={activeLang ?? ''}
         codes={languages}
-        allLabel="Mọi ngôn ngữ"
-        title="Ngôn ngữ của site"
+        allLabel={t('All languages')}
+        title={t('Site language')}
         onSelect={code => setLang(code || null)}
       />
     </>
@@ -303,7 +315,7 @@ function DropdownChip({ label, selected, onPress }: { label: string; selected: b
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Ngôn ngữ: ${label}`}
+      accessibilityLabel={t('Language: {label}', { label })}
       style={({ pressed }) => [
         styles.dropdown,
         { backgroundColor: selected ? c.accent : c.surfaceAlt },
@@ -334,7 +346,7 @@ const SourceRow = memo(function SourceRowItem({
       onPress={() => onOpen(source)}
       onLongPress={() => onSettings(source)}
       accessibilityRole="button"
-      accessibilityHint="Nhấn giữ để mở cài đặt nguồn"
+      accessibilityHint={t('Long-press to open source settings')}
       android_ripple={{ color: c.border }}
       style={styles.row}
     >
@@ -345,13 +357,13 @@ const SourceRow = memo(function SourceRowItem({
         </Text>
         <Text numberOfLines={1} style={[font.caption, { color: c.textSecondary }]}>
           {getHost(source.baseUrl)} · {languageName(source.lang)}
-          {source.content === 'novel' ? ` · ${CONTENT_NAME.novel}` : ''}
+          {source.content === 'novel' ? ` · ${t(CONTENT_NAME.novel)}` : ''}
         </Text>
         {note && (
           <View style={styles.noteRow}>
             <TriangleAlert size={14} color={c.warning} />
             <Text numberOfLines={1} style={[font.caption, styles.flex, { color: c.warning }]}>
-              {CATALOG_NOTES[note]}
+              {t(CATALOG_NOTES[note])}
             </Text>
           </View>
         )}
@@ -361,7 +373,7 @@ const SourceRow = memo(function SourceRowItem({
         filled={source.enabled}
         color={source.enabled ? c.accent : c.muted}
         onPress={() => onTogglePin(source)}
-        accessibilityLabel={source.enabled ? `Bỏ ghim ${source.name}` : `Ghim ${source.name}`}
+        accessibilityLabel={source.enabled ? t('Unpin {name}', { name: source.name }) : t('Pin {name}', { name: source.name })}
       />
     </Pressable>
   );

@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { Dialog } from '../../components/Sheet';
 import { Checkbox, FieldLabel, TextField, toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { ensureScheme } from '../../lib/url';
 import { useBrowser, type WebBookmark } from '../../store/useBrowser';
 import { font, useTheme } from '../../theme';
@@ -25,10 +26,10 @@ export function BookmarkDialog({
     const store = useBrowser.getState();
     if (existing) {
       store.updateWebBookmark(existing.id, { title: name, url: fixed });
-      toast('Đã cập nhật bookmark');
+      toast(t('Bookmark updated'));
     } else {
       store.addWebBookmark({ title: name, url: fixed });
-      toast('Đã thêm vào bookmark');
+      toast(t('Added to bookmarks'));
     }
     onClose();
   };
@@ -36,7 +37,7 @@ export function BookmarkDialog({
   const remove = () => {
     if (existing) {
       useBrowser.getState().removeWebBookmarks([existing.id]);
-      toast('Đã xoá bookmark');
+      toast(t('Bookmark deleted'));
     }
     onClose();
   };
@@ -45,16 +46,16 @@ export function BookmarkDialog({
     <Dialog
       visible
       onClose={onClose}
-      title={existing ? 'Sửa bookmark' : 'Thêm bookmark'}
+      title={existing ? t('Edit bookmark') : t('Add bookmark|dialog title')}
       actions={[
-        ...(existing ? [{ label: 'Xoá', onPress: remove, variant: 'danger' as const }] : []),
-        { label: 'Huỷ', onPress: onClose },
-        { label: 'Lưu', onPress: save, variant: 'primary', disabled: !url.trim() },
+        ...(existing ? [{ label: t('Delete'), onPress: remove, variant: 'danger' as const }] : []),
+        { label: t('Cancel'), onPress: onClose },
+        { label: t('Save'), onPress: save, variant: 'primary', disabled: !url.trim() },
       ]}
     >
       <View>
-        <FieldLabel>Tiêu đề</FieldLabel>
-        <TextField value={title} onChangeText={setTitle} placeholder="Tiêu đề trang" />
+        <FieldLabel>{t('Title')}</FieldLabel>
+        <TextField value={title} onChangeText={setTitle} placeholder={t('Page title')} />
         <FieldLabel>URL</FieldLabel>
         <TextField
           value={url}
@@ -84,12 +85,12 @@ export function SavePageDialog({
     <Dialog
       visible
       onClose={onClose}
-      title="Lưu trang"
-      message="Trang được lưu vào mục Tải xuống để đọc lại khi không có mạng."
+      title={t('Save page')}
+      message={t('The page is saved to Downloads so you can read it again offline.')}
       actions={[
-        { label: 'Huỷ', onPress: onClose },
+        { label: t('Cancel'), onPress: onClose },
         {
-          label: 'Lưu',
+          label: t('Save'),
           onPress: () => onSave(name.trim() || defaultName),
           variant: 'primary',
           loading: saving,
@@ -97,7 +98,7 @@ export function SavePageDialog({
       ]}
     >
       <View>
-        <FieldLabel>Tên file</FieldLabel>
+        <FieldLabel>{t('File name')}</FieldLabel>
         <TextField value={name} onChangeText={setName} autoFocus selectTextOnFocus onSubmitEditing={() => onSave(name.trim() || defaultName)} />
       </View>
     </Dialog>
@@ -122,16 +123,18 @@ export function AppLinkDialog({
     <Dialog
       visible
       onClose={() => onBlock(false)}
-      title="Bạn có muốn mở nội dung này bằng ứng dụng khác?"
+      title={t('Open this content in another app?')}
       actions={[
-        { label: 'Chặn', onPress: () => onBlock(remember) },
-        { label: 'Mở', onPress: () => onOpen(remember), variant: 'primary' },
+        { label: t('Block'), onPress: () => onBlock(remember) },
+        { label: t('Open'), onPress: () => onOpen(remember), variant: 'primary' },
       ]}
     >
       <Text numberOfLines={3} style={[font.caption, { color: c.muted }]}>
-        {`${host || 'Trang này'} muốn mở liên kết “${scheme}:”`}
+        {host
+          ? t('{host} wants to open a “{scheme}:” link', { host, scheme })
+          : t('This site wants to open a “{scheme}:” link', { scheme })}
       </Text>
-      {!!host && <Checkbox checked={remember} onChange={setRemember} label="Ghi nhớ lựa chọn cho trang này" />}
+      {!!host && <Checkbox checked={remember} onChange={setRemember} label={t('Remember my choice for this site')} />}
     </Dialog>
   );
 }

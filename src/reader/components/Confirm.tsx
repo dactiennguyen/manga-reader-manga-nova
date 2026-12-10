@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { t } from '../i18n';
 import { Dialog } from './Sheet';
 import { confirmStore } from './ui';
 
@@ -13,7 +14,11 @@ export function ConfirmHost() {
       title={current?.title}
       message={current?.message}
       actions={[
-        { label: current?.options.cancelText ?? 'Huỷ', onPress: () => confirmStore.answer(false), variant: 'ghost' },
+        {
+          label: current?.options.cancelText ?? t('Cancel'),
+          onPress: () => confirmStore.answer(false),
+          variant: 'ghost',
+        },
         {
           label: current?.options.confirmText ?? 'OK',
           onPress: () => confirmStore.answer(true),

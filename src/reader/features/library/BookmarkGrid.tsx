@@ -9,6 +9,7 @@ import {
   type CardBadge,
   type CoverRibbon,
 } from '../../components/MangaCard';
+import { t, tn } from '../../i18n';
 import { getHost } from '../../lib/url';
 import type { Bookmark } from '../../store/useLibrary';
 import { space, useTheme } from '../../theme';
@@ -66,10 +67,10 @@ function BookmarkItemBase({
   const badges = useMemo(() => {
     const list: CardBadge[] = [];
     if (bookmark.newChapters) {
-      list.push({ text: `${bookmark.newChapters} chương mới`, color: c.badgeNew });
+      list.push({ text: tn(bookmark.newChapters, '{count} new chapter', '{count} new chapters'), color: c.badgeNew });
     }
     if (bookmark.unread) {
-      list.push({ text: `${bookmark.unread} chưa đọc`, color: c.badgeUnread });
+      list.push({ text: t('{count} unread', { count: bookmark.unread }), color: c.badgeUnread });
     }
     return list;
   }, [bookmark.newChapters, bookmark.unread, c.badgeNew, c.badgeUnread]);
@@ -77,7 +78,7 @@ function BookmarkItemBase({
   if (layout === 'list') {
     const meta = [
       host || sourceName || bookmark.sourceId,
-      bookmark.chapterCount ? `${bookmark.chapterCount} chương` : '',
+      bookmark.chapterCount ? tn(bookmark.chapterCount, '{count} chapter', '{count} chapters') : '',
       bookmark.groups.join(', '),
     ]
       .filter(Boolean)

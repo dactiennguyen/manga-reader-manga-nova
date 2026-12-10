@@ -194,6 +194,8 @@ beforeAll(() => {
 
 beforeEach(() => {
   jest.useFakeTimers();
+  // The screens are checked in Vietnamese, which also exercises the translations.
+  useSettings.getState().set({ language: 'vi' });
 });
 
 afterEach(() => {

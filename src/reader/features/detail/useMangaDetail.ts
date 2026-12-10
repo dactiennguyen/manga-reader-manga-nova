@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { errorMessage, isChallengeError } from '../../lib/http';
 import { fetchDetail, getCachedDetail } from '../../sources/cache';
 import type { MangaDetail } from '../../sources/types';
@@ -26,7 +27,7 @@ export function useMangaDetail(sourceId: string, url: string, key: string, enabl
       if (!source) {
         return;
       }
-      const t = token.next();
+      const ticket = token.next();
       setError(undefined);
       if (mode === 'refresh') {
         setRefreshing(true);
@@ -35,7 +36,7 @@ export function useMangaDetail(sourceId: string, url: string, key: string, enabl
       }
       fetchDetail(source, url).then(
         result => {
-          if (!token.isCurrent(t)) {
+          if (!token.isCurrent(ticket)) {
             return;
           }
           setDetail(result);
@@ -44,7 +45,7 @@ export function useMangaDetail(sourceId: string, url: string, key: string, enabl
           syncBookmarkWithDetail(key, result, { seen: true });
         },
         e => {
-          if (!token.isCurrent(t)) {
+          if (!token.isCurrent(ticket)) {
             return;
           }
           setLoading(false);
@@ -52,8 +53,8 @@ export function useMangaDetail(sourceId: string, url: string, key: string, enabl
           if (hasDetail.current) {
             toast(
               isChallengeError(e)
-                ? 'Không làm mới được: site cần xác minh trên trình duyệt.'
-                : `Không làm mới được: ${errorMessage(e)}`,
+                ? t("Couldn't refresh: the site needs you to verify in the browser.")
+                : t("Couldn't refresh: {error}", { error: errorMessage(e) }),
             );
           } else {
             setError(e);

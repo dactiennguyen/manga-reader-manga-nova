@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { handOffHtml } from '../lib/http';
 import type { SourceConfig, UrlKind } from '../sources/types';
 import type { AddonModule } from './types';
@@ -50,7 +51,7 @@ export function runFromHtml(
 ): ReturnType<AddonModule['run']> {
   const kind: UrlKind | null = input.method ?? addon.match({ site: input.site, url: input.url, html: input.html });
   if (kind !== 'list' && kind !== 'detail' && kind !== 'chapter') {
-    return Promise.reject(new Error('Trang này không được addon hỗ trợ.'));
+    return Promise.reject(new Error(t('This page is not supported by the addon.')));
   }
   handOffHtml(input.url, input.html);
   return addon.fetch({ site: input.site, url: input.url, method: kind });

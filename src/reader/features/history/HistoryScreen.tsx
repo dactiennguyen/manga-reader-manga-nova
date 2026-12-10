@@ -18,6 +18,7 @@ import {
   confirm,
   toast,
 } from '../../components/ui';
+import { t } from '../../i18n';
 import { dayKey, dayKeyToDate, groupByDay } from '../../lib/time';
 import { getEngine } from '../../sources';
 import { clearAllProgress, getProgress } from '../../store/progress';
@@ -60,27 +61,27 @@ export function HistoryScreen() {
   return (
     <Screen>
       <Header
-        title="Lịch sử"
+        title={t('History')}
         right={
           <IconButton
             icon={Trash2}
             color={c.onAppBar}
             disabled={!hasItems}
             onPress={() => (tab === 'reading' ? setClearReadingOpen(true) : setClearWebOpen(true))}
-            accessibilityLabel={tab === 'reading' ? 'Xoá lịch sử đọc' : 'Xoá lịch sử duyệt web'}
+            accessibilityLabel={tab === 'reading' ? t('Clear reading history') : t('Clear browsing history')}
           />
         }
       />
       <ChipRow>
         <Chip
-          label="Đọc truyện"
+          label={t('Reading|history tab')}
           icon={BookOpen}
           count={readingCount}
           selected={tab === 'reading'}
           onPress={() => changeTab('reading')}
         />
         <Chip
-          label="Duyệt web"
+          label={t('Browsing')}
           icon={Globe}
           count={webCount}
           selected={tab === 'web'}
@@ -93,7 +94,7 @@ export function HistoryScreen() {
             value={query}
             onChangeText={setQuery}
             onClear={() => setQuery('')}
-            placeholder={tab === 'reading' ? 'Lọc theo tên truyện, chương…' : 'Lọc theo tiêu đề, địa chỉ…'}
+            placeholder={tab === 'reading' ? t('Filter by story or chapter…') : t('Filter by title or address…')}
           />
         </View>
       )}
@@ -117,7 +118,7 @@ function SectionHeader({ title }: { title: string }) {
 }
 
 function NoMatch() {
-  return <EmptyState icon={SearchX} title="Không tìm thấy kết quả" message="Thử từ khoá khác." />;
+  return <EmptyState icon={SearchX} title={t('No results found')} message={t('Try another search term.')} />;
 }
 
 function ReadingHistory({ query }: { query: string }) {
@@ -147,7 +148,7 @@ function ReadingHistory({ query }: { query: string }) {
   const open = useCallback(
     (entry: ReadingEntry) => {
       if (!getSource(entry.sourceId)) {
-        toast('Nguồn của truyện này đã bị xoá. Thêm lại site trong Addon để đọc tiếp.');
+        toast(t("This story's source was removed. Add the site again in Addon to keep reading."));
         return;
       }
       const last = getProgress(entry.key).last;
@@ -179,8 +180,8 @@ function ReadingHistory({ query }: { query: string }) {
     return (
       <EmptyState
         icon={BookOpen}
-        title="Chưa có lịch sử"
-        message="Truyện bạn đọc sẽ xuất hiện ở đây để đọc tiếp nhanh."
+        title={t('No history yet')}
+        message={t('Stories you read show up here so you can pick up where you left off.')}
       />
     );
   }
@@ -226,23 +227,23 @@ function ClearReadingDialog({ visible, onClose }: { visible: boolean; onClose: (
     }
     onClose();
     setWithProgress(false);
-    toast('Đã xoá lịch sử đọc');
+    toast(t('Reading history cleared'));
   };
   return (
     <Dialog
       visible={visible}
       onClose={onClose}
-      title="Xoá lịch sử đọc"
-      message="Toàn bộ lịch sử đọc truyện sẽ bị xoá."
+      title={t('Clear reading history')}
+      message={t('All of your reading history will be deleted.')}
       actions={[
-        { label: 'Huỷ', onPress: onClose },
-        { label: 'Xoá', variant: 'danger', onPress: clear },
+        { label: t('Cancel'), onPress: onClose },
+        { label: t('Clear'), variant: 'danger', onPress: clear },
       ]}
     >
       <Checkbox
         checked={withProgress}
         onChange={setWithProgress}
-        label="Xoá cả tiến độ đọc của truyện (kể cả truyện đã bookmark)"
+        label={t('Also clear reading progress (including bookmarked stories)')}
       />
     </Dialog>
   );
@@ -267,8 +268,8 @@ function WebHistory({ query }: { query: string }) {
     return (
       <EmptyState
         icon={Globe}
-        title="Chưa có lịch sử"
-        message="Các trang bạn mở trong trình duyệt sẽ xuất hiện ở đây. Tab ẩn danh không được ghi lại."
+        title={t('No history yet')}
+        message={t("Pages you open in the browser show up here. Incognito tabs aren't recorded.")}
       />
     );
   }
@@ -294,22 +295,33 @@ function WebHistory({ query }: { query: string }) {
 }
 
 function ClearWebSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const clear = async (label: string, since?: number) => {
+  const clear = async (question: string, since?: number) => {
     onClose();
-    const ok = await confirm('Xoá lịch sử duyệt web', `Xoá lịch sử duyệt web của ${label.toLowerCase()}?`, {
-      confirmText: 'Xoá',
+    const ok = await confirm(t('Clear browsing history'), question, {
+      confirmText: t('Clear'),
       destructive: true,
     });
     if (ok) {
       useHistory.getState().clearWeb(since);
-      toast('Đã xoá lịch sử duyệt web');
+      toast(t('Browsing history cleared'));
     }
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title="Xoá lịch sử duyệt web" subtitle="Chọn khoảng thời gian">
-      <ListItem title="1 giờ qua" onPress={() => clear('1 giờ qua', Date.now() - HOUR_MS)} />
-      <ListItem title="Hôm nay" onPress={() => clear('Hôm nay', dayKeyToDate(dayKey()).getTime())} />
-      <ListItem title="Toàn bộ" destructive onPress={() => clear('Toàn bộ thời gian')} />
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={t('Clear browsing history')}
+      subtitle={t('Choose a time range')}
+    >
+      <ListItem
+        title={t('Last hour')}
+        onPress={() => clear(t('Clear browsing history from the last hour?'), Date.now() - HOUR_MS)}
+      />
+      <ListItem
+        title={t('Today')}
+        onPress={() => clear(t("Clear today's browsing history?"), dayKeyToDate(dayKey()).getTime())}
+      />
+      <ListItem title={t('All time')} destructive onPress={() => clear(t('Clear all browsing history?'))} />
     </Sheet>
   );
 }

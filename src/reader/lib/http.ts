@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { getOrigin } from './url';
 
 
@@ -139,7 +140,7 @@ export async function request(
   } catch (error) {
     const aborted = (error as Error)?.name === 'AbortError';
     throw new HttpError(
-      aborted ? 'Hết thời gian chờ máy chủ phản hồi.' : 'Không kết nối được. Kiểm tra mạng rồi thử lại.',
+      aborted ? t('The server took too long to respond.') : t("Couldn't connect. Check your network and try again."),
       0,
       url,
     );
@@ -149,7 +150,7 @@ export async function request(
 
   if (looksLikeChallenge(response.status, text)) {
     throw new HttpError(
-      'Trang yêu cầu xác minh bạn không phải bot. Mở trong trình duyệt để tiếp tục.',
+      t('The site wants to check that you are not a bot. Open it in the browser to continue.'),
       response.status,
       url,
       true,
@@ -158,8 +159,8 @@ export async function request(
   if (!response.ok) {
     throw new HttpError(
       response.status === 404
-        ? 'Không tìm thấy trang (404).'
-        : `Máy chủ trả lỗi ${response.status}.`,
+        ? t('Page not found (404).')
+        : t('The server returned error {status}.', { status: response.status }),
       response.status,
       url,
     );
@@ -199,7 +200,7 @@ export async function getJson<T>(url: string, options?: RequestOptions): Promise
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new HttpError('Dữ liệu trả về không đúng định dạng JSON.', 200, url);
+    throw new HttpError(t('The server did not return valid JSON.'), 200, url);
   }
 }
 

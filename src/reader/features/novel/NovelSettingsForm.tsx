@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Check } from '../../components/icons';
 import { Divider, ListItem, Section, Slider, Stepper } from '../../components/ui';
+import { t } from '../../i18n';
 import { useSettings } from '../../store/useSettings';
 import { font, radius, space, useTheme } from '../../theme';
 import {
@@ -58,7 +59,7 @@ export function NovelSettingsForm() {
 
   return (
     <View style={styles.root}>
-      <Section title="Phông chữ">
+      <Section title={t('Font')}>
         <View style={styles.fonts}>
           {NOVEL_FONTS.map(option => {
             const selected = option.value === novel.font;
@@ -80,7 +81,7 @@ export function NovelSettingsForm() {
                   numberOfLines={1}
                   style={[font.caption, { fontFamily: family, color: selected ? c.accent : c.textSecondary }]}
                 >
-                  {option.label}
+                  {t(option.label)}
                 </Text>
               </Pressable>
             );
@@ -88,9 +89,9 @@ export function NovelSettingsForm() {
         </View>
       </Section>
 
-      <Section title="Cỡ chữ và giãn dòng">
+      <Section title={t('Text size and line spacing')}>
         <ListItem
-          title="Cỡ chữ"
+          title={t('Text size')}
           right={
             <Stepper
               value={novel.fontSize}
@@ -102,7 +103,7 @@ export function NovelSettingsForm() {
         />
         <Divider />
         <ListItem
-          title="Giãn dòng"
+          title={t('Line spacing')}
           right={
             <Stepper
               value={novel.lineHeight}
@@ -116,7 +117,7 @@ export function NovelSettingsForm() {
         />
       </Section>
 
-      <Section title="Màu nền">
+      <Section title={t('Background')}>
         <View style={styles.themes}>
           {NOVEL_THEME_ORDER.map(id => {
             const palette = NOVEL_THEMES[id];
@@ -126,7 +127,7 @@ export function NovelSettingsForm() {
                 key={id}
                 onPress={() => setNovelTheme(id)}
                 accessibilityRole="radio"
-                accessibilityLabel={palette.label}
+                accessibilityLabel={t(palette.label)}
                 accessibilityState={{ selected }}
                 style={styles.themeOption}
               >
@@ -144,7 +145,7 @@ export function NovelSettingsForm() {
                   )}
                 </View>
                 <Text numberOfLines={1} style={[font.caption, { color: selected ? c.accent : c.muted }]}>
-                  {palette.label}
+                  {t(palette.label)}
                 </Text>
               </Pressable>
             );
@@ -152,10 +153,10 @@ export function NovelSettingsForm() {
         </View>
       </Section>
 
-      <Section title="Đọc to">
-        <VoiceSlider label="Tốc độ đọc" value={novel.ttsRate} onChange={ttsRate => setNovel({ ttsRate })} />
+      <Section title={t('Read aloud')}>
+        <VoiceSlider label={t('Speech rate')} value={novel.ttsRate} onChange={ttsRate => setNovel({ ttsRate })} />
         <Divider />
-        <VoiceSlider label="Cao độ giọng" value={novel.ttsPitch} onChange={ttsPitch => setNovel({ ttsPitch })} />
+        <VoiceSlider label={t('Voice pitch')} value={novel.ttsPitch} onChange={ttsPitch => setNovel({ ttsPitch })} />
       </Section>
     </View>
   );

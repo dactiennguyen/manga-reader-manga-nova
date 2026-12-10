@@ -16,6 +16,7 @@ import {
   UnfoldVertical,
 } from '../../components/icons';
 import { Button, Checkbox, Divider, EmptyState, Header, IconButton, ListItem, Screen, toast } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import type { Chapter } from '../../sources/types';
 import { markChaptersRead, useProgress } from '../../store/progress';
 import { font, radius, space, useTheme } from '../../theme';
@@ -87,7 +88,11 @@ export function ChapterSelectDialog({
     const urls = ordered.filter(ch => selected.has(ch.url)).map(ch => ch.url);
     markChaptersRead(mangaKey, urls, read);
     refreshUnread(mangaKey);
-    toast(`Đã đánh dấu ${urls.length} chương là ${read ? 'đã đọc' : 'chưa đọc'}`);
+    toast(
+      read
+        ? tn(urls.length, 'Marked {count} chapter as read', 'Marked {count} chapters as read')
+        : tn(urls.length, 'Marked {count} chapter as unread', 'Marked {count} chapters as unread'),
+    );
     clear();
   };
 
@@ -149,13 +154,19 @@ export function ChapterSelectDialog({
     [numbered, progress.read, selected, toggle],
   );
 
-  const subtitle = [`${chapters.length} chương`, `${readCount} đã đọc`, group].filter(Boolean).join(' · ');
+  const subtitle = [
+    tn(chapters.length, '{count} chapter', '{count} chapters'),
+    t('{count} read', { count: readCount }),
+    group,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={back} statusBarTranslucent>
       <Screen>
         <Header
-          title={selecting ? `Đã chọn ${selected.size}` : 'Tiến độ đọc'}
+          title={selecting ? t('{count} selected', { count: selected.size }) : t('Reading progress')}
           subtitle={subtitle}
           onBack={selecting ? clear : onClose}
           right={
@@ -164,20 +175,20 @@ export function ChapterSelectDialog({
                 icon={ArrowDownUp}
                 color={c.onAppBar}
                 onPress={toggleOrder}
-                accessibilityLabel={ascending ? 'Xếp chương mới trước' : 'Xếp chương cũ trước'}
+                accessibilityLabel={ascending ? t('Show newest chapters first') : t('Show oldest chapters first')}
               />
               <IconButton
                 icon={ListOrdered}
                 color={c.onAppBar}
                 active={numbered}
                 onPress={() => setNumbered(v => !v)}
-                accessibilityLabel={numbered ? 'Ẩn số thứ tự chương' : 'Hiện số thứ tự chương'}
+                accessibilityLabel={numbered ? t('Hide chapter numbers') : t('Show chapter numbers')}
               />
               <IconButton
                 icon={EllipsisVertical}
                 color={c.onAppBar}
                 onPress={() => setMenuOpen(true)}
-                accessibilityLabel="Tuỳ chọn khác"
+                accessibilityLabel={t('More options')}
               />
             </>
           }
@@ -191,36 +202,52 @@ export function ChapterSelectDialog({
           getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
           initialNumToRender={20}
           style={styles.flex}
-          ListEmptyComponent={<EmptyState icon={BookOpen} title="Chưa có chương nào" />}
+          ListEmptyComponent={<EmptyState icon={BookOpen} title={t('No chapters yet')} />}
         />
 
         {selecting && (
           <View style={[styles.actions, { backgroundColor: c.surface, borderTopColor: c.border }]}>
-            <Button title="Chưa đọc" icon={EyeOff} variant="secondary" onPress={() => mark(false)} style={styles.flex} />
-            <Button title="Đã đọc" icon={Eye} onPress={() => mark(true)} style={styles.flex} />
+            <Button
+              title={t('Unread')}
+              icon={EyeOff}
+              variant="secondary"
+              onPress={() => mark(false)}
+              style={styles.flex}
+            />
+            <Button title={t('Read|chapters')} icon={Eye} onPress={() => mark(true)} style={styles.flex} />
           </View>
         )}
 
         {menuOpen && (
           <View style={StyleSheet.absoluteFill}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel="Đóng menu" />
+            <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel={t('Close menu')} />
             <View style={[styles.menu, { top: insets.top + space.xs, backgroundColor: c.elevated }]}>
-              <ListItem icon={Eye} title="Đánh dấu đã đọc" disabled={!selecting} onPress={fromMenu(() => mark(true))} />
+              <ListItem icon={Eye} title={t('Mark as read')} disabled={!selecting} onPress={fromMenu(() => mark(true))} />
               <ListItem
                 icon={EyeOff}
-                title="Đánh dấu chưa đọc"
+                title={t('Mark as unread')}
                 disabled={!selecting}
                 onPress={fromMenu(() => mark(false))}
               />
               <Divider />
               <ListItem
                 icon={allSelected ? Deselect : SelectAll}
-                title={allSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                title={allSelected ? t('Deselect all') : t('Select all')}
                 disabled={!ordered.length}
                 onPress={fromMenu(() => setSelected(allSelected ? NO_SELECTION : new Set(ordered.map(ch => ch.url))))}
               />
-              <ListItem icon={ArrowLeftRight} title="Đảo lựa chọn" disabled={!ordered.length} onPress={fromMenu(invert)} />
-              <ListItem icon={UnfoldVertical} title="Chọn khoảng" disabled={!ordered.length} onPress={fromMenu(openRange)} />
+              <ListItem
+                icon={ArrowLeftRight}
+                title={t('Invert selection')}
+                disabled={!ordered.length}
+                onPress={fromMenu(invert)}
+              />
+              <ListItem
+                icon={UnfoldVertical}
+                title={t('Choose a range')}
+                disabled={!ordered.length}
+                onPress={fromMenu(openRange)}
+              />
             </View>
           </View>
         )}
@@ -271,7 +298,7 @@ const SelectRow = memo(function SelectRowItem({
       <Text numberOfLines={1} style={[font.body, styles.flex, { color: c.text }, read && styles.read]}>
         {numbered ? `${position}. ${chapter.name}` : chapter.name}
       </Text>
-      {read && <Eye size={16} color={c.muted} accessibilityLabel="Đã đọc" />}
+      {read && <Eye size={16} color={c.muted} accessibilityLabel={t('Read|chapters')} />}
       {!!date && (
         <Text numberOfLines={1} style={[font.caption, styles.date, { color: c.muted }, read && styles.read]}>
           {date}
@@ -328,15 +355,15 @@ function RangeSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Chọn khoảng"
-      subtitle="Thêm các chương trong khoảng vào lựa chọn"
+      title={t('Choose a range')}
+      subtitle={t('Add the chapters in the range to the selection')}
       scroll={false}
     >
       <RangeFields chapters={chapters} from={from} to={to} onPick={setPicking} />
       <View style={styles.sheetActions}>
-        <Button title="Huỷ" variant="secondary" onPress={onClose} style={styles.flex} />
+        <Button title={t('Cancel')} variant="secondary" onPress={onClose} style={styles.flex} />
         <Button
-          title={`Chọn ${hi - lo + 1} chương`}
+          title={tn(hi - lo + 1, 'Select {count} chapter', 'Select {count} chapters')}
           onPress={() => {
             onConfirm(lo, hi);
             onClose();

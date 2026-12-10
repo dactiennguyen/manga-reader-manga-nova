@@ -57,7 +57,7 @@ describe('mangadex engine', () => {
       url: `https://mangadex.org/title/${MANGA_ID}`,
       title: 'Anh Hùng',
       cover: `https://uploads.mangadex.org/covers/${MANGA_ID}/cover.jpg.256.jpg`,
-      subtitle: 'Chương 12',
+      subtitle: 'Chapter 12',
     });
     expect((calls[0].init?.headers as Record<string, string>)['User-Agent']).toContain('MangaReader');
   });
@@ -113,7 +113,7 @@ describe('mangadex engine', () => {
     ]);
     const detail = await mangadex.detail(src, `https://mangadex.org/title/${MANGA_ID}/hero`);
     expect(detail.description).toBe('A link bold story');
-    expect(detail.status).toBe('Đang tiến hành');
+    expect(detail.status).toBe('Ongoing');
     expect(detail.authors).toEqual(['Kim']);
     expect(detail.rating).toBe(4.15);
     expect(detail.chapters).toHaveLength(1);

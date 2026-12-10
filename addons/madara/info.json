@@ -1,7 +1,7 @@
 {
   "uid": "madara",
   "label": "Madara",
-  "desc": "Site WordPress dùng theme Madara (plugin WP-Manga). Chiếm phần lớn site truyện tranh và novel dịch.",
+  "desc": "WordPress sites on the Madara theme (WP-Manga plugin). Most translated manga and novel sites use it.",
   "version": 3,
   "sdk": 1,
   "type": "catalog",
@@ -13,19 +13,19 @@
   "sorts": [
     {
       "id": "latest",
-      "label": "Mới cập nhật"
+      "label": "Latest"
     },
     {
       "id": "popular",
-      "label": "Xem nhiều"
+      "label": "Most viewed"
     },
     {
       "id": "new",
-      "label": "Truyện mới"
+      "label": "New"
     },
     {
       "id": "rating",
-      "label": "Đánh giá"
+      "label": "Rating"
     },
     {
       "id": "az",

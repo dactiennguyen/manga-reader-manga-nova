@@ -7,6 +7,7 @@ import { useAppNavigation } from '../../app/routes';
 import { Check, RotateCw } from '../../components/icons';
 import { Header, IconButton, Screen } from '../../components/ui';
 import { WebView, type WebViewMessageEvent, type WebViewRef } from '../../components/WebView';
+import { t } from '../../i18n';
 import { getHost } from '../../lib/url';
 import { useBrowser } from '../../store/useBrowser';
 import { font, space, useTheme } from '../../theme';
@@ -58,12 +59,12 @@ export function VerifyScreen() {
   return (
     <Screen>
       <Header
-        title="Xác minh trang"
+        title={t('Verify site')}
         subtitle={getHost(url)}
         right={
           <>
-            <IconButton icon={RotateCw} onPress={() => webRef.current?.reload()} accessibilityLabel="Tải lại" />
-            <IconButton icon={Check} onPress={() => navigation.goBack()} accessibilityLabel="Xong" />
+            <IconButton icon={RotateCw} onPress={() => webRef.current?.reload()} accessibilityLabel={t('Reload')} />
+            <IconButton icon={Check} onPress={() => navigation.goBack()} accessibilityLabel={t('Done')} />
           </>
         }
       />
@@ -71,8 +72,8 @@ export function VerifyScreen() {
         {loading && !passed && <ActivityIndicator size="small" color={c.accent} />}
         <Text style={[font.caption, styles.bannerText, { color: passed ? c.onAccent : c.text }]}>
           {passed
-            ? 'Đã xác minh xong, đang quay lại…'
-            : 'Hoàn tất bước kiểm tra của trang (nếu có). Màn này sẽ tự đóng khi trang tải xong.'}
+            ? t('Verified, going back…')
+            : t('Complete the site check (if there is one). This screen closes by itself when the page has loaded.')}
         </Text>
       </View>
       <WebView

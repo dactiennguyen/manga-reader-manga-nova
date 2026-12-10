@@ -4,6 +4,7 @@ import { FlatList, Image, Linking, Modal, Pressable, StyleSheet, Text, View } fr
 import { File, Film, FolderOpen, Image as ImageIcon, Music, RotateCw, Trash2, X } from '../../components/icons';
 import { Dialog } from '../../components/Sheet';
 import { Checkbox, EmptyState, IconButton, ProgressBar, toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { formatBytes } from '../../lib/format';
 import { formatRelative } from '../../lib/time';
 import { displayUrl } from '../../lib/url';
@@ -15,7 +16,7 @@ const KIND_ICON: Record<FileKind, typeof File> = { image: ImageIcon, video: Film
 
 function openSystemDownloads() {
   Linking.sendIntent('android.intent.action.VIEW_DOWNLOADS').catch(() =>
-    toast('Mở ứng dụng Files/Tải xuống của máy để xem tệp trong thư mục Download'),
+    toast(t("Open your phone's Files or Downloads app to see the files in the Download folder")),
   );
 }
 
@@ -32,7 +33,7 @@ export function FileDownloads() {
       return;
     }
     if (file.status !== 'done') {
-      toast('Tệp đang tải…');
+      toast(t('File is downloading…'));
       return;
     }
     if (file.kind === 'image') {
@@ -51,8 +52,10 @@ export function FileDownloads() {
     return (
       <EmptyState
         icon={FolderOpen}
-        title="Chưa có tệp nào"
-        message="Nhấn giữ ảnh hoặc link trong trang để tải, hoặc chọn “Tải video trên trang” trong menu trình duyệt. Tệp được lưu vào thư mục Download của máy."
+        title={t('No files yet')}
+        message={t(
+          "Long-press an image or link on a page to download it, or choose “Download videos on the page” in the browser menu. Files are saved to your phone's Download folder.",
+        )}
       />
     );
   }
@@ -93,7 +96,7 @@ export function FileDownloads() {
                   </>
                 ) : file.status === 'error' ? (
                   <Text numberOfLines={2} style={[font.caption, { color: c.danger }]}>
-                    {file.error ?? 'Tải lỗi'} · nhấn để thử lại
+                    {t('{error} · tap to retry', { error: file.error ?? t('Download failed') })}
                   </Text>
                 ) : (
                   <Text numberOfLines={1} style={[font.caption, { color: c.muted }]}>
@@ -108,7 +111,7 @@ export function FileDownloads() {
                   size={18}
                   color={c.muted}
                   onPress={() => retryFileDownload(file.id)}
-                  accessibilityLabel="Tải lại"
+                  accessibilityLabel={t('Retry download')}
                 />
               ) : (
                 <IconButton
@@ -116,7 +119,7 @@ export function FileDownloads() {
                   size={18}
                   color={c.muted}
                   onPress={() => askRemove(file)}
-                  accessibilityLabel="Xoá"
+                  accessibilityLabel={t('Delete')}
                 />
               )}
             </Pressable>
@@ -127,25 +130,25 @@ export function FileDownloads() {
       <Dialog
         visible={!!removing}
         onClose={() => setRemoving(null)}
-        title="Xoá tệp"
-        message={removing ? `Xoá “${removing.name}” khỏi danh sách?` : undefined}
+        title={t('Delete file')}
+        message={removing ? t('Remove “{name}” from the list?', { name: removing.name }) : undefined}
         actions={[
-          { label: 'Huỷ', variant: 'ghost', onPress: () => setRemoving(null) },
+          { label: t('Cancel'), variant: 'ghost', onPress: () => setRemoving(null) },
           {
-            label: 'Xoá',
+            label: t('Delete'),
             variant: 'danger',
             onPress: () => {
               const target = removing;
               setRemoving(null);
               if (target) {
-                removeFileDownloads([target.id], deleteFile).then(() => toast('Đã xoá'));
+                removeFileDownloads([target.id], deleteFile).then(() => toast(t('Deleted')));
               }
             },
           },
         ]}
       >
         {removing?.status === 'done' && (
-          <Checkbox checked={deleteFile} onChange={setDeleteFile} label="Xoá cả tệp trong thư mục Download" />
+          <Checkbox checked={deleteFile} onChange={setDeleteFile} label={t('Also delete the file in the Download folder')} />
         )}
       </Dialog>
 
@@ -155,8 +158,8 @@ export function FileDownloads() {
             <Image source={{ uri: `file://${preview.path}` }} style={styles.previewImage} resizeMode="contain" />
           )}
           <View style={styles.previewBar}>
-            <IconButton icon={FolderOpen} color="#fff" onPress={openSystemDownloads} accessibilityLabel="Mở thư mục" />
-            <IconButton icon={X} color="#fff" onPress={() => setPreview(null)} accessibilityLabel="Đóng" />
+            <IconButton icon={FolderOpen} color="#fff" onPress={openSystemDownloads} accessibilityLabel={t('Open folder')} />
+            <IconButton icon={X} color="#fff" onPress={() => setPreview(null)} accessibilityLabel={t('Close')} />
           </View>
         </View>
       </Modal>

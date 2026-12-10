@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { t } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { fetchDetail, getCachedChapters } from '../../sources/cache';
 import type { MangaDetail } from '../../sources/types';
@@ -85,7 +86,7 @@ export async function checkLibraryUpdates(keys?: string[]): Promise<UpdateCheckR
       const source = getSource(bookmark.sourceId);
       try {
         if (!source) {
-          throw new Error('Nguồn đã bị xoá.');
+          throw new Error(t('The source was deleted.'));
         }
         const before = new Set(getCachedChapters(bookmark.key).map(ch => ch.url));
         const detail = await fetchDetail(source, bookmark.url);
@@ -101,7 +102,7 @@ export async function checkLibraryUpdates(keys?: string[]): Promise<UpdateCheckR
       } catch (error) {
         failed++;
         if (__DEV__) {
-          console.warn(`Kiểm tra ${bookmark.title} lỗi:`, errorMessage(error));
+          console.warn(`Checking ${bookmark.title} failed:`, errorMessage(error));
         }
       }
       useUpdateCheck.setState(state => ({ done: state.done + 1 }));

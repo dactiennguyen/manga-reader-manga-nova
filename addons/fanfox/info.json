@@ -1,17 +1,17 @@
 {
   "uid": "fanfox",
   "label": "Manga Fox",
-  "desc": "Manga Fox (fanfox.net) — kho manga tiếng Anh lớn, đọc qua bản mobile m.fanfox.net.",
+  "desc": "Manga Fox (fanfox.net) — a large English manga library, read through the mobile site m.fanfox.net.",
   "version": 1,
   "sdk": 1,
   "type": "catalog",
   "content": ["manga"],
   "allowCustomSites": false,
   "sorts": [
-    { "id": "latest", "label": "Mới cập nhật" },
-    { "id": "popular", "label": "Phổ biến" },
-    { "id": "new", "label": "Truyện mới" },
-    { "id": "rating", "label": "Đánh giá" },
+    { "id": "latest", "label": "Latest" },
+    { "id": "popular", "label": "Popular" },
+    { "id": "new", "label": "New" },
+    { "id": "rating", "label": "Rating" },
     { "id": "az", "label": "A-Z" }
   ],
   "siteInfo": {

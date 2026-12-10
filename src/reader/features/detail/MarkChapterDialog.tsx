@@ -15,6 +15,7 @@ import {
   Undo2,
 } from '../../components/icons';
 import { Divider, ListItem, toast } from '../../components/ui';
+import { msg, t, tn } from '../../i18n';
 import { displayUrl } from '../../lib/url';
 import type { Chapter } from '../../sources/types';
 import { markChaptersRead, useProgress } from '../../store/progress';
@@ -25,11 +26,11 @@ import { chapterMeta } from './chapters';
 export type ChapterTarget = { chapter: Chapter; index: number };
 
 const DOWNLOAD_LABEL: Record<DownloadTask['status'], string> = {
-  queued: 'Đang chờ tải',
-  downloading: 'Đang tải',
-  paused: 'Đã tạm dừng',
-  done: 'Đã tải xong',
-  error: 'Tải lỗi — bấm để tải lại',
+  queued: msg('Waiting to download'),
+  downloading: msg('Downloading'),
+  paused: msg('Paused'),
+  done: msg('Download complete'),
+  error: msg('Download failed — tap to retry'),
 };
 
 export function MarkChapterDialog({
@@ -85,48 +86,60 @@ export function MarkChapterDialog({
     <Sheet visible={visible} onClose={onClose} title={chapter.name} subtitle={chapterMeta(chapter) || undefined}>
       <ListItem
         icon={read ? EyeOff : Eye}
-        title={read ? 'Đánh dấu chưa đọc' : 'Đánh dấu đã đọc'}
-        onPress={() => mark([chapter], !read, read ? 'Đã đánh dấu chưa đọc' : 'Đã đánh dấu đã đọc')}
+        title={read ? t('Mark as unread') : t('Mark as read')}
+        onPress={() => mark([chapter], !read, read ? t('Marked as unread') : t('Marked as read'))}
       />
       <ListItem
         icon={CheckCheck}
-        title="Đánh dấu đã đọc mọi chương trước"
-        subtitle={older.length ? `${older.length} chương cũ hơn chương này` : 'Không có chương nào cũ hơn'}
+        title={t('Mark all earlier chapters as read')}
+        subtitle={
+          older.length
+            ? tn(older.length, '{count} chapter older than this one', '{count} chapters older than this one')
+            : t('No older chapters')
+        }
         disabled={!older.length}
-        onPress={() => mark(older, true, `Đã đánh dấu ${older.length} chương là đã đọc`)}
+        onPress={() =>
+          mark(older, true, tn(older.length, 'Marked {count} chapter as read', 'Marked {count} chapters as read'))
+        }
       />
       <ListItem
         icon={Undo2}
-        title="Đánh dấu chưa đọc mọi chương sau"
-        subtitle={newer.length ? `${newer.length} chương mới hơn chương này` : 'Không có chương nào mới hơn'}
+        title={t('Mark all later chapters as unread')}
+        subtitle={
+          newer.length
+            ? tn(newer.length, '{count} chapter newer than this one', '{count} chapters newer than this one')
+            : t('No newer chapters')
+        }
         disabled={!newer.length}
-        onPress={() => mark(newer, false, `Đã đánh dấu ${newer.length} chương là chưa đọc`)}
+        onPress={() =>
+          mark(newer, false, tn(newer.length, 'Marked {count} chapter as unread', 'Marked {count} chapters as unread'))
+        }
       />
       <Divider />
       <ListItem
         icon={Download}
-        title="Tải chương này"
-        subtitle={task ? DOWNLOAD_LABEL[task.status] : 'Đọc offline khi không có mạng'}
+        title={t('Download this chapter')}
+        subtitle={task ? t(DOWNLOAD_LABEL[task.status]) : t('Read offline without a connection')}
         disabled={!canDownload}
         onPress={run(() => onDownload(chapter))}
       />
       <Divider />
-      <ListItem icon={Globe} title="Mở chương trên web" onPress={run(() => onOpenWeb(chapter))} />
-      <ListItem icon={ExternalLink} title="Mở trong tab mới" onPress={run(() => onOpenTab(chapter))} />
-      <ListItem icon={ScanEye} title="Xem trước trang" onPress={run(() => onPreview(chapter))} />
+      <ListItem icon={Globe} title={t('Open chapter on the web')} onPress={run(() => onOpenWeb(chapter))} />
+      <ListItem icon={ExternalLink} title={t('Open in new tab')} onPress={run(() => onOpenTab(chapter))} />
+      <ListItem icon={ScanEye} title={t('Preview pages')} onPress={run(() => onPreview(chapter))} />
       <Divider />
       <ListItem
         icon={Copy}
-        title="Sao chép link"
+        title={t('Copy link')}
         subtitle={displayUrl(chapter.url)}
         onPress={run(() => {
           Clipboard.setString(chapter.url);
-          toast('Đã sao chép link');
+          toast(t('Link copied'));
         })}
       />
       <ListItem
         icon={Share2}
-        title="Chia sẻ link"
+        title={t('Share link')}
         onPress={run(() => {
           Share.share({ message: chapter.url }).catch(() => {});
         })}

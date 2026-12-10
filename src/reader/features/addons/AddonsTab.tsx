@@ -21,6 +21,7 @@ import { Favicon } from '../../components/Favicon';
 import { Dialog } from '../../components/Sheet';
 import { Link, Plus, Puzzle, RefreshCw } from '../../components/icons';
 import { Button, Divider, IconButton, ListItem, Section, SwitchRow, TextField, toast } from '../../components/ui';
+import { msg, t, tn } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { getHost } from '../../lib/url';
 import { formatRelative } from '../../lib/time';
@@ -30,24 +31,24 @@ import { useSettings } from '../../store/useSettings';
 import { useSources } from '../../store/useSources';
 import { font, radius, space, useTheme } from '../../theme';
 
-const CONTENT_NAME: Record<ContentType, string> = { manga: 'Truyện tranh', novel: 'Tiểu thuyết' };
+const CONTENT_NAME: Record<ContentType, string> = { manga: msg('Manga'), novel: msg('Novel') };
 
 export function contentLabel(content: ContentType[] | undefined): string {
-  return (content ?? []).map(k => CONTENT_NAME[k]).join(', ');
+  return (content ?? []).map(k => t(CONTENT_NAME[k])).join(', ');
 }
 
 export function describeReport(report: UpdateReport): string {
   const parts: string[] = [];
   if (report.installed.length) {
-    parts.push(`Đã cập nhật ${report.installed.map(a => `${a.label} v${a.version}`).join(', ')}`);
+    parts.push(t('Updated {names}', { names: report.installed.map(a => `${a.label} v${a.version}`).join(', ') }));
   }
   if (report.needsAppUpdate.length) {
-    parts.push(`Cần bản app mới hơn cho ${report.needsAppUpdate.join(', ')}`);
+    parts.push(t('A newer app is needed for {names}', { names: report.needsAppUpdate.join(', ') }));
   }
   if (report.errors.length) {
-    parts.push(`Lỗi: ${report.errors.join('; ')}`);
+    parts.push(t('Errors: {errors}', { errors: report.errors.join('; ') }));
   }
-  return parts.join('. ') || 'Mọi addon đều đã là bản mới nhất';
+  return parts.join('. ') || t('All addons are up to date');
 }
 
 /** Sites an addon reads: the ones it ships with plus the ones the user added. */
@@ -159,13 +160,14 @@ export function AddonsTab() {
     }
   };
 
-  const install = async (entry: ManifestEntry, verb: 'Đã cài' | 'Đã cập nhật') => {
+  const install = async (entry: ManifestEntry, verb: 'installed' | 'updated') => {
     if (!repoUrl) {
       return;
     }
     try {
       const pkg = await installFromRepo(entry, repoUrl);
-      toast(`${verb} ${pkg.info.label} v${pkg.info.version}`);
+      const params = { name: pkg.info.label, version: pkg.info.version };
+      toast(verb === 'installed' ? t('Installed {name} v{version}', params) : t('Updated {name} v{version}', params));
     } catch (error) {
       toast(`${entryLabel(entry)}: ${errorMessage(error)}`);
     }
@@ -179,7 +181,7 @@ export function AddonsTab() {
     try {
       toast(describeReport(await checkAddonUpdates(repoUrl)));
     } catch (error) {
-      toast(`Không cập nhật được: ${errorMessage(error)}`);
+      toast(t('Could not update: {error}', { error: errorMessage(error) }));
     } finally {
       setUpdatingAll(false);
     }
@@ -190,9 +192,9 @@ export function AddonsTab() {
   const installedMeta = (entry: AddonEntry) =>
     [
       `v${entry.info.version}`,
-      `${siteCount(entry.info.uid)} site`,
+      tn(siteCount(entry.info.uid), '{count} site', '{count} sites'),
       contentLabel(entry.info.content),
-      entry.origin === 'update' ? 'từ kho' : '',
+      entry.origin === 'update' ? t('from repo') : '',
     ]
       .filter(Boolean)
       .join(' · ');
@@ -208,10 +210,10 @@ export function AddonsTab() {
     >
       {updates.length > 0 && (
         <Section
-          title={`Có bản cập nhật · ${updates.length}`}
+          title={t('Updates available · {count}', { count: updates.length })}
           action={
             updates.length > 1 ? (
-              <Button title="Cập nhật tất cả" variant="ghost" small loading={updatingAll} onPress={updateAll} />
+              <Button title={t('Update all')} variant="ghost" small loading={updatingAll} onPress={updateAll} />
             ) : undefined
           }
         >
@@ -221,15 +223,19 @@ export function AddonsTab() {
               <AddonRow
                 title={entryLabel(entry)}
                 iconUrl={addonHomeUrl(addonInfo(entry.uid))}
-                meta={tooNew(entry) ? `v${entry.version} cần bản app mới hơn` : `v${entry.version} đã có trong kho`}
+                meta={
+                  tooNew(entry)
+                    ? t('v{version} needs a newer app', { version: entry.version })
+                    : t('v{version} is in the repo', { version: entry.version })
+                }
                 onPress={() => navigation.navigate('AddonDetail', { uid: entry.uid })}
                 action={
                   <Button
-                    title="Cập nhật"
+                    title={t('Update')}
                     small
                     disabled={tooNew(entry) || updatingAll}
                     loading={busy.includes(entry.uid)}
-                    onPress={() => install(entry, 'Đã cập nhật')}
+                    onPress={() => install(entry, 'updated')}
                   />
                 }
               />
@@ -238,7 +244,7 @@ export function AddonsTab() {
         </Section>
       )}
 
-      <Section title={`Đã cài · ${entries.length}`}>
+      <Section title={t('Installed · {count}', { count: entries.length })}>
         {entries.map((entry, index) => (
           <View key={entry.info.uid}>
             {index > 0 && <Divider inset={72} />}
@@ -246,11 +252,11 @@ export function AddonsTab() {
               title={entry.info.label}
               iconUrl={addonHomeUrl(entry.info)}
               meta={installedMeta(entry)}
-              desc={entry.info.desc}
+              desc={t(entry.info.desc)}
               onPress={() => navigation.navigate('AddonDetail', { uid: entry.info.uid })}
               action={
                 updateByUid.has(entry.info.uid) ? (
-                  <View style={[styles.dot, { backgroundColor: c.accent }]} accessibilityLabel="Có bản cập nhật" />
+                  <View style={[styles.dot, { backgroundColor: c.accent }]} accessibilityLabel={t('Update available')} />
                 ) : undefined
               }
             />
@@ -259,7 +265,7 @@ export function AddonsTab() {
       </Section>
 
       {available.length > 0 && (
-        <Section title={`Có trong kho · ${available.length}`}>
+        <Section title={t('In the repo · {count}', { count: available.length })}>
           {available.map((entry, index) => (
             <View key={entry.uid}>
               {index > 0 && <Divider inset={72} />}
@@ -267,21 +273,21 @@ export function AddonsTab() {
                 title={entryLabel(entry)}
                 meta={[
                   `v${entry.version}`,
-                  entry.sites !== undefined ? `${entry.sites} site` : '',
+                  entry.sites !== undefined ? tn(entry.sites, '{count} site', '{count} sites') : '',
                   contentLabel(entry.content),
-                  tooNew(entry) ? 'cần bản app mới hơn' : '',
+                  tooNew(entry) ? t('needs a newer app') : '',
                 ]
                   .filter(Boolean)
                   .join(' · ')}
-                desc={entry.desc}
+                desc={entry.desc && t(entry.desc)}
                 action={
                   <Button
-                    title="Cài"
+                    title={t('Install')}
                     icon={Plus}
                     small
                     disabled={tooNew(entry)}
                     loading={busy.includes(entry.uid)}
-                    onPress={() => install(entry, 'Đã cài')}
+                    onPress={() => install(entry, 'installed')}
                   />
                 }
               />
@@ -291,8 +297,10 @@ export function AddonsTab() {
       )}
 
       <Section
-        title="Kho addon"
-        footer="Addon chạy code đọc trang ngay trong app. Chỉ thêm kho bạn tin tưởng. App chỉ nhận gói đúng mã sha256 ghi trong kho và chạy thử được."
+        title={t('Addon repo')}
+        footer={t(
+          'Addons run page-reading code inside the app. Only add repos you trust. The app only accepts packages that match the sha256 listed in the repo and that run in a test.',
+        )}
       >
         {repoUrl ? (
           <>
@@ -300,10 +308,12 @@ export function AddonsTab() {
               title={getHost(repoUrl) || repoUrl}
               subtitle={
                 repoError
-                  ? `Không đọc được kho: ${repoError}`
+                  ? t('Could not read the repo: {error}', { error: repoError })
                   : snapshot?.url === repoUrl
-                    ? `${snapshot.manifest.addons.length} addon · kiểm tra ${formatRelative(snapshot.fetchedAt)}`
-                    : 'Chưa đọc kho'
+                    ? tn(snapshot.manifest.addons.length, '{count} addon · checked {time}', '{count} addons · checked {time}', {
+                        time: formatRelative(snapshot.fetchedAt),
+                      })
+                    : t('Repo not read yet')
               }
               icon={Link}
               onPress={() => setRepoOpen(true)}
@@ -312,23 +322,23 @@ export function AddonsTab() {
                   icon={RefreshCw}
                   onPress={refresh}
                   disabled={loading}
-                  accessibilityLabel="Đọc lại kho addon"
+                  accessibilityLabel={t('Reload addon repo')}
                 />
               }
             />
             <Divider inset={52} />
             <SwitchRow
               icon={RefreshCw}
-              title="Tự cập nhật addon"
-              subtitle="Mỗi ngày một lần khi mở app, chỉ cập nhật addon đã cài"
+              title={t('Update addons automatically')}
+              subtitle={t('Once a day when the app opens, installed addons only')}
               value={autoUpdate}
               onValueChange={autoUpdateAddons => set({ autoUpdateAddons })}
             />
           </>
         ) : (
           <ListItem
-            title="Thêm kho addon"
-            subtitle="Dán URL manifest.json để cài và cập nhật addon mà không cần cập nhật app"
+            title={t('Add addon repo')}
+            subtitle={t('Paste a manifest.json URL to install and update addons without updating the app')}
             icon={Plus}
             onPress={() => setRepoOpen(true)}
           />
@@ -363,19 +373,19 @@ function RepoDialog({ visible, onClose }: { visible: boolean; onClose: () => voi
     set({ addonRepoUrl: '' });
     forgetRepo();
     onClose();
-    toast('Đã gỡ kho addon. Addon đã cài vẫn giữ nguyên.');
+    toast(t('Addon repo removed. Installed addons stay.'));
   };
 
   return (
     <Dialog
       visible={visible}
       onClose={onClose}
-      title={repoUrl ? 'Kho addon' : 'Thêm kho addon'}
-      message="URL tới file manifest.json của kho."
+      title={repoUrl ? t('Addon repo') : t('Add addon repo')}
+      message={t("URL of the repo's manifest.json file.")}
       actions={[
-        ...(repoUrl ? [{ label: 'Gỡ kho', variant: 'danger' as const, onPress: remove }] : []),
-        { label: 'Huỷ', variant: 'ghost' as const, onPress: onClose },
-        { label: 'Lưu', variant: 'primary' as const, disabled: !valid, onPress: save },
+        ...(repoUrl ? [{ label: t('Remove repo'), variant: 'danger' as const, onPress: remove }] : []),
+        { label: t('Cancel'), variant: 'ghost' as const, onPress: onClose },
+        { label: t('Save'), variant: 'primary' as const, disabled: !valid, onPress: save },
       ]}
     >
       <TextField

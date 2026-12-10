@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Dialog } from '../../components/Sheet';
 import { Globe } from '../../components/icons';
 import { TextField, toast } from '../../components/ui';
+import { t } from '../../i18n';
 import { ensureScheme, looksLikeUrl } from '../../lib/url';
 
 export function StartPageDialog({
@@ -27,7 +28,7 @@ export function StartPageDialog({
   const save = () => {
     const target = value.trim();
     if (!looksLikeUrl(target)) {
-      toast('Địa chỉ trang web không hợp lệ');
+      toast(t('Invalid web address'));
       return;
     }
     onSave(ensureScheme(target));
@@ -38,11 +39,11 @@ export function StartPageDialog({
     <Dialog
       visible={visible}
       onClose={onClose}
-      title="Trang tuỳ chọn"
-      message="Trang này sẽ được mở mỗi khi khởi động app."
+      title={t('Custom page')}
+      message={t('This page opens every time the app starts.')}
       actions={[
-        { label: 'Huỷ', onPress: onClose },
-        { label: 'Lưu', variant: 'primary', onPress: save, disabled: !value.trim() },
+        { label: t('Cancel'), onPress: onClose },
+        { label: t('Save'), variant: 'primary', onPress: save, disabled: !value.trim() },
       ]}
     >
       <TextField

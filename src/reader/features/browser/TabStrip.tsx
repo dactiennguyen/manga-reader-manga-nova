@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance 
 import { Favicon } from '../../components/Favicon';
 import { Plus, X } from '../../components/icons';
 import { IconButton } from '../../components/ui';
+import { t } from '../../i18n';
 import { displayUrl } from '../../lib/url';
 import { useBrowser, type BrowserTab } from '../../store/useBrowser';
 import { space, useTheme } from '../../theme';
@@ -13,7 +14,7 @@ const TAB_WIDTH = 200;
 
 function tabLabel(tab: BrowserTab): string {
   if (tab.showHome || !tab.url) {
-    return tab.incognito ? 'Tab ẩn danh' : 'Tab mới';
+    return tab.incognito ? t('Incognito tab') : t('New tab');
   }
   return tab.title || displayUrl(tab.url);
 }
@@ -21,9 +22,9 @@ function tabLabel(tab: BrowserTab): string {
 export function TabStrip({ activeTab, onNewTab }: { activeTab: BrowserTab; onNewTab: () => void }) {
   const { c } = useTheme();
   const tabs = useBrowser(s => s.tabs);
-  const list = tabs.filter(t => t.incognito === activeTab.incognito);
+  const list = tabs.filter(item => item.incognito === activeTab.incognito);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const activeIndex = list.findIndex(t => t.id === activeTab.id);
+  const activeIndex = list.findIndex(item => item.id === activeTab.id);
 
   const bg = activeTab.incognito ? c.incognito : c.appBar;
   const fg = activeTab.incognito ? c.onIncognito : c.onAppBar;
@@ -54,7 +55,7 @@ export function TabStrip({ activeTab, onNewTab }: { activeTab: BrowserTab; onNew
               <Pressable
                 onPress={() => useBrowser.getState().closeTab(tab.id)}
                 hitSlop={6}
-                accessibilityLabel={`Đóng ${tabLabel(tab)}`}
+                accessibilityLabel={t('Close {name}', { name: tabLabel(tab) })}
                 style={styles.close}
               >
                 <X size={16} color={active ? c.text : fg} />
@@ -67,7 +68,7 @@ export function TabStrip({ activeTab, onNewTab }: { activeTab: BrowserTab; onNew
           );
         })}
       </ScrollView>
-      <IconButton icon={Plus} size={20} color={fg} onPress={onNewTab} accessibilityLabel="Tab mới" />
+      <IconButton icon={Plus} size={20} color={fg} onPress={onNewTab} accessibilityLabel={t('New tab')} />
     </View>
   );
 }

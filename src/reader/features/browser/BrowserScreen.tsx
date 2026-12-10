@@ -12,6 +12,7 @@ import { DOCK_SPACE, expandDock, useContextDock, useDockScroll, type DockCenter 
 import { PreviewSheet } from '../../components/PreviewSheet';
 import { Dialog } from '../../components/Sheet';
 import { confirm, toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { errorMessage } from '../../lib/http';
 import { storage } from '../../lib/storage';
 import { getHost, getOrigin, looksLikeUrl, sameUrl } from '../../lib/url';
@@ -56,23 +57,30 @@ import { SuggestionsPanel } from './SuggestionsPanel';
 import { TabStrip } from './TabStrip';
 import { CoachMarks, useTourTargets, type TourStep } from './Tour';
 
+// Tour text is drawn with t() in CoachMarks.
 const ADDON_STEP: TourStep = {
   key: 'addon',
-  text: 'Biểu tượng đầu thanh địa chỉ chuyển xanh khi trang đang xem được addon hỗ trợ: bấm vào rồi chọn Chạy addon để đọc trang bằng giao diện đọc truyện của app. Ở trang chủ, bấm vào đây để đổi công cụ tìm kiếm.',
+  text: msg(
+    "The icon at the start of the address bar turns green when an addon supports the page you are on: tap it and choose Run addon to read the page in the app's reader. On the home page, tap here to change the search engine.",
+  ),
 };
 
 const TOUR_STEPS: TourStep[] = [
   {
     key: 'menu',
-    text: 'Menu: lùi, tiến, bookmark trang này, chia sẻ, tải lại, cùng tab mới, lịch sử, tải xuống, add-ons, cài đặt và các công cụ cho trang đang xem.',
+    text: msg(
+      'Menu: back, forward, bookmark this page, share, reload, plus new tab, history, downloads, add-ons, settings and tools for the page you are on.',
+    ),
   },
   ADDON_STEP,
   {
     key: 'address',
-    text: 'Nhập địa chỉ web hoặc từ khoá. Trong lúc gõ, bạn có thể đổi công cụ tìm kiếm hoặc chuyển sang tìm truyện.',
+    text: msg(
+      'Type a web address or search terms. While typing you can change the search engine or switch to searching stories.',
+    ),
   },
-  { key: 'tabs', text: 'Xem và quản lý các tab đang mở, kể cả tab ẩn danh. Nhấn giữ để mở tab mới.' },
-  { key: 'mediaSites', text: 'Các site truyện bạn đã thêm nằm ở đây. Bấm vào một site để mở danh sách truyện.' },
+  { key: 'tabs', text: msg('See and manage your open tabs, incognito tabs included. Long-press to open a new tab.') },
+  { key: 'mediaSites', text: msg('The story sites you have added are here. Tap a site to open its story list.') },
 ];
 
 const ADDON_HINT_KEY = 'browser:addonHintShown';
@@ -105,7 +113,7 @@ export function BrowserScreen() {
   const wide = useIsWide();
   const isFocused = useIsFocused();
   const tab = useActiveTab();
-  const tabCount = useBrowser(s => s.tabs.reduce((n, t) => (t.incognito === tab.incognito ? n + 1 : n), 0));
+  const tabCount = useBrowser(s => s.tabs.reduce((n, item) => (item.incognito === tab.incognito ? n + 1 : n), 0));
   const webBookmarks = useBrowser(s => s.webBookmarks);
   const settings = useSettings(
     useShallow(s => ({
@@ -219,7 +227,7 @@ export function BrowserScreen() {
       bootHandled = true;
       const { startPage } = useSettings.getState();
       const state = useBrowser.getState();
-      const active = state.tabs.find(t => t.id === state.activeTabId);
+      const active = state.tabs.find(item => item.id === state.activeTabId);
       // Launching on Home or a site: the browser opens on the start page, not on last time's page.
       if ((startPage === 'home' || startPage === 'site') && active && !active.showHome) {
         state.showHome(active.id, true);
@@ -304,7 +312,7 @@ export function BrowserScreen() {
   const openFocused = useEvent(() => {
     navigation.setParams({ focus: undefined });
     const browser = useBrowser.getState();
-    const active = browser.tabs.find(t => t.id === browser.activeTabId);
+    const active = browser.tabs.find(item => item.id === browser.activeTabId);
     if (active && !active.showHome && (active.url || active.request.url)) {
       browser.newTab();
     }
@@ -328,14 +336,14 @@ export function BrowserScreen() {
     }
     if (navState.loading && navState.progress < 1) {
       pendingRun.current = true;
-      toast('Đang tải trang, addon sẽ tự chạy khi trang tải xong');
+      toast(t('The page is loading. The addon will run when it has loaded'));
       return;
     }
     setAddonBusy(true);
     clearTimeout(runTimer.current);
     runTimer.current = setTimeout(() => {
       setAddonBusy(false);
-      toast('Không đọc được nội dung trang, hãy thử tải lại trang');
+      toast(t("Couldn't read the page. Try reloading it"));
     }, RUN_TIMEOUT);
     requestHtml('run');
   };
@@ -393,7 +401,7 @@ export function BrowserScreen() {
         clearTimeout(runTimer.current);
         if (!html) {
           setAddonBusy(false);
-          toast('Không đọc được nội dung trang, hãy thử tải lại trang');
+          toast(t("Couldn't read the page. Try reloading it"));
           return;
         }
         runAddonOnPage(navigation, target, html).finally(() => setAddonBusy(false));
@@ -488,7 +496,7 @@ export function BrowserScreen() {
         if (message.items.length) {
           setMediaFound({ pageUrl: message.url, items: message.items });
         } else {
-          toast('Không tìm thấy video tải được trên trang này (video phát trực tuyến dạng luồng không tải được)');
+          toast(t('No downloadable video found on this page (streamed video cannot be downloaded)'));
         }
         return;
     }
@@ -503,7 +511,7 @@ export function BrowserScreen() {
     if (typeof result === 'string') {
       openInTab(result);
     } else if (!result) {
-      toast('Không tìm thấy ứng dụng để mở liên kết này');
+      toast(t('No app found to open this link'));
     }
   });
 
@@ -525,13 +533,13 @@ export function BrowserScreen() {
     }
     setSnack({
       id: Date.now(),
-      message: 'Đã chặn cửa sổ bật lên',
-      action: { label: 'Mở', onPress: () => useBrowser.getState().newTab(url, { incognito: tab.incognito }) },
+      message: t('Pop-up blocked'),
+      action: { label: t('Open'), onPress: () => useBrowser.getState().newTab(url, { incognito: tab.incognito }) },
     });
   });
 
   const onCrash = useEvent(() => {
-    toast('Trang đã bị dừng do thiếu bộ nhớ, đang tải lại…');
+    toast(t('The page stopped because memory ran low. Reloading…'));
     setCrashKey(k => k + 1);
   });
 
@@ -631,10 +639,11 @@ export function BrowserScreen() {
 
   const clearSiteData = async () => {
     const url = pageUrl;
-    const ok = await confirm('Xoá cookie và dữ liệu trang?', `Bạn có thể bị đăng xuất khỏi ${getHost(url)}.`, {
-      confirmText: 'Xoá',
-      destructive: true,
-    });
+    const ok = await confirm(
+      t('Clear cookies and site data?'),
+      t('You may be signed out of {host}.', { host: getHost(url) }),
+      { confirmText: t('Clear'), destructive: true },
+    );
     if (!ok) {
       return;
     }
@@ -642,9 +651,9 @@ export function BrowserScreen() {
       await clearSiteCookies(url);
       webRef.current?.inject(JS_CLEAR_STORAGE);
       webRef.current?.reload();
-      toast('Đã xoá cookie và dữ liệu trang');
+      toast(t('Cookies and site data cleared'));
     } catch (error) {
-      toast(`Không xoá được: ${errorMessage(error)}`);
+      toast(t("Couldn't clear: {error}", { error: errorMessage(error) }));
     }
   };
 
@@ -690,7 +699,7 @@ export function BrowserScreen() {
         Share.share({ message: pageUrl, title: tab.title }).catch(() => {});
         return;
       case 'openExternal':
-        Linking.openURL(pageUrl).catch(() => toast('Không tìm thấy ứng dụng phù hợp'));
+        Linking.openURL(pageUrl).catch(() => toast(t('No suitable app found')));
         return;
       case 'savePage':
         setSaveDialog({ saving: false });
@@ -718,18 +727,18 @@ export function BrowserScreen() {
     saveName.current = null;
     setSaveDialog(null);
     if (!html) {
-      toast('Không đọc được nội dung trang');
+      toast(t("Couldn't read the page"));
       return;
     }
     try {
       const id = await savePage(name, url, html);
       setSnack({
         id: Date.now(),
-        message: 'Đã lưu trang để đọc offline',
-        action: id ? { label: 'Xem', onPress: () => navigation.navigate('SavedPage', { id }) } : undefined,
+        message: t('Page saved for offline reading'),
+        action: id ? { label: t('View'), onPress: () => navigation.navigate('SavedPage', { id }) } : undefined,
       });
     } catch (error) {
-      toast(`Không lưu được trang: ${errorMessage(error)}`);
+      toast(t("Couldn't save the page: {error}", { error: errorMessage(error) }));
     }
   }
 
@@ -825,13 +834,13 @@ export function BrowserScreen() {
   };
   let center: DockCenter;
   if (addonState === 'source') {
-    center = { label: 'Chạy addon', icon: PuzzlePieceIcon, onPress: startRun, extended: true };
+    center = { label: t('Run addon'), icon: PuzzlePieceIcon, onPress: startRun, extended: true };
   } else if (addonState === 'detected') {
-    center = { label: 'Thêm site', icon: PuzzlePieceIcon, onPress: startRun, extended: true };
+    center = { label: t('Add site'), icon: PuzzlePieceIcon, onPress: startRun, extended: true };
   } else if (!showingHome) {
-    center = { label: 'Trang bắt đầu', icon: HomeIcon, onPress: goHome };
+    center = { label: t('Start page'), icon: HomeIcon, onPress: goHome };
   } else {
-    center = { label: 'Tìm hoặc nhập địa chỉ', icon: SearchIcon, onPress: focusAddress };
+    center = { label: t('Search or type an address'), icon: SearchIcon, onPress: focusAddress };
   }
   // On a phone the browser's controls live in the Dock, under the thumb. A tablet keeps them in the top bar.
   const docked = !wide;
@@ -841,11 +850,11 @@ export function BrowserScreen() {
           id: 'browser',
           center,
           items: [
-            { key: 'back', label: 'Lùi', icon: BackIcon, onPress: leaveBrowser },
-            { key: 'forward', label: 'Tới', icon: ForwardIcon, disabled: !canForward, onPress: goForward },
+            { key: 'back', label: t('Back|browser'), icon: BackIcon, onPress: leaveBrowser },
+            { key: 'forward', label: t('Forward|dock'), icon: ForwardIcon, disabled: !canForward, onPress: goForward },
             {
               key: 'tabs',
-              label: 'Tab',
+              label: t('Tabs'),
               count: tabCount,
               onPress: () => navigation.navigate('Tabs'),
               onLongPress: newTabFromBar,
@@ -1042,7 +1051,7 @@ export function BrowserScreen() {
       )}
       {saveDialog && (
         <SavePageDialog
-          defaultName={tab.title || pageHost || 'Trang đã lưu'}
+          defaultName={tab.title || pageHost || t('Saved page')}
           saving={saveDialog.saving}
           onSave={startSave}
           onClose={() => {
@@ -1065,19 +1074,19 @@ export function BrowserScreen() {
           setTourPrompt(false);
           setPromptDismissed(true);
         }}
-        title="Bạn có muốn xem hướng dẫn nhanh?"
-        message="Vài bước ngắn giới thiệu cách chạy addon, đổi công cụ tìm kiếm và quản lý tab."
+        title={t('Take a quick tour?')}
+        message={t('A few short steps on running addons, changing the search engine and managing tabs.')}
         actions={[
           {
-            label: 'Để sau',
-            // "Later" means not on every visit: the tour stays one tap away in Settings › Xem lại hướng dẫn.
+            label: t('Later'),
+            // "Later" means not on every visit: the tour stays one tap away in Settings › Replay the tour.
             onPress: () => {
               setTourPrompt(false);
               setPromptDismissed(true);
               settings.set({ tourDone: true });
             },
           },
-          { label: 'Bắt đầu', onPress: startTour, variant: 'primary' },
+          { label: t('Start'), onPress: startTour, variant: 'primary' },
         ]}
       />
       {tourSteps && <CoachMarks steps={tourSteps} measure={tour.measure} onFinish={finishTour} />}

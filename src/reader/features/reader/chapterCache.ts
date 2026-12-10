@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { getEngine } from '../../sources';
 import type { ChapterContent, SourceConfig } from '../../sources/types';
 import { loadOfflineChapter } from '../downloads/downloader';
@@ -17,10 +18,10 @@ async function fetchChapter(
     (await loadOfflineChapter(mangaKey, chapterUrl)) ??
     (await getEngine(src.engine).chapter(src, chapterUrl));
   if (content.kind === 'images' && content.pages.length === 0) {
-    throw new Error('Chương này không có trang ảnh nào.');
+    throw new Error(t('This chapter has no pages.'));
   }
   if (content.kind === 'text' && content.paragraphs.length === 0) {
-    throw new Error('Chương này không có nội dung.');
+    throw new Error(t('This chapter has no content.'));
   }
   return content;
 }

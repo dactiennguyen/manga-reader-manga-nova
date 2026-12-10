@@ -9,6 +9,7 @@ import { ScanCamera, useBackCamera } from '../../../features/nearby/scan/ScanCam
 import { openInBrowser, useAppNavigation } from '../../app/routes';
 import { ArrowLeft, CameraOff } from '../../components/icons';
 import { EmptyState, Header, IconButton, LoadingView, Screen } from '../../components/ui';
+import { t } from '../../i18n';
 import { ensureScheme, looksLikeUrl } from '../../lib/url';
 import { useSettings } from '../../store/useSettings';
 import { font, radius, space } from '../../theme';
@@ -32,10 +33,10 @@ async function checkCamera(request: boolean): Promise<Permission> {
     return 'denied';
   }
   const result = await PermissionsAndroid.request(permission, {
-    title: 'Cho phép dùng camera',
-    message: 'Ứng dụng cần quyền camera để quét mã QR.',
-    buttonPositive: 'Cho phép',
-    buttonNegative: 'Không',
+    title: t('Allow camera access'),
+    message: t('The app needs camera access to scan QR codes.'),
+    buttonPositive: t('Allow'),
+    buttonNegative: t('No'),
   });
   return result === PermissionsAndroid.RESULTS.GRANTED ? 'granted' : 'denied';
 }
@@ -86,15 +87,15 @@ export function QRScannerScreen() {
   if (permission !== 'granted') {
     return (
       <Screen>
-        <Header title="Quét mã QR" />
+        <Header title={t('Scan QR code')} />
         {permission === 'checking' ? (
           <LoadingView />
         ) : (
           <EmptyState
             icon={CameraOff}
-            title="Cần quyền camera để quét mã QR"
-            message="Hãy cấp quyền camera cho ứng dụng trong phần cài đặt của máy rồi quay lại."
-            action={{ label: 'Mở cài đặt', onPress: () => Linking.openSettings().catch(() => {}) }}
+            title={t('Camera access is needed to scan QR codes')}
+            message={t('Allow camera access for the app in your device settings, then come back.')}
+            action={{ label: t('Open settings'), onPress: () => Linking.openSettings().catch(() => {}) }}
           />
         )}
       </Screen>
@@ -108,12 +109,17 @@ export function QRScannerScreen() {
         <ScanCamera device={device} active={isFocused} onCode={onRead} />
       )}
       <View style={[styles.top, { paddingTop: insets.top + space.xs, backgroundColor: CAMERA_SHADE }]}>
-        <IconButton icon={ArrowLeft} color={ON_CAMERA} onPress={() => navigation.goBack()} accessibilityLabel="Quay lại" />
-        <Text style={[font.heading, styles.flex, { color: ON_CAMERA }]}>Quét mã QR</Text>
+        <IconButton
+          icon={ArrowLeft}
+          color={ON_CAMERA}
+          onPress={() => navigation.goBack()}
+          accessibilityLabel={t('Back')}
+        />
+        <Text style={[font.heading, styles.flex, { color: ON_CAMERA }]}>{t('Scan QR code')}</Text>
       </View>
       <View style={[styles.bottom, { paddingBottom: insets.bottom + space.xl }]}>
         <View style={[styles.hint, { backgroundColor: CAMERA_SHADE }]}>
-          <Text style={[font.body, { color: ON_CAMERA }]}>Đặt mã vào trong khung</Text>
+          <Text style={[font.body, { color: ON_CAMERA }]}>{t('Place the code inside the frame')}</Text>
         </View>
       </View>
     </View>

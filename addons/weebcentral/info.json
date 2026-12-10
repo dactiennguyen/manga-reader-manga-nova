@@ -1,16 +1,16 @@
 {
   "uid": "weebcentral",
   "label": "Weeb Central",
-  "desc": "Weeb Central (weebcentral.com) — kho manga tiếng Anh cập nhật nhanh, kế thừa MangaSee.",
+  "desc": "Weeb Central (weebcentral.com) — a fast-updating English manga library, the successor to MangaSee.",
   "version": 1,
   "sdk": 1,
   "type": "catalog",
   "content": ["manga"],
   "allowCustomSites": false,
   "sorts": [
-    { "id": "latest", "label": "Mới cập nhật" },
-    { "id": "popular", "label": "Phổ biến" },
-    { "id": "new", "label": "Truyện mới" },
+    { "id": "latest", "label": "Latest" },
+    { "id": "popular", "label": "Popular" },
+    { "id": "new", "label": "New" },
     { "id": "az", "label": "A-Z" }
   ],
   "siteInfo": {

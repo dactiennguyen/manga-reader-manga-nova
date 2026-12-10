@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useAdblock, type BlockKind } from '../store/useAdblock';
 import { getText } from './http';
 import { storage } from './storage';
@@ -95,7 +96,7 @@ export async function updateBlockLists(): Promise<{ ads: number; trackers: numbe
   const adsList = parseList(adsText);
   const trackersList = parseList(trackersText);
   if (!adsList.length && !trackersList.length) {
-    throw new Error('Danh sách tải về rỗng hoặc sai định dạng.');
+    throw new Error(t('The downloaded list is empty or in the wrong format.'));
   }
   storage.set(ADS_KEY, adsList.join('\n'));
   storage.set(TRACKERS_KEY, trackersList.join('\n'));

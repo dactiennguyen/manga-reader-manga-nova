@@ -47,6 +47,7 @@ import {
   TabBar,
 } from '../../components/ui';
 import { SkeletonGrid } from '../../components/motion';
+import { msg, t } from '../../i18n';
 import { isChallengeError } from '../../lib/http';
 import { getEngine, mangaKey } from '../../sources';
 import type { Genre, ListSort, MangaItem, SourceConfig } from '../../sources/types';
@@ -61,10 +62,10 @@ import { toggleQuickBookmark } from './quickBookmark';
 import { usePagedList } from './usePagedList';
 
 const SORT_LABEL: Record<ListSort, string> = {
-  latest: 'Mới nhất',
-  popular: 'Phổ biến',
-  new: 'Truyện mới',
-  rating: 'Đánh giá',
+  latest: msg('Latest'),
+  popular: msg('Popular'),
+  new: msg('New stories'),
+  rating: msg('Rating'),
   az: 'A-Z',
 };
 
@@ -90,9 +91,9 @@ export function CatalogScreen() {
     return (
       <Gate
         icon={SearchX}
-        heading="Không tìm thấy nguồn"
-        message="Nguồn này đã bị xoá hoặc chưa được thêm."
-        action={{ label: 'Site được hỗ trợ', onPress: () => navigation.navigate('Addons') }}
+        heading={t('Source not found')}
+        message={t("This source was removed or hasn't been added.")}
+        action={{ label: t('Supported sites'), onPress: () => navigation.navigate('Addons') }}
       />
     );
   }
@@ -101,9 +102,9 @@ export function CatalogScreen() {
       <Gate
         url={source.baseUrl}
         icon={Lock}
-        heading="Nguồn 18+ đang bị khoá"
-        message="Bật hiển thị nội dung 18+ và xác nhận đủ tuổi trong Cài đặt để xem nguồn này."
-        action={{ label: 'Mở Cài đặt', onPress: () => navigation.navigate('Settings') }}
+        heading={t('18+ source is locked')}
+        message={t('Turn on 18+ content and confirm your age in Settings to view this source.')}
+        action={{ label: t('Open Settings'), onPress: () => navigation.navigate('Settings') }}
       />
     );
   }
@@ -240,7 +241,7 @@ function CatalogBody({
   );
 
   const tabs = useMemo(
-    () => engine.sorts.map((s): { key: CatalogTab; label: string } => ({ key: s.id, label: SORT_LABEL[s.id] })),
+    () => engine.sorts.map((s): { key: CatalogTab; label: string } => ({ key: s.id, label: t(SORT_LABEL[s.id]) })),
     [engine],
   );
   const changeTab = useCallback((key: CatalogTab) => {
@@ -293,16 +294,16 @@ function CatalogBody({
     docked && !searching
       ? {
           id: 'catalog',
-          center: { label: `Tìm trên ${source.name}`, icon: SearchIcon, onPress: () => setSearchInput(query) },
+          center: { label: t('Search {site}', { site: source.name }), icon: SearchIcon, onPress: () => setSearchInput(query) },
           items: [
-            { key: 'back', label: 'Lùi', icon: BackIcon, onPress: goBack },
+            { key: 'back', label: t('Back'), icon: BackIcon, onPress: goBack },
             {
               key: 'library',
-              label: 'Thư viện',
+              label: t('Library'),
               icon: LibraryIcon,
               onPress: () => navigation.navigate('Bookmarks', { tab: 'media' }),
             },
-            { key: 'filter', label: 'Lọc', icon: FunnelSimpleIcon, selected: filtered, onPress: openFilter },
+            { key: 'filter', label: t('Filter'), icon: FunnelSimpleIcon, selected: filtered, onPress: openFilter },
             { key: 'menu', label: 'Menu', icon: ListIcon, onPress: () => setMenuOpen(true) },
           ],
         }
@@ -322,32 +323,35 @@ function CatalogBody({
     footer = (
       <View style={styles.footer}>
         <Text style={[font.caption, styles.center, { color: c.muted }]}>
-          {challenge ? 'Trang tiếp theo cần xác minh trên trình duyệt.' : 'Không tải được trang tiếp theo.'}
+          {challenge
+            ? t('The next page needs you to verify in the browser.')
+            : t("Couldn't load the next page.")}
         </Text>
         <View style={styles.footerActions}>
           {challenge && (
             <Button
-              title="Xác minh"
+              title={t('Verify')}
               icon={ShieldAlert}
               variant="secondary"
               small
               onPress={() => navigation.push('Verify', { url: challenge.url })}
             />
           )}
-          <Button title="Thử lại" icon={RotateCw} small onPress={list.retryMore} />
+          <Button title={t('Try again')} icon={RotateCw} small onPress={list.retryMore} />
         </View>
       </View>
     );
   } else if (!list.hasNext && list.items.length > 0) {
-    footer = <Text style={[font.caption, styles.end, { color: c.muted }]}>Đã hết danh sách</Text>;
+    footer = <Text style={[font.caption, styles.end, { color: c.muted }]}>{t('End of the list')}</Text>;
   }
 
-  let emptyMessage =
-    'Site không trả về truyện nào. Kéo xuống để làm mới hoặc kiểm tra thư mục danh sách trong cài đặt nguồn.';
+  let emptyMessage = t(
+    "The site returned no stories. Pull down to refresh, or check the list folder in the source's settings.",
+  );
   if (query) {
-    emptyMessage = `Không có kết quả cho "${query}". Thử từ khoá ngắn hơn hoặc tên khác của truyện.`;
+    emptyMessage = t('No results for "{query}". Try a shorter search or another title for the story.', { query });
   } else if (genre) {
-    emptyMessage = `Chưa có truyện nào trong thể loại ${genre.name}.`;
+    emptyMessage = t('No stories in the {genre} genre yet.', { genre: genre.name });
   }
 
   let content;
@@ -360,7 +364,7 @@ function CatalogBody({
       />
     );
   } else if (list.status !== 'ready') {
-    const label = query ? `Đang tìm "${query}"…` : 'Đang tải danh sách truyện…';
+    const label = query ? t('Searching "{query}"…', { query }) : t('Loading stories…');
     content = grid ? (
       <SkeletonGrid columns={columns} rows={4} label={label} style={styles.gridContent} />
     ) : (
@@ -386,7 +390,7 @@ function CatalogBody({
         ListEmptyComponent={
           <EmptyState
             icon={SearchX}
-            title="Không tìm thấy truyện phù hợp"
+            title={t('No matching stories')}
             message={emptyMessage}
             style={styles.empty}
           />
@@ -415,7 +419,7 @@ function CatalogBody({
               onChangeText={setSearchInput}
               onClear={() => setSearchInput('')}
               onSubmitEditing={() => submitSearch(searchInput)}
-              placeholder={`Tìm trên ${source.name}`}
+              placeholder={t('Search {site}', { site: source.name })}
               autoFocus
               style={[styles.headerSearch, { backgroundColor: c.appBarField }]}
               inputStyle={{ color: c.onAppBar }}
@@ -438,14 +442,14 @@ function CatalogBody({
                   <IconButton
                     icon={Bookmark}
                     onPress={() => navigation.navigate('Bookmarks', { tab: 'media' })}
-                    accessibilityLabel="Bookmark"
+                    accessibilityLabel={t('Bookmarks')}
                     style={styles.tool}
                   />
                 )}
                 <IconButton
                   icon={grid ? Rows3 : LayoutGrid}
                   onPress={() => setSettings({ catalogLayout: grid ? 'list' : 'grid' })}
-                  accessibilityLabel={grid ? 'Xem dạng danh sách' : 'Xem dạng lưới'}
+                  accessibilityLabel={grid ? t('Show as list') : t('Show as grid')}
                   style={styles.tool}
                 />
                 {!docked && (
@@ -453,7 +457,7 @@ function CatalogBody({
                     icon={ListFilter}
                     active={filtered}
                     onPress={openFilter}
-                    accessibilityLabel="Tìm và lọc theo thể loại"
+                    accessibilityLabel={t('Search and filter by genre')}
                     style={styles.tool}
                   />
                 )}
@@ -469,7 +473,7 @@ function CatalogBody({
                     icon={Search}
                     label={`"${query}"`}
                     onRemove={() => setQuery('')}
-                    accessibilityLabel="Bỏ tìm kiếm"
+                    accessibilityLabel={t('Clear search')}
                   />
                 )}
                 {genre && (
@@ -477,7 +481,7 @@ function CatalogBody({
                     icon={Tags}
                     label={genre.name}
                     onRemove={() => setGenre(undefined)}
-                    accessibilityLabel="Bỏ lọc thể loại"
+                    accessibilityLabel={t('Clear genre filter')}
                   />
                 )}
               </ChipRow>
@@ -496,8 +500,8 @@ function CatalogBody({
               empty={
                 <EmptyState
                   icon={Search}
-                  title="Tìm truyện"
-                  message={`Nhập tên truyện rồi nhấn tìm để tìm trên ${source.name}.`}
+                  title={t('Search stories')}
+                  message={t('Type a story title and tap search to search {site}.', { site: source.name })}
                 />
               }
             />
@@ -505,7 +509,7 @@ function CatalogBody({
         ) : docked ? null : (
           <Fab
             icon={Search}
-            accessibilityLabel="Tìm truyện"
+            accessibilityLabel={t('Search stories')}
             onPress={() => setSearchInput(query)}
             style={[styles.fab, { backgroundColor: c.accentSoft }]}
           />
@@ -622,7 +626,9 @@ function CatalogRow({
           </Text>
         )}
       </View>
-      {saved && <Bookmark size={18} color={c.badgeUnread} fill={c.badgeUnread} accessibilityLabel="Đã bookmark" />}
+      {saved && (
+        <Bookmark size={18} color={c.badgeUnread} fill={c.badgeUnread} accessibilityLabel={t('Bookmarked|story')} />
+      )}
     </Pressable>
   );
 }

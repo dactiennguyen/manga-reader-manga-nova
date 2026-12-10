@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-nati
 
 import type { LucideIcon } from '../../components/icons';
 import { Chip, ChipRow, Divider, IconButton, Segmented, toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { displayUrl, ensureScheme, looksLikeUrl } from '../../lib/url';
 import { useBrowser } from '../../store/useBrowser';
 import { useHistory } from '../../store/useHistory';
@@ -13,9 +14,10 @@ import { font, space, useTheme } from '../../theme';
 import { Favicon } from '../../components/Favicon';
 import { fetchSuggestions, getSearchEngine, SEARCH_ENGINES } from './searchEngines';
 
+/** Drawn with t(label). */
 const CATEGORY_OPTIONS = [
-  { value: 'web' as const, label: 'Web' },
-  { value: 'manga' as const, label: 'Truyện' },
+  { value: 'web' as const, label: msg('Web') },
+  { value: 'manga' as const, label: msg('Stories') },
 ];
 
 const MAX_PAGE_MATCHES = 5;
@@ -125,9 +127,11 @@ export function SuggestionsPanel({
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={[styles.options, { backgroundColor: c.surfaceAlt, borderBottomColor: c.border }]}>
           <View style={styles.categoryRow}>
-            <Text style={[font.caption, { color: c.muted }]}>Hạng mục tìm kiếm</Text>
+            <Text style={[font.caption, { color: c.muted }]}>{t('Search in')}</Text>
             <View style={styles.segmented}>
-              <Segmented options={CATEGORY_OPTIONS} value={category} onChange={onChangeCategory} />
+              <Segmented
+                options={CATEGORY_OPTIONS.map(o => ({ ...o, label: t(o.label) }))}
+                value={category} onChange={onChangeCategory} />
             </View>
           </View>
           {category === 'web' && (
@@ -142,16 +146,16 @@ export function SuggestionsPanel({
         {!!siteName && (!q || q === currentUrl) && (
           <Row
             left={<Favicon url={currentUrl} label={siteName} size={20} />}
-            title={`Tìm truyện trên ${siteName}`}
-            subtitle="Gõ tên truyện để tìm trong site đang xem"
+            title={t('Search stories on {site}', { site: siteName })}
+            subtitle={t('Type a story name to search the site you are on')}
             onPress={q ? () => onFill('') : undefined}
           />
         )}
         {!!siteName && !!q && !looksLikeUrl(q) && (
           <Row
             left={<Favicon url={currentUrl} label={siteName} size={20} />}
-            title={`Tìm "${q}" trên ${siteName}`}
-            subtitle="Tìm truyện trong site đang xem"
+            title={t('Search "{query}" on {site}', { query: q, site: siteName })}
+            subtitle={t('Search stories on the site you are on')}
             onPress={() => onSearchSite(q)}
           />
         )}
@@ -168,17 +172,17 @@ export function SuggestionsPanel({
                   icon={Copy}
                   size={18}
                   color={c.muted}
-                  accessibilityLabel="Sao chép link"
+                  accessibilityLabel={t('Copy link')}
                   onPress={() => {
                     Clipboard.setString(currentUrl);
-                    toast('Đã sao chép link');
+                    toast(t('Link copied'));
                   }}
                 />
                 <IconButton
                   icon={Share2}
                   size={18}
                   color={c.muted}
-                  accessibilityLabel="Chia sẻ link"
+                  accessibilityLabel={t('Share link')}
                   onPress={() => Share.share({ message: currentUrl }).catch(() => {})}
                 />
               </>
@@ -189,12 +193,21 @@ export function SuggestionsPanel({
         {!!q && (
           <>
             {kind === 'web' && looksLikeUrl(q) && (
-              <Row icon={Globe} title={ensureScheme(q)} subtitle="Mở trang web" onPress={() => onOpenUrl(ensureScheme(q))} />
+              <Row
+                icon={Globe}
+                title={ensureScheme(q)}
+                subtitle={t('Open web page')}
+                onPress={() => onOpenUrl(ensureScheme(q))}
+              />
             )}
             <Row
               icon={kind === 'manga' ? BookOpen : Search}
               title={q}
-              subtitle={kind === 'manga' ? 'Tìm truyện trên các nguồn đã thêm' : `Tìm với ${engineName}`}
+              subtitle={
+                kind === 'manga'
+                  ? t('Search stories in your sources')
+                  : t('Search with {engine}', { engine: engineName })
+              }
               onPress={() => onSubmitText(q)}
             />
           </>
@@ -204,8 +217,8 @@ export function SuggestionsPanel({
           <>
             {!q && (
               <SectionHeader
-                title="Tìm kiếm gần đây"
-                action={{ label: 'Xoá tất cả', onPress: () => useHistory.getState().clearSearches(kind) }}
+                title={t('Recent searches')}
+                action={{ label: t('Clear all'), onPress: () => useHistory.getState().clearSearches(kind) }}
               />
             )}
             {recentShown.map(text => (
@@ -219,7 +232,7 @@ export function SuggestionsPanel({
                     icon={X}
                     size={18}
                     color={c.muted}
-                    accessibilityLabel="Xoá khỏi lịch sử tìm kiếm"
+                    accessibilityLabel={t('Remove from search history')}
                     onPress={() => removeRecent(text)}
                   />
                 }
@@ -239,7 +252,7 @@ export function SuggestionsPanel({
                 icon={ArrowUpLeft}
                 size={18}
                 color={c.muted}
-                accessibilityLabel="Điền vào ô tìm kiếm"
+                accessibilityLabel={t('Fill in the search box')}
                 onPress={() => onFill(text)}
               />
             }

@@ -1,11 +1,13 @@
 import type { AppNavigation } from '../../app/routes';
 import { toast } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { errorMessage, handOffHtml } from '../../lib/http';
 import { getOrigin } from '../../lib/url';
 import { detectEngine, getEngine, type UrlKind } from '../../sources';
 import { findSourceForUrl } from '../../store/useSources';
 
-export const UNSUPPORTED_MESSAGE = 'Trang này không được addon hỗ trợ';
+/** Shown with toast(t(UNSUPPORTED_MESSAGE)). */
+export const UNSUPPORTED_MESSAGE = msg('No addon supports this site');
 
 export async function runAddonOnPage(
   navigation: AppNavigation,
@@ -22,7 +24,7 @@ export async function runAddonOnPage(
     if (engine) {
       navigation.navigate('AddSite', { url: getOrigin(url), engine });
     } else {
-      toast(UNSUPPORTED_MESSAGE);
+      toast(t(UNSUPPORTED_MESSAGE));
     }
     return;
   }
@@ -54,13 +56,13 @@ export async function runAddonOnPage(
         mangaUrl = await engine.resolveMangaUrl(source, url, html);
       } catch (error) {
         if (!auto) {
-          toast(`Không đọc được chương: ${errorMessage(error)}`);
+          toast(t("Couldn't read the chapter: {error}", { error: errorMessage(error) }));
         }
         return;
       }
       if (!mangaUrl) {
         if (!auto) {
-          toast('Không xác định được truyện của chương này');
+          toast(t("Couldn't tell which story this chapter belongs to"));
         }
         return;
       }
@@ -74,7 +76,7 @@ export async function runAddonOnPage(
     }
     default:
       if (!auto) {
-        toast(UNSUPPORTED_MESSAGE);
+        toast(t(UNSUPPORTED_MESSAGE));
       }
   }
 }

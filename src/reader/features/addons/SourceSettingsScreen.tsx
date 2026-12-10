@@ -28,6 +28,7 @@ import {
   TextField,
   toast,
 } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { displayUrl } from '../../lib/url';
 import { getEngine, languageName } from '../../sources';
 import type { ContentType, SourceConfig } from '../../sources/types';
@@ -43,8 +44,8 @@ function cleanDir(value: string): string {
 }
 
 const CONTENT_OPTIONS: { value: ContentType; label: string }[] = [
-  { value: 'manga', label: 'Truyện tranh' },
-  { value: 'novel', label: 'Tiểu thuyết' },
+  { value: 'manga', label: msg('Manga') },
+  { value: 'novel', label: msg('Novel') },
 ];
 
 export function SourceSettingsScreen() {
@@ -55,12 +56,12 @@ export function SourceSettingsScreen() {
   if (!source) {
     return (
       <Screen>
-        <Header title="Cài đặt nguồn" />
+        <Header title={t('Source settings')} />
         <EmptyState
           icon={SearchX}
-          title="Không tìm thấy nguồn"
-          message="Nguồn này đã bị xoá hoặc chưa được thêm."
-          action={{ label: 'Quản lý addon', onPress: () => navigation.navigate('Addons') }}
+          title={t('Source not found')}
+          message={t('This source was deleted or has not been added.')}
+          action={{ label: t('Manage addons'), onPress: () => navigation.navigate('Addons') }}
         />
       </Screen>
     );
@@ -135,28 +136,28 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
   const remove = async () => {
     const ok = inCatalog
       ? await confirm(
-          `Khôi phục ${source.name}?`,
-          'Bỏ ghim và trả tên, thư mục danh sách… về mặc định. Site vẫn có trong danh sách hỗ trợ.',
-          { confirmText: 'Khôi phục' },
+          t('Restore {name}?', { name: source.name }),
+          t('Unpins it and resets the name, list folder and so on to the defaults. The site stays on the supported list.'),
+          { confirmText: t('Restore') },
         )
       : await confirm(
-          `Xoá nguồn ${source.name}?`,
-          'Truyện đã bookmark và chương đã tải của nguồn này vẫn được giữ, nhưng sẽ không cập nhật được nữa.',
-          { confirmText: 'Xoá', destructive: true },
+          t('Delete source {name}?', { name: source.name }),
+          t("Bookmarked stories and downloaded chapters from this source are kept, but they won't update anymore."),
+          { confirmText: t('Delete'), destructive: true },
         );
     if (!ok) {
       return;
     }
     navigation.goBack();
     removeSource(source.id);
-    toast(inCatalog ? `Đã khôi phục ${source.name}` : `Đã xoá ${source.name}`);
+    toast(inCatalog ? t('Restored {name}', { name: source.name }) : t('Deleted {name}', { name: source.name }));
   };
 
   const chapterLang = source.options?.chapterLang ?? source.lang;
 
   return (
     <Screen>
-      <Header title={source.name} subtitle="Cài đặt nguồn" />
+      <Header title={source.name} subtitle={t('Source settings')} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={[styles.hero, { backgroundColor: c.surface }]}>
           <Favicon url={source.baseUrl} label={source.name} size={56} tile />
@@ -168,15 +169,16 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
               {displayUrl(source.baseUrl)}
             </Text>
             <Text style={[font.caption, { color: c.accent }]}>
-              Addon {engine.label}
-              {source.builtin ? ' · có sẵn' : ''}
+              {source.builtin
+                ? t('Addon {name} · built-in', { name: engine.label })
+                : t('Addon {name}', { name: engine.label })}
             </Text>
           </View>
         </View>
 
-        <Section title="Thông tin">
+        <Section title={t('Info')}>
           <View style={styles.fields}>
-            <FieldLabel>Tên hiển thị</FieldLabel>
+            <FieldLabel>{t('Display name')}</FieldLabel>
             <TextField
               value={name}
               onChangeText={setName}
@@ -186,9 +188,9 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
             />
             {engine.contents.length > 1 && (
               <>
-                <FieldLabel>Loại nội dung</FieldLabel>
+                <FieldLabel>{t('Content type')}</FieldLabel>
                 <Segmented
-                  options={CONTENT_OPTIONS}
+                  options={CONTENT_OPTIONS.map(o => ({ ...o, label: t(o.label) }))}
                   value={source.content}
                   onChange={content => updateSource(source.id, { content })}
                 />
@@ -197,7 +199,7 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
           </View>
           <ListItem
             icon={Languages}
-            title="Ngôn ngữ của site"
+            title={t('Site language')}
             subtitle={languageName(source.lang)}
             chevron
             onPress={() => openLang('site')}
@@ -207,8 +209,8 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
               <Divider inset={52} />
               <ListItem
                 icon={BookOpen}
-                title="Ngôn ngữ chương"
-                subtitle={`Chỉ lấy truyện và chương bản ${languageName(chapterLang)}`}
+                title={t('Chapter language')}
+                subtitle={t('Only stories and chapters in {language}', { language: languageName(chapterLang) })}
                 chevron
                 onPress={() => openLang('chapter')}
               />
@@ -219,16 +221,16 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
         <Section>
           <SwitchRow
             icon={Power}
-            title="Ghim site"
-            subtitle="Site đã ghim hiện ở trang chủ và Bookmark › Site truyện, được dùng khi tìm truyện trên mọi site."
+            title={t('Pin site')}
+            subtitle={t('Pinned sites show on Home and in Library › Sites, and are used when searching all sites.')}
             value={source.enabled}
             onValueChange={enabled => updateSource(source.id, { enabled })}
           />
           <Divider inset={52} />
           <SwitchRow
             icon={Eye}
-            title="Nội dung 18+"
-            subtitle="Nguồn 18+ chỉ hiện khi đã bật nội dung người lớn trong Cài đặt."
+            title={t('18+ content')}
+            subtitle={t('18+ sources only show when adult content is turned on in Settings.')}
             value={source.nsfw}
             onValueChange={nsfw => updateSource(source.id, { nsfw })}
           />
@@ -236,11 +238,13 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
 
         {engine.allowCustomSites && (
           <Section
-            title="Danh sách truyện"
-            footer={`Đường dẫn trang danh sách của theme, ví dụ "manga", "series", "comics". Hiện tải từ ${displayUrl(source.baseUrl)}/${source.options?.mangaDir ?? 'manga'}/`}
+            title={t('Story list')}
+            footer={t('The path of the theme\'s list page, e.g. "manga", "series", "comics". Now loading from {url}', {
+              url: `${displayUrl(source.baseUrl)}/${source.options?.mangaDir ?? 'manga'}/`,
+            })}
           >
             <View style={styles.fields}>
-              <FieldLabel>Thư mục danh sách</FieldLabel>
+              <FieldLabel>{t('List folder')}</FieldLabel>
               <TextField
                 icon={FolderOpen}
                 value={mangaDir}
@@ -258,26 +262,26 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
         <Section>
           <ListItem
             icon={BookOpen}
-            title="Mở catalog"
+            title={t('Open catalog')}
             chevron
             onPress={() => navigation.navigate('Catalog', { sourceId: source.id })}
           />
           <Divider inset={52} />
           <ListItem
             icon={Globe}
-            title="Mở trang chủ trên trình duyệt"
+            title={t('Open home page in the browser')}
             subtitle={displayUrl(source.baseUrl)}
             onPress={() => openInBrowser(navigation, source.baseUrl, { newTab })}
           />
           <Divider inset={52} />
           <ListItem
             icon={inCatalog ? RotateCcw : Trash2}
-            title={inCatalog ? 'Khôi phục mặc định' : 'Xoá nguồn'}
+            title={inCatalog ? t('Restore defaults') : t('Delete source')}
             subtitle={
               source.builtin
-                ? 'Nguồn có sẵn, không thể xoá — bỏ ghim nếu không dùng.'
+                ? t("Built-in source, can't be deleted — unpin it if you don't use it.")
                 : inCatalog
-                  ? 'Site có sẵn trong danh sách hỗ trợ: chỉ bỏ ghim và bỏ các chỉnh sửa.'
+                  ? t('A site on the supported list: this only unpins it and drops your changes.')
                   : undefined
             }
             destructive={!inCatalog}
@@ -291,7 +295,7 @@ function SourceSettingsBody({ source }: { source: SourceConfig }) {
         visible={langOpen}
         onClose={() => setLangOpen(false)}
         value={langTarget === 'chapter' ? chapterLang : source.lang}
-        title={langTarget === 'chapter' ? 'Ngôn ngữ chương' : 'Ngôn ngữ của site'}
+        title={langTarget === 'chapter' ? t('Chapter language') : t('Site language')}
         onSelect={code =>
           langTarget === 'chapter'
             ? updateSource(source.id, { options: { ...source.options, chapterLang: code } })

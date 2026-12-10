@@ -15,12 +15,12 @@ Lúc build, `main.ts` được biên dịch thành một đoạn JS độc lập
 | Khoá | Ý nghĩa |
 |---|---|
 | `uid` | Trùng tên thư mục. Cũng là `engine` của site đã lưu. |
-| `label`, `desc` | Tên và mô tả hiển thị ở màn Quản lý addon. |
+| `label`, `desc` | Tên và mô tả hiển thị ở màn Quản lý addon. `desc` viết bằng tiếng Anh; bản tiếng Việt của addon có sẵn đặt trong `src/reader/i18n/vi/library.json` (khoá là câu tiếng Anh). |
 | `version` | Số nguyên. Tăng mỗi lần sửa addon; app chỉ nhận bản tải về có version lớn hơn bản đang chạy. |
 | `sdk` | Phiên bản SDK tối thiểu (`SDK_VERSION` trong `src/addons/sdk.ts`). |
 | `content` | `["manga"]`, `["novel"]` hoặc cả hai. |
 | `allowCustomSites` | Người dùng thêm được domain khác dùng cùng theme. |
-| `sorts` | Các kiểu sắp xếp hỗ trợ: `latest`, `popular`, `new`, `rating`, `az`, kèm nhãn. |
+| `sorts` | Các kiểu sắp xếp hỗ trợ: `latest`, `popular`, `new`, `rating`, `az`, kèm nhãn (tiếng Anh; app hiển thị nhãn của chính nó theo `id`). |
 | `itemLinkSelector` | Selector link tới trang truyện trong danh sách, để đoán thư mục truyện khi thêm site. |
 | `siteInfo` | Site của addon, khoá là host không có `www.`. Addon theme chung thì sinh bằng `scripts/gen-catalog.py`; addon một-site thì viết tay với `"builtin": true`. |
 

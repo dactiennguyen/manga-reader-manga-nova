@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CircleAlert, CircleCheck, CirclePause, Clock3, Download } from '../../components/icons';
+import { t } from '../../i18n';
 import type { Chapter } from '../../sources/types';
 import { useChapterDownload } from '../../store/useDownloads';
 import { font, space, useTheme } from '../../theme';
@@ -40,10 +41,12 @@ function ChapterRowBase({ chapter, index, mangaKey, read, current, onPress, onLo
         </Text>
         {current && (
           <Text
-            accessibilityLabel={current.percent !== undefined ? `Đang đọc ${current.percent}%` : 'Đang đọc'}
+            accessibilityLabel={
+              current.percent !== undefined ? t('Reading {percent}%', { percent: current.percent }) : t('Reading')
+            }
             style={[font.caption, styles.bold, { color: c.accent }]}
           >
-            {current.percent !== undefined ? `${current.percent}%` : 'Đang đọc'}
+            {current.percent !== undefined ? `${current.percent}%` : t('Reading')}
           </Text>
         )}
         {!!date && (
@@ -67,13 +70,13 @@ function DownloadState({ mangaKey, chapterUrl }: { mangaKey: string; chapterUrl:
   }
   switch (task.status) {
     case 'done':
-      return <CircleCheck size={16} color={c.success} accessibilityLabel="Đã tải" />;
+      return <CircleCheck size={16} color={c.success} accessibilityLabel={t('Downloaded')} />;
     case 'error':
-      return <CircleAlert size={16} color={c.danger} accessibilityLabel="Tải lỗi" />;
+      return <CircleAlert size={16} color={c.danger} accessibilityLabel={t('Download failed')} />;
     case 'paused':
-      return <CirclePause size={16} color={c.muted} accessibilityLabel="Đã tạm dừng tải" />;
+      return <CirclePause size={16} color={c.muted} accessibilityLabel={t('Download paused')} />;
     case 'queued':
-      return <Clock3 size={16} color={c.muted} accessibilityLabel="Đang chờ tải" />;
+      return <Clock3 size={16} color={c.muted} accessibilityLabel={t('Waiting to download')} />;
     default:
       return (
         <View style={styles.progress}>

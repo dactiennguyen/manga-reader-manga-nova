@@ -5,6 +5,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Cover } from '../../components/MangaCard';
 import { CircleCheck, Pause, Play, RotateCcw, Trash2 } from '../../components/icons';
 import { IconButton, ProgressBar } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import { formatBytes } from '../../lib/format';
 import type { ContentType } from '../../sources/types';
 import type { DownloadStatus, DownloadTask } from '../../store/useDownloads';
@@ -43,7 +44,7 @@ export function groupTasks(tasks: DownloadTask[]): DownloadGroup[] {
         (a.chapterNumber ?? Number.MAX_SAFE_INTEGER) - (b.chapterNumber ?? Number.MAX_SAFE_INTEGER) ||
         a.createdAt - b.createdAt,
     );
-    const has = (status: DownloadStatus) => list.some(t => t.status === status);
+    const has = (status: DownloadStatus) => list.some(task => task.status === status);
     const status: DownloadStatus = has('downloading')
       ? 'downloading'
       : has('queued')
@@ -59,19 +60,19 @@ export function groupTasks(tasks: DownloadTask[]): DownloadGroup[] {
       sourceId: first.sourceId,
       mangaUrl: first.mangaUrl,
       title: first.mangaTitle,
-      cover: list.find(t => t.cover)?.cover,
+      cover: list.find(task => task.cover)?.cover,
       content: first.content,
       tasks: list,
-      doneCount: list.filter(t => t.status === 'done').length,
-      errorCount: list.filter(t => t.status === 'error').length,
-      bytes: list.reduce((sum, t) => sum + t.bytes, 0),
+      doneCount: list.filter(task => task.status === 'done').length,
+      errorCount: list.filter(task => task.status === 'error').length,
+      bytes: list.reduce((sum, task) => sum + task.bytes, 0),
       progress:
         list.reduce(
-          (sum, t) => sum + (t.status === 'done' ? 1 : t.total > 0 ? t.done / t.total : 0),
+          (sum, task) => sum + (task.status === 'done' ? 1 : task.total > 0 ? task.done / task.total : 0),
           0,
         ) / list.length,
       status,
-      latest: Math.max(...list.map(t => t.createdAt)),
+      latest: Math.max(...list.map(task => task.createdAt)),
     });
   }
   return groups.sort((a, b) => b.latest - a.latest);
@@ -104,14 +105,21 @@ export function groupSummary(group: DownloadGroup): string {
   const total = group.tasks.length;
   switch (group.status) {
     case 'done':
-      return `Đã tải ${total} chương · ${formatBytes(group.bytes)}`;
+      return tn(total, '{count} chapter downloaded · {size}', '{count} chapters downloaded · {size}', {
+        size: formatBytes(group.bytes),
+      });
     case 'downloading':
     case 'queued':
-      return `Đang tải ${group.doneCount}/${total} chương…`;
+      return t('Downloading {done}/{total} chapters…', { done: group.doneCount, total });
     case 'paused':
-      return `Tạm dừng · ${group.doneCount}/${total} chương`;
+      return t('Paused · {done}/{total} chapters', { done: group.doneCount, total });
     default:
-      return `Lỗi ${group.errorCount} chương · đã tải ${group.doneCount}/${total}`;
+      return tn(
+        group.errorCount,
+        '{count} chapter failed · {done}/{total} downloaded',
+        '{count} chapters failed · {done}/{total} downloaded',
+        { done: group.doneCount, total },
+      );
   }
 }
 
@@ -176,7 +184,7 @@ function DownloadMangaRowBase({
         onPress={() => onPause(group)}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel={`Tạm dừng, đã tải ${Math.round(group.progress * 100)}%`}
+        accessibilityLabel={t('Pause, {percent}% downloaded', { percent: Math.round(group.progress * 100) })}
         style={styles.trailing}
       >
         <ProgressRing value={group.progress} color={c.accent} track={c.surfaceAlt} />
@@ -190,7 +198,7 @@ function DownloadMangaRowBase({
         icon={error ? RotateCcw : Play}
         color={error ? c.danger : c.text}
         onPress={() => onResume(group)}
-        accessibilityLabel={error ? 'Thử lại chương lỗi' : 'Tiếp tục tải'}
+        accessibilityLabel={error ? t('Retry failed chapters') : t('Resume download')}
       />
     );
   }
@@ -200,7 +208,7 @@ function DownloadMangaRowBase({
       onPress={() => onOpen(group)}
       onLongPress={() => onLongPress(group)}
       android_ripple={{ color: c.border }}
-      accessibilityHint="Xem các chương đã tải"
+      accessibilityHint={t('See downloaded chapters')}
       style={styles.row}
     >
       <Cover uri={group.cover} headers={headers} blur={blur} style={styles.cover} />
@@ -240,11 +248,11 @@ function ChapterRowBase({
   const color = statusColor(task.status, c);
   const pages = task.total > 0 ? `${task.done}/${task.total}` : '';
   const status = {
-    queued: 'Đang chờ',
-    downloading: pages ? `Đang tải ${pages} trang` : 'Đang lấy danh sách trang…',
-    paused: pages ? `Tạm dừng · ${pages}` : 'Tạm dừng',
-    done: `Đã tải · ${formatBytes(task.bytes)}`,
-    error: 'Lỗi',
+    queued: t('Queued'),
+    downloading: pages ? t('Downloading {pages} pages', { pages }) : t('Getting the page list…'),
+    paused: pages ? t('Paused · {pages}', { pages }) : t('Paused|status'),
+    done: t('Downloaded · {size}', { size: formatBytes(task.bytes) }),
+    error: t('Error'),
   }[task.status];
   const showBar = task.status !== 'done' && task.status !== 'error' && task.total > 0;
 
@@ -262,20 +270,20 @@ function ChapterRowBase({
       </View>
       {task.status === 'done' && <CircleCheck size={18} color={c.muted} style={styles.chapterCheck} />}
       {isActive(task) && (
-        <IconButton icon={Pause} size={18} onPress={() => onPause(task)} accessibilityLabel="Tạm dừng" />
+        <IconButton icon={Pause} size={18} onPress={() => onPause(task)} accessibilityLabel={t('Pause')} />
       )}
       {task.status === 'paused' && (
-        <IconButton icon={Play} size={18} onPress={() => onResume(task)} accessibilityLabel="Tiếp tục" />
+        <IconButton icon={Play} size={18} onPress={() => onResume(task)} accessibilityLabel={t('Resume')} />
       )}
       {task.status === 'error' && (
-        <IconButton icon={RotateCcw} size={18} onPress={() => onResume(task)} accessibilityLabel="Thử lại" />
+        <IconButton icon={RotateCcw} size={18} onPress={() => onResume(task)} accessibilityLabel={t('Try again')} />
       )}
       <IconButton
         icon={Trash2}
         size={18}
         color={c.muted}
         onPress={() => onRemove(task)}
-        accessibilityLabel="Xoá chương"
+        accessibilityLabel={t('Delete chapter')}
       />
     </Pressable>
   );

@@ -8,6 +8,7 @@ const NativeLibraryTasks = null as null | {
   runUpdateCheckNow(): void;
   showNotification(id: number, title: string, text: string): void;
 };
+import { t, tn } from '../../i18n';
 import { setWebUserAgent } from '../../lib/http';
 import { configureSources } from '../../sources/runtime';
 import { useBrowser } from '../../store/useBrowser';
@@ -46,10 +47,15 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 
 export function notificationText(result: UpdateCheckResult): { title: string; text: string } {
   const shown = result.titles.slice(0, 3).join(', ');
-  const more = result.titles.length > 3 ? ` và ${result.titles.length - 3} truyện khác` : '';
+  const rest = result.titles.length - 3;
   return {
-    title: `${result.newChapters} chương mới từ ${result.updated} truyện`,
-    text: `${shown}${more}`,
+    title:
+      result.newChapters === 1
+        ? t('1 new chapter from 1 story')
+        : tn(result.updated, '{chapters} new chapters from {count} story', '{chapters} new chapters from {count} stories', {
+            chapters: result.newChapters,
+          }),
+    text: rest > 0 ? tn(rest, '{titles} and {count} other story', '{titles} and {count} other stories', { titles: shown }) : shown,
   };
 }
 

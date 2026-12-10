@@ -530,10 +530,10 @@ describe('mangabox engine', () => {
     ]);
   });
 
-  test('chapter báo lỗi tiếng Việt khi không có ảnh', async () => {
+  test('chapter báo lỗi rõ ràng khi không có ảnh', async () => {
     mockFetch([{ match: urlIs('https://nelo.test/chapter/1/empty-1'), body: '<div class="container-chapter-reader"></div>' }]);
     await expect(mangabox.chapter(srcOf('https://nelo.test'), 'https://nelo.test/chapter/1/empty-1')).rejects.toThrow(
-      'Không tìm thấy ảnh trong chương này.',
+      'No images found in this chapter.',
     );
   });
 

@@ -29,6 +29,7 @@ import {
   TextField,
   toast,
 } from '../../components/ui';
+import { msg, t, tn } from '../../i18n';
 import { ensureScheme, getHost, getOrigin, looksLikeUrl } from '../../lib/url';
 import { getEngine, languageName, useEngineSummaries } from '../../sources';
 import type { ContentType, EngineId, MangaItem, SourceConfig } from '../../sources/types';
@@ -41,8 +42,8 @@ import { Favicon } from '../../components/Favicon';
 
 
 const CONTENT_OPTIONS: { value: ContentType; label: string }[] = [
-  { value: 'manga', label: 'Truyện tranh' },
-  { value: 'novel', label: 'Tiểu thuyết' },
+  { value: 'manga', label: msg('Manga') },
+  { value: 'novel', label: msg('Novel') },
 ];
 
 type SiteForm = Omit<SiteProbe, 'engine'> & { engine: EngineId | null };
@@ -118,10 +119,10 @@ export function AddSiteScreen() {
       if (!looksLikeUrl(value)) {
         probeToken.invalidate();
         setChecking(false);
-        setCheckError(new Error('Nhập địa chỉ site hợp lệ, ví dụ: example.com'));
+        setCheckError(new Error(t('Enter a valid site address, e.g. example.com')));
         return;
       }
-      const t = probeToken.next();
+      const token = probeToken.next();
       const found = getSource(getHost(ensureScheme(value)));
       if (found) {
         setChecking(false);
@@ -131,7 +132,7 @@ export function AddSiteScreen() {
       setChecking(true);
       try {
         const probe = await probeSite(value);
-        if (!probeToken.isCurrent(t)) {
+        if (!probeToken.isCurrent(token)) {
           return;
         }
         const duplicate = getSource(probe.host);
@@ -143,11 +144,11 @@ export function AddSiteScreen() {
         setDetected(probe.engine);
         setForm({ ...probe, engine, content: fitContent(engine, probe.content) });
       } catch (error) {
-        if (probeToken.isCurrent(t)) {
+        if (probeToken.isCurrent(token)) {
           setCheckError(error);
         }
       } finally {
-        if (probeToken.isCurrent(t)) {
+        if (probeToken.isCurrent(token)) {
           setChecking(false);
         }
       }
@@ -206,15 +207,15 @@ export function AddSiteScreen() {
       return;
     }
     const src = toSource({ ...form, engine: form.engine });
-    const t = testToken.next();
+    const token = testToken.next();
     setTest({ status: 'loading' });
     try {
       const page = await getEngine(src.engine).list(src, 'latest', 1);
-      if (testToken.isCurrent(t)) {
+      if (testToken.isCurrent(token)) {
         setTest({ status: 'done', items: page.items });
       }
     } catch (error) {
-      if (testToken.isCurrent(t)) {
+      if (testToken.isCurrent(token)) {
         setTest({ status: 'error', error });
       }
     }
@@ -222,18 +223,18 @@ export function AddSiteScreen() {
 
   const save = () => {
     if (!form?.engine) {
-      toast('Chọn theme (addon) cho site trước.');
+      toast(t('Choose a theme (addon) for the site first.'));
       return;
     }
     const duplicate = getSource(form.host);
     if (duplicate) {
       setExisting(duplicate);
-      toast('Site này đã có trong danh sách.');
+      toast(t('This site is already on the list.'));
       return;
     }
     const source = toSource({ ...form, engine: form.engine });
     addSource(source);
-    toast(`Đã thêm ${source.name}`);
+    toast(t('Added {name}', { name: source.name }));
     navigation.replace('Catalog', { sourceId: source.id });
   };
 
@@ -245,16 +246,16 @@ export function AddSiteScreen() {
 
   return (
     <Screen>
-      <Header title="Thêm site được hỗ trợ" subtitle={customEngines.map(e => e.label).join(' · ')} />
+      <Header title={t('Add a supported site')} subtitle={customEngines.map(e => e.label).join(' · ')} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.block}>
-          <FieldLabel>Địa chỉ site</FieldLabel>
+          <FieldLabel>{t('Site address')}</FieldLabel>
           <TextField
             icon={Globe}
             value={input}
             onChangeText={setInput}
             onClear={() => setInput('')}
-            placeholder="Nhập địa chỉ site, ví dụ: example.com"
+            placeholder={t('Enter the site address, e.g. example.com')}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
@@ -263,7 +264,7 @@ export function AddSiteScreen() {
             onSubmitEditing={() => check(input)}
           />
           <Button
-            title="Kiểm tra"
+            title={t('Check')}
             icon={ListChecks}
             loading={checking}
             disabled={!input.trim()}
@@ -276,21 +277,22 @@ export function AddSiteScreen() {
           <View style={[styles.tip, { backgroundColor: c.surface }]}>
             <Info size={20} color={c.accent} />
             <Text style={[font.body, styles.flex, { color: c.textSecondary }]}>
-              App sẽ tải trang chủ để nhận diện theme WordPress (Madara hoặc MangaThemesia), tên site, ngôn ngữ và
-              thư mục danh sách truyện. Site dùng đúng theme thì đọc được bằng giao diện của app.
+              {t(
+                "The app loads the home page to detect the WordPress theme (Madara or MangaThemesia), the site name, language and story list folder. A site on a supported theme can be read in the app's own layout.",
+              )}
             </Text>
           </View>
         )}
 
         {checking && (
-          <Text style={[font.body, styles.center, { color: c.muted }]}>Đang tải trang chủ và nhận diện theme…</Text>
+          <Text style={[font.body, styles.center, { color: c.muted }]}>{t('Loading the home page and detecting the theme…')}</Text>
         )}
 
         {!!checkError && (
           <View style={[styles.card, { backgroundColor: c.surface }]}>
             <ErrorView error={checkError} onRetry={() => check(input)} style={styles.inline} />
             {looksLikeUrl(input.trim()) && (
-              <Button title="Vẫn thiết lập thủ công" variant="ghost" small onPress={setupManually} style={styles.manual} />
+              <Button title={t('Set up manually anyway')} variant="ghost" small onPress={setupManually} style={styles.manual} />
             )}
           </View>
         )}
@@ -300,7 +302,7 @@ export function AddSiteScreen() {
             <View style={styles.row}>
               <Favicon url={existing.baseUrl} label={existing.name} size={40} tile />
               <View style={styles.flex}>
-                <Text style={[font.label, { color: c.text }]}>Site đã có trong danh sách</Text>
+                <Text style={[font.label, { color: c.text }]}>{t('Site already on the list')}</Text>
                 <Text style={[font.caption, { color: c.muted }]}>
                   {existing.name} · {existing.id}
                 </Text>
@@ -308,14 +310,14 @@ export function AddSiteScreen() {
             </View>
             <View style={styles.actions}>
               <Button
-                title="Cài đặt nguồn"
+                title={t('Source settings')}
                 icon={Settings}
                 variant="secondary"
                 small
                 onPress={() => navigation.navigate('SourceSettings', { sourceId: existing.id })}
               />
               <Button
-                title="Mở catalog"
+                title={t('Open catalog')}
                 icon={BookOpen}
                 small
                 onPress={() => navigation.navigate('Catalog', { sourceId: existing.id })}
@@ -340,40 +342,40 @@ export function AddSiteScreen() {
                   )}
                   <Text style={[font.caption, styles.flex, { color: detected ? c.success : c.warning }]}>
                     {detected
-                      ? `Nhận diện được theme ${getEngine(detected).label}`
-                      : 'Không nhận diện được theme — chọn thủ công'}
+                      ? t('Detected the {name} theme', { name: getEngine(detected).label })
+                      : t("Couldn't detect the theme — choose it manually")}
                   </Text>
                 </View>
               </View>
             </View>
 
-            <Section title="Theme (addon)" footer={engine?.description}>
+            <Section title={t('Theme (addon)')} footer={engine?.description ? t(engine.description) : undefined}>
               {customEngines.map(e => (
                 <Radio
                   key={e.id}
                   selected={form.engine === e.id}
                   label={e.label}
-                  description={e.id === detected ? 'Nhận diện tự động' : undefined}
+                  description={e.id === detected ? t('Detected automatically') : undefined}
                   onPress={() => updateForm({ engine: e.id })}
                 />
               ))}
             </Section>
 
-            <Section title="Thông tin site">
+            <Section title={t('Site details')}>
               <View style={styles.fields}>
-                <FieldLabel>Tên site</FieldLabel>
+                <FieldLabel>{t('Site name')}</FieldLabel>
                 <TextField value={form.name} onChangeText={name => updateForm({ name })} placeholder={form.host} />
                 {engine && engine.contents.length > 1 && (
                   <>
-                    <FieldLabel>Loại nội dung</FieldLabel>
+                    <FieldLabel>{t('Content type')}</FieldLabel>
                     <Segmented
-                      options={CONTENT_OPTIONS}
+                      options={CONTENT_OPTIONS.map(o => ({ ...o, label: t(o.label) }))}
                       value={form.content}
                       onChange={content => updateForm({ content })}
                     />
                   </>
                 )}
-                <FieldLabel>Thư mục danh sách truyện</FieldLabel>
+                <FieldLabel>{t('Story list folder')}</FieldLabel>
                 <TextField
                   value={form.mangaDir}
                   onChangeText={mangaDir => updateForm({ mangaDir })}
@@ -382,28 +384,28 @@ export function AddSiteScreen() {
                   autoCorrect={false}
                 />
                 <Text style={[font.caption, styles.hint, { color: c.muted }]}>
-                  Danh sách sẽ tải từ {form.host}/{cleanDir(form.mangaDir)}/
+                  {t('The list will load from {url}', { url: `${form.host}/${cleanDir(form.mangaDir)}/` })}
                 </Text>
               </View>
               <ListItem
                 icon={Languages}
-                title="Ngôn ngữ"
+                title={t('Language')}
                 subtitle={languageName(form.lang)}
                 chevron
                 onPress={() => setLangOpen(true)}
               />
               <View style={styles.checkbox}>
-                <Checkbox checked={form.nsfw} onChange={nsfw => updateForm({ nsfw })} label="Site có nội dung 18+" />
+                <Checkbox checked={form.nsfw} onChange={nsfw => updateForm({ nsfw })} label={t('Site has 18+ content')} />
               </View>
             </Section>
 
             <Section
-              title="Thử tải danh sách"
-              footer="Nên thử trước khi lưu để chắc addon đọc được site này."
+              title={t('Test loading the list')}
+              footer={t('Test before saving to make sure the addon can read this site.')}
             >
               <View style={styles.testBox}>
                 <Button
-                  title="Thử tải danh sách"
+                  title={t('Test loading the list')}
                   icon={ListChecks}
                   variant="secondary"
                   loading={test.status === 'loading'}
@@ -414,7 +416,7 @@ export function AddSiteScreen() {
                   (test.items.length ? (
                     <>
                       <Text style={[font.label, { color: c.success }]}>
-                        Đọc được {test.items.length} truyện ở trang đầu
+                        {tn(test.items.length, 'Read {count} story on the first page', 'Read {count} stories on the first page')}
                       </Text>
                       <View style={styles.samples}>
                         {test.items.slice(0, 4).map(item => (
@@ -429,7 +431,7 @@ export function AddSiteScreen() {
                     </>
                   ) : (
                     <Text style={[font.body, { color: c.warning }]}>
-                      Không tìm thấy truyện nào. Kiểm tra lại theme hoặc thư mục danh sách.
+                      {t('No stories found. Check the theme or the list folder.')}
                     </Text>
                   ))}
                 {test.status === 'error' && (
@@ -444,12 +446,12 @@ export function AddSiteScreen() {
       {form && (
         <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.border }]}>
           <Button
-            title="Mở trang"
+            title={t('Open page')}
             icon={Globe}
             variant="secondary"
             onPress={() => openInBrowser(navigation, form.baseUrl)}
           />
-          <Button title="Lưu" icon={Save} disabled={!form.engine} onPress={save} style={styles.flex} />
+          <Button title={t('Save')} icon={Save} disabled={!form.engine} onPress={save} style={styles.flex} />
         </View>
       )}
 
@@ -459,7 +461,7 @@ export function AddSiteScreen() {
           onClose={() => setLangOpen(false)}
           value={form.lang}
           onSelect={lang => updateForm({ lang })}
-          title="Ngôn ngữ của site"
+          title={t('Site language')}
         />
       )}
     </Screen>

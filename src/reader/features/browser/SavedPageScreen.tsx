@@ -9,6 +9,7 @@ import { ErrorView } from '../../components/ErrorView';
 import { FileX, Globe, Share2, Trash2 } from '../../components/icons';
 import { EmptyState, Header, IconButton, LoadingView, Screen, confirm, toast } from '../../components/ui';
 import { WebView } from '../../components/WebView';
+import { t } from '../../i18n';
 import { formatDate, formatTime } from '../../lib/time';
 import { useBrowser } from '../../store/useBrowser';
 import { useTheme } from '../../theme';
@@ -34,7 +35,11 @@ export function SavedPageScreen() {
     let cancelled = false;
     readFile(file, 'utf8')
       .then(html => !cancelled && setContent({ html }))
-      .catch(() => !cancelled && setContent({ error: new Error('Không đọc được file trang đã lưu. File có thể đã bị xoá.') }));
+      .catch(
+        () =>
+          !cancelled &&
+          setContent({ error: new Error(t("Couldn't read the saved page file. It may have been deleted.")) }),
+      );
     return () => {
       cancelled = true;
     };
@@ -48,20 +53,20 @@ export function SavedPageScreen() {
   if (!page) {
     return (
       <Screen>
-        <Header title="Trang đã lưu" />
-        <EmptyState icon={FileX} title="Không tìm thấy trang đã lưu" message="Trang này có thể đã bị xoá." />
+        <Header title={t('Saved page')} />
+        <EmptyState icon={FileX} title={t('Saved page not found')} message={t('This page may have been deleted.')} />
       </Screen>
     );
   }
 
   const remove = async () => {
-    const ok = await confirm('Xoá trang đã lưu?', page.title, { confirmText: 'Xoá', destructive: true });
+    const ok = await confirm(t('Delete saved page?'), page.title, { confirmText: t('Delete'), destructive: true });
     if (!ok) {
       return;
     }
     await unlink(page.file).catch(() => {});
     useBrowser.getState().removeSavedPages([page.id]);
-    toast('Đã xoá trang đã lưu');
+    toast(t('Saved page deleted'));
     navigation.goBack();
   };
 
@@ -80,20 +85,24 @@ export function SavedPageScreen() {
     <Screen>
       <Header
         title={page.title}
-        subtitle={`Đã lưu ${formatTime(page.savedAt)} ${formatDate(page.savedAt)} · ${formatSize(page.size)}`}
+        subtitle={t('Saved {time} {date} · {size}', {
+          time: formatTime(page.savedAt),
+          date: formatDate(page.savedAt),
+          size: formatSize(page.size),
+        })}
         right={
           <>
             <IconButton
               icon={Globe}
               onPress={() => openInBrowser(navigation, page.url)}
-              accessibilityLabel="Mở bản trực tuyến"
+              accessibilityLabel={t('Open online version')}
             />
             <IconButton
               icon={Share2}
               onPress={() => Share.share({ message: page.url, title: page.title }).catch(() => {})}
-              accessibilityLabel="Chia sẻ link"
+              accessibilityLabel={t('Share link')}
             />
-            <IconButton icon={Trash2} onPress={remove} accessibilityLabel="Xoá" />
+            <IconButton icon={Trash2} onPress={remove} accessibilityLabel={t('Delete')} />
           </>
         }
       />

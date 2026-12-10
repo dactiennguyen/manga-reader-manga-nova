@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Manganova</string>
+    <string name="app_name">Manga Nova</string>
     <string name="reminder_channel">Drawing reminder</string>
     <!-- Home screen widget: the name and description in the widget picker, and what it shows before the app has sent any data. The preview texts fill the picker preview. -->
     <string name="widget_name">Drawing streak</string>

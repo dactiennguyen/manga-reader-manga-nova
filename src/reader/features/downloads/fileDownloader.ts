@@ -1,5 +1,6 @@
 import { DownloadDirectoryPath, downloadFile, exists, scanFile, stopDownload, unlink, writeFile } from '@dr.pogodin/react-native-fs';
 
+import { t } from '../../i18n';
 import { getUserAgent } from '../../lib/http';
 import { uid } from '../../lib/id';
 import { getPath } from '../../lib/url';
@@ -78,7 +79,7 @@ export async function startFileDownload(
     return id;
   }
   if (!/^https?:/i.test(url)) {
-    throw new Error('Không tải được tệp này.');
+    throw new Error(t("Couldn't download this file."));
   }
 
   const name = options.name ?? fileNameFromUrl(url, options.kind);
@@ -126,7 +127,7 @@ function run(id: string): void {
       jobs.delete(id);
       if (result.statusCode < 200 || result.statusCode >= 300) {
         await unlink(file.path).catch(() => null);
-        update({ status: 'error', error: `Máy chủ trả lỗi ${result.statusCode}.` });
+        update({ status: 'error', error: t('The server returned error {code}.', { code: result.statusCode }) });
         return;
       }
       await scanFile(file.path).catch(() => null);

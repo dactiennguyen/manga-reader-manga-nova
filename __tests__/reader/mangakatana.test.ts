@@ -294,7 +294,7 @@ describe('mangakatana engine', () => {
 
   test('chapter không có ảnh thì báo lỗi', async () => {
     mockFetch([{ match: urlStarts(MANGA_URL), body: '<div id="imgs"></div><script>var a = 1;</script>' }]);
-    await expect(mangakatana.chapter(src, `${MANGA_URL}/c12`)).rejects.toThrow('Không tìm thấy ảnh');
+    await expect(mangakatana.chapter(src, `${MANGA_URL}/c12`)).rejects.toThrow('No images found');
   });
 
   test('classifyUrl và resolveMangaUrl', async () => {

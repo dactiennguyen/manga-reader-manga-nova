@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { t } from '../../i18n';
 import { sameUrl } from '../../lib/url';
 import { fetchDetail, getCachedDetail } from '../../sources/cache';
 import type { Chapter, ChapterContent, MangaDetail } from '../../sources/types';
@@ -75,7 +76,7 @@ export function useChapterContent(
   useEffect(() => {
     const src = getSource(sourceId);
     if (!src) {
-      setState({ status: 'error', error: new Error('Nguồn của truyện này đã bị xoá hoặc chưa được thêm.') });
+      setState({ status: 'error', error: new Error(t('The source of this story was removed or has not been added.')) });
       return;
     }
     let alive = true;

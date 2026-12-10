@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { backToBrowser, useAppNavigation } from '../app/routes';
 import { skipAddonPrompt } from '../features/browser/addonPromptSkip';
+import { t } from '../i18n';
 import { useBrowser } from '../store/useBrowser';
 import { font, space, useTheme } from '../theme';
 import {
@@ -199,7 +200,7 @@ export function AppDrawer({
   return (
     <Modal visible={mounted} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.backdrop, opacity: scrim }]}>
-        <Pressable style={styles.flex} onPress={onClose} accessibilityLabel="Đóng menu" />
+        <Pressable style={styles.flex} onPress={onClose} accessibilityLabel={t('Close menu')} />
       </Animated.View>
       <Animated.View
         {...pan.panHandlers}
@@ -216,19 +217,19 @@ export function AppDrawer({
         ]}
       >
         <View style={styles.navRow}>
-          <NavButton icon={ArrowLeft} label="Lùi" disabled={!nav.canBack} onPress={run('back')} />
-          <NavButton icon={ArrowRight} label="Tiến" disabled={!nav.canForward} onPress={run('forward')} />
+          <NavButton icon={ArrowLeft} label={t('Back|browser')} disabled={!nav.canBack} onPress={run('back')} />
+          <NavButton icon={ArrowRight} label={t('Forward')} disabled={!nav.canForward} onPress={run('forward')} />
           <NavButton
             icon={Star}
-            label={nav.bookmarked ? 'Sửa bookmark' : 'Bookmark trang này'}
+            label={nav.bookmarked ? t('Edit bookmark') : t('Bookmark this page')}
             disabled={!nav.canBookmark}
             filled={nav.bookmarked}
             onPress={run('bookmarkPage')}
           />
-          <NavButton icon={Share2} label="Chia sẻ link" disabled={!nav.canShare} onPress={run('share')} />
+          <NavButton icon={Share2} label={t('Share link')} disabled={!nav.canShare} onPress={run('share')} />
           <NavButton
             icon={nav.loading ? X : RotateCw}
-            label={nav.loading ? 'Dừng tải' : 'Tải lại'}
+            label={nav.loading ? t('Stop loading') : t('Reload')}
             disabled={!nav.canReload}
             onPress={run(nav.loading ? 'stop' : 'reload')}
           />
@@ -236,27 +237,27 @@ export function AppDrawer({
         <Divider />
 
         <ScrollView style={styles.flex} contentContainerStyle={styles.list} bounces={false}>
-          {showOriginal && <DrawerItem icon={Globe} label="Xem trang web gốc" onPress={run('openWeb')} />}
-          {page && <DrawerItem icon={House} label="Trang bắt đầu" onPress={run('home')} />}
-          <DrawerItem icon={Plus} label="Tab mới" onPress={run('newTab')} />
-          <DrawerItem icon={VenetianMask} label="Tab ẩn danh mới" onPress={run('newIncognitoTab')} />
-          <DrawerItem icon={ScanQrCode} label="Quét mã QR" onPress={run('qr')} />
+          {showOriginal && <DrawerItem icon={Globe} label={t('View original site')} onPress={run('openWeb')} />}
+          {page && <DrawerItem icon={House} label={t('Start page')} onPress={run('home')} />}
+          <DrawerItem icon={Plus} label={t('New tab')} onPress={run('newTab')} />
+          <DrawerItem icon={VenetianMask} label={t('New incognito tab')} onPress={run('newIncognitoTab')} />
+          <DrawerItem icon={ScanQrCode} label={t('Scan QR code')} onPress={run('qr')} />
           {page && (
             <>
-              <DrawerItem icon={Save} label="Lưu trang" onPress={run('savePage')} />
-              <DrawerItem icon={Search} label="Tìm trong trang" onPress={run('find')} />
-              <DrawerItem icon={Film} label="Tải video trên trang" onPress={run('findMedia')} />
-              <DrawerItem icon={ExternalLink} label="Mở bằng ứng dụng khác" onPress={run('openExternal')} />
+              <DrawerItem icon={Save} label={t('Save page')} onPress={run('savePage')} />
+              <DrawerItem icon={Search} label={t('Find in page')} onPress={run('find')} />
+              <DrawerItem icon={Film} label={t('Download videos on the page')} onPress={run('findMedia')} />
+              <DrawerItem icon={ExternalLink} label={t('Open with another app')} onPress={run('openExternal')} />
             </>
           )}
-          <DrawerItem icon={History} label="Lịch sử" onPress={run('history')} />
-          <DrawerItem icon={Bookmark} label="Bookmark" onPress={run('bookmarks')} />
-          <DrawerItem icon={Download} label="Tải xuống" onPress={run('downloads')} />
-          <DrawerItem icon={Puzzle} label="Nguồn và addon" onPress={run('addons')} />
+          <DrawerItem icon={History} label={t('History')} onPress={run('history')} />
+          <DrawerItem icon={Bookmark} label={t('Bookmarks')} onPress={run('bookmarks')} />
+          <DrawerItem icon={Download} label={t('Downloads')} onPress={run('downloads')} />
+          <DrawerItem icon={Puzzle} label={t('Sources and addons')} onPress={run('addons')} />
           {page && (
             <DrawerItem
               icon={Monitor}
-              label="Trang cho máy tính"
+              label={t('Desktop site')}
               onPress={run('desktop')}
               right={
                 <Switch
@@ -268,7 +269,7 @@ export function AppDrawer({
               }
             />
           )}
-          <DrawerItem icon={Settings} label="Cài đặt" onPress={run('settings')} />
+          <DrawerItem icon={Settings} label={t('Settings')} onPress={run('settings')} />
         </ScrollView>
       </Animated.View>
     </Modal>

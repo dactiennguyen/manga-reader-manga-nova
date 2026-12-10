@@ -90,7 +90,7 @@ const LIST_PATHS =
 
 const NSFW_GENRES = /adult|mature|smut|hentai|ecchi|18\+|erotic|pornographic/i;
 
-const PLACEHOLDER = /^(-+|n\/?a|none|unknown|updating|đang cập nhật)$/i;
+const PLACEHOLDER = /^(-+|n\/?a|none|unknown|updating|đang cập nhật)$/i; // i18n-ignore: matched on Vietnamese sites
 
 const BOILERPLATE = /^you are reading\b.*\b(bookmark|enjoy)\b/i;
 
@@ -203,7 +203,7 @@ function searchSlug(query: string): string {
   return query
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/[đĐ]/g, 'd')
+    .replace(/[đĐ]/g, 'd') // i18n-ignore: folds Vietnamese letters
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '_')
     .replace(/^_+|_+$/g, '');
@@ -622,7 +622,7 @@ async function loadChapter(site: SourceConfig, url: string): Promise<ChapterCont
       .filter(uri => uri && !uri.startsWith('data:'));
   }
   if (!pages.length) {
-    throw new Error('Không tìm thấy ảnh trong chương này.');
+    throw new Error('No images found in this chapter.');
   }
   return {
     kind: 'images',

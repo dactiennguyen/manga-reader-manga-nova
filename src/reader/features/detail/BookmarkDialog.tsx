@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Sheet } from '../../components/Sheet';
 import { BookmarkMinus, Check } from '../../components/icons';
 import { Button, Divider, toast } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import type { Chapter, ContentType } from '../../sources/types';
 import { useLibrary } from '../../store/useLibrary';
 import { font, space, useTheme } from '../../theme';
@@ -62,7 +63,11 @@ export function BookmarkDialog({
       const changed = names.length !== bookmark.groups.length || names.some(g => !bookmark.groups.includes(g));
       if (changed) {
         library.setGroupsFor(target.key, names);
-        toast(names.length ? `Đã lưu vào nhóm ${label}` : 'Đã bỏ khỏi nhóm');
+        toast(
+          names.length
+            ? tn(names.length, 'Saved to group {groups}', 'Saved to groups {groups}', { groups: label })
+            : t('Removed from groups'),
+        );
       }
     } else {
       const { chapters } = target;
@@ -79,14 +84,18 @@ export function BookmarkDialog({
         latestChapter: chapters[0]?.name,
         unread: countUnread(target.key, chapters),
       });
-      toast(names.length ? `Đã lưu vào nhóm ${label}` : 'Đã thêm vào bookmark');
+      toast(
+        names.length
+          ? tn(names.length, 'Saved to group {groups}', 'Saved to groups {groups}', { groups: label })
+          : t('Added to bookmarks'),
+      );
     }
     onClose();
   };
 
   const remove = () => {
     useLibrary.getState().removeBookmarks([target.key]);
-    toast('Đã bỏ khỏi bookmark');
+    toast(t('Removed from bookmarks'));
     onClose();
   };
 
@@ -94,10 +103,10 @@ export function BookmarkDialog({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={saved ? 'Đã lưu trong bookmark' : 'Thêm vào bookmark'}
+      title={saved ? t('Saved in bookmarks') : t('Add to bookmarks')}
       subtitle={target.title}
     >
-      <Text style={[font.overline, styles.label, { color: c.muted }]}>Nhóm bookmark</Text>
+      <Text style={[font.overline, styles.label, { color: c.muted }]}>{t('Bookmark groups')}</Text>
       {groups.map(name => (
         <GroupCheck
           key={name}
@@ -109,18 +118,18 @@ export function BookmarkDialog({
       <NewGroupField value={newName} onChangeText={setNewName} onCreate={createGroup} />
 
       <Text style={[font.caption, styles.note, { color: c.muted }]}>
-        Có thể chọn nhiều nhóm. Truyện đã bookmark sẽ được tự kiểm tra chương mới.
+        {t('You can pick more than one group. Bookmarked stories are checked for new chapters automatically.')}
       </Text>
 
       <View style={styles.actions}>
-        <Button title="Huỷ" variant="secondary" onPress={onClose} style={styles.flex} />
-        <Button title={saved ? 'Lưu thay đổi' : 'Lưu'} icon={Check} onPress={save} style={styles.flex} />
+        <Button title={t('Cancel')} variant="secondary" onPress={onClose} style={styles.flex} />
+        <Button title={saved ? t('Save changes') : t('Save')} icon={Check} onPress={save} style={styles.flex} />
       </View>
       {saved && (
         <>
           <Divider />
           <View style={styles.removeWrap}>
-            <Button title="Bỏ khỏi bookmark" icon={BookmarkMinus} variant="danger" onPress={remove} />
+            <Button title={t('Remove from bookmarks')} icon={BookmarkMinus} variant="danger" onPress={remove} />
           </View>
         </>
       )}

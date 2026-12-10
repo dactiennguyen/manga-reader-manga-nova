@@ -1,4 +1,5 @@
 import { addonEngineFor, addonInfos, useAddonRevision } from '../addons/registry';
+import { msg, t } from '../i18n';
 import { urlIdentity } from '../lib/url';
 import type { ContentType, Engine, EngineId } from './types';
 
@@ -42,7 +43,7 @@ export function useEngineSummaries(): EngineSummary[] {
 
 function missingEngine(id: EngineId): Engine {
   const fail = (): never => {
-    throw new Error(`Addon "${id}" chưa được cài.`);
+    throw new Error(t('Addon "{id}" is not installed.', { id }));
   };
   return {
     id,
@@ -50,7 +51,7 @@ function missingEngine(id: EngineId): Engine {
     description: '',
     contents: ['manga'],
     allowCustomSites: false,
-    sorts: [{ id: 'latest', label: 'Mới cập nhật' }],
+    sorts: [{ id: 'latest', label: msg('Latest updates') }],
     list: fail,
     search: fail,
     genres: fail,
@@ -86,9 +87,9 @@ export function mangaKey(sourceId: string, url: string): string {
 
 export const SITE_LANGUAGES: { code: string; name: string }[] = [
   { code: 'en', name: 'English' },
-  { code: 'vi', name: 'Tiếng Việt' },
+  { code: 'vi', name: 'Tiếng Việt' }, // i18n-ignore: a language's own name
   { code: 'es', name: 'Español' },
-  { code: 'pt-BR', name: 'Português (BR)' },
+  { code: 'pt-BR', name: 'Português (BR)' }, // i18n-ignore: a language's own name
   { code: 'fr', name: 'Français' },
   { code: 'id', name: 'Bahasa Indonesia' },
   { code: 'th', name: 'ไทย' },

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../../App';
 import { setAppMode } from '../../src/mode/appMode';
+import { useSettings } from '../../src/reader/store/useSettings';
 
 // The reader wears Manganova's Studio components (src/ui), mocked here the way Manganova's own screen tests do.
 jest.mock('react-native-reanimated', () => require('./helpers/reanimated'));
@@ -15,6 +16,8 @@ jest.mock('uniwind', () => ({
 
 beforeEach(() => {
   setAppMode('reader');
+  // Checked in Vietnamese, which also exercises the translations.
+  useSettings.getState().set({ language: 'vi' });
   jest.useFakeTimers();
 });
 
@@ -31,7 +34,7 @@ test('ở mode reader, khởi động vào trình duyệt với trang chủ', as
   const texts = renderer.root
     .findAll(node => typeof node.props.children === 'string')
     .map(node => node.props.children as string);
-  expect(texts).toContain('Manganova');
+  expect(texts).toContain('Manga Nova');
 
   await ReactTestRenderer.act(async () => {
     renderer.unmount();

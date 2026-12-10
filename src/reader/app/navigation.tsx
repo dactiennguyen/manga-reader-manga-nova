@@ -36,6 +36,7 @@ import { CustomizeHomepageScreen } from '../features/settings/CustomizeHomepageS
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { ReadingStatsScreen } from '../features/stats/ReadingStatsScreen';
 import { VerifyScreen } from '../features/verify/VerifyScreen';
+import { msg, t } from '../i18n';
 import { useTheme } from '../theme';
 import { useAppNavigation, type RootStackParamList, type TabParamList } from './routes';
 
@@ -43,10 +44,10 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const TAB_META = {
-  Home: { label: 'Trang chủ', icon: HomeIcon },
-  Bookmarks: { label: 'Thư viện', icon: LibraryIcon },
-  History: { label: 'Lịch sử', icon: HistoryIcon },
-  Settings: { label: 'Cài đặt', icon: SettingsIcon },
+  Home: { label: msg('Home'), icon: HomeIcon },
+  Bookmarks: { label: msg('Library'), icon: LibraryIcon },
+  History: { label: msg('History'), icon: HistoryIcon },
+  Settings: { label: msg('Settings'), icon: SettingsIcon },
 } as const;
 
 const TAB_ORDER: (keyof TabParamList)[] = ['Home', 'Bookmarks', 'History', 'Settings'];
@@ -58,10 +59,10 @@ function useMainDock(current: keyof TabParamList) {
   useContextDock({
     id: 'tabs',
     kind: 'tabs',
-    center: { label: 'Tìm truyện', icon: SearchIcon, onPress: () => root.navigate('MangaSearch') },
+    center: { label: t('Search stories'), icon: SearchIcon, onPress: () => root.navigate('MangaSearch') },
     items: TAB_ORDER.map(name => ({
       key: name,
-      label: TAB_META[name].label,
+      label: t(TAB_META[name].label),
       icon: TAB_META[name].icon,
       selected: name === current,
       onPress: () => {

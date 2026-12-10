@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { t } from '../i18n';
 import { errorMessage, getJson, getText } from '../lib/http';
 import { sha256 } from '../lib/sha256';
 import { readJSON, writeJSON } from '../lib/storage';
@@ -64,7 +65,7 @@ export function entryLabel(entry: ManifestEntry): string {
 async function fetchManifest(manifestUrl: string): Promise<AddonManifest> {
   const manifest = await getJson<unknown>(manifestUrl);
   if (!validManifest(manifest)) {
-    throw new Error('Kho addon trả về manifest không hợp lệ.');
+    throw new Error(t('The addon repo returned an invalid manifest.'));
   }
   return manifest;
 }
@@ -100,7 +101,7 @@ export function forgetRepo(): void {
   useAddonRepo.setState({ snapshot: null, loading: false, error: null });
 }
 
-/** Downloads in progress by uid, so the launch auto-update and a tap on "Cập nhật" share one download. */
+/** Downloads in progress by uid, so the launch auto-update and a tap on "Update" share one download. */
 const installing = new Map<string, Promise<AddonPackage>>();
 
 /** Downloads one package, checks it against the manifest and installs it. */
@@ -116,7 +117,7 @@ export function installFromRepo(entry: ManifestEntry, manifestUrl: string): Prom
 
 async function downloadAndInstall(entry: ManifestEntry, manifestUrl: string): Promise<AddonPackage> {
   if ((entry.sdk ?? 1) > SDK_VERSION) {
-    throw new Error(`${entryLabel(entry)} cần bản app mới hơn.`);
+    throw new Error(t('{name} needs a newer version of the app.', { name: entryLabel(entry) }));
   }
   useAddonRepo.setState(state => ({ busy: [...state.busy, entry.uid] }));
   try {
@@ -124,11 +125,11 @@ async function downloadAndInstall(entry: ManifestEntry, manifestUrl: string): Pr
       headers: { Accept: 'application/json' },
     });
     if (sha256(text) !== entry.sha256) {
-      throw new Error('gói tải về không khớp mã kiểm tra (sha256)');
+      throw new Error(t('the downloaded package does not match its checksum (sha256)'));
     }
     const pkg = JSON.parse(text) as AddonPackage;
     if (pkg?.info?.uid !== entry.uid || pkg.info.version !== entry.version || typeof pkg.code !== 'string') {
-      throw new Error('nội dung gói không khớp manifest');
+      throw new Error(t('the package contents do not match the manifest'));
     }
     installAddon(pkg);
     return pkg;

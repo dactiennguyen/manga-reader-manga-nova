@@ -17,9 +17,10 @@ import {
   confirm,
   toast,
 } from '../../components/ui';
+import { msg, t } from '../../i18n';
 import { builtinListSize, updateBlockLists } from '../../lib/adblock';
 import { errorMessage } from '../../lib/http';
-import { addDays, dayKey, dayKeyToDate, formatDate, formatRelative } from '../../lib/time';
+import { addDays, dayKey, dayKeyToDate, formatDate, formatRelative, shortDayLabel } from '../../lib/time';
 import { looksLikeUrl } from '../../lib/url';
 import {
   DEFAULT_ADS_LIST_URL,
@@ -35,8 +36,8 @@ import { BarChart, useChartColors, type BarDatum } from '../stats/StatsCharts';
 type ListKind = 'ads' | 'trackers';
 
 const LIST_META: Record<ListKind, { title: string; defaultUrl: string }> = {
-  ads: { title: 'URL danh sách quảng cáo', defaultUrl: DEFAULT_ADS_LIST_URL },
-  trackers: { title: 'URL danh sách tracker', defaultUrl: DEFAULT_TRACKERS_LIST_URL },
+  ads: { title: msg('Ad list URL'), defaultUrl: DEFAULT_ADS_LIST_URL },
+  trackers: { title: msg('Tracker list URL'), defaultUrl: DEFAULT_TRACKERS_LIST_URL },
 };
 
 export function AdblockSettingsScreen() {
@@ -73,10 +74,13 @@ export function AdblockSettingsScreen() {
     try {
       const counts = await updateBlockLists();
       toast(
-        `Đã cập nhật: ${formatCount(counts.ads)} domain quảng cáo, ${formatCount(counts.trackers)} domain tracker`,
+        t('Updated: {ads} ad domains, {trackers} tracker domains', {
+          ads: formatCount(counts.ads),
+          trackers: formatCount(counts.trackers),
+        }),
       );
     } catch (error) {
-      toast(`Cập nhật thất bại: ${errorMessage(error)}`);
+      toast(t('Update failed: {error}', { error: errorMessage(error) }));
     } finally {
       setUpdating(false);
     }
@@ -93,22 +97,22 @@ export function AdblockSettingsScreen() {
     }
     const url = draft.trim();
     if (!/^https?:\/\//i.test(url) || !looksLikeUrl(url)) {
-      toast('URL không hợp lệ, cần bắt đầu bằng http:// hoặc https://');
+      toast(t('Invalid URL. It must start with http:// or https://'));
       return;
     }
     adblock.setListUrls(editing === 'ads' ? { adsListUrl: url } : { trackersListUrl: url });
     setEditing(null);
-    toast('Đã lưu URL. Bấm “Cập nhật danh sách” để tải bản mới.');
+    toast(t('URL saved. Tap “Update lists” to download the new version.'));
   };
 
   const resetStats = async () => {
-    const ok = await confirm('Đặt lại thống kê', 'Số quảng cáo và tracker đã chặn sẽ về 0.', {
-      confirmText: 'Đặt lại',
+    const ok = await confirm(t('Reset stats'), t('The number of blocked ads and trackers goes back to 0.'), {
+      confirmText: t('Reset'),
       destructive: true,
     });
     if (ok) {
       adblock.resetStats();
-      toast('Đã đặt lại thống kê chặn');
+      toast(t('Blocking stats reset'));
     }
   };
 
@@ -116,43 +120,43 @@ export function AdblockSettingsScreen() {
 
   return (
     <Screen>
-      <Header title="Chặn quảng cáo" />
+      <Header title={t('Ad blocking')} />
       <ScrollView contentContainerStyle={styles.content}>
         <Section>
           <SwitchRow
-            title="Bật chặn quảng cáo"
-            subtitle="Chặn điều hướng, popup và khung quảng cáo"
+            title={t('Turn on ad blocking')}
+            subtitle={t('Block ad redirects, popups and frames')}
             icon={ShieldBan}
             value={settings.adblock}
             onValueChange={value => settings.set({ adblock: value })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Chống theo dõi"
-            subtitle="Chặn tracker và script thống kê của bên thứ ba"
+            title={t('Tracking protection')}
+            subtitle={t('Block third-party trackers and analytics scripts')}
             icon={EyeOff}
             value={settings.trackingProtection}
             onValueChange={value => settings.set({ trackingProtection: value })}
           />
           <Divider inset={52} />
           <SwitchRow
-            title="Chặn popup"
-            subtitle="Chặn trang tự mở cửa sổ hoặc tab mới"
+            title={t('Block popups')}
+            subtitle={t('Stop pages from opening new windows or tabs on their own')}
             icon={Ban}
             value={settings.blockPopups}
             onValueChange={value => settings.set({ blockPopups: value })}
           />
         </Section>
 
-        <Section title="Đã chặn trong 30 ngày qua">
+        <Section title={t('Blocked in the last 30 days')}>
           <View style={styles.statsCard}>
             <View style={styles.tiles}>
               <View style={[styles.tile, { backgroundColor: c.surfaceAlt }]}>
-                <Text style={[font.caption, { color: c.muted }]}>Quảng cáo</Text>
+                <Text style={[font.caption, { color: c.muted }]}>{t('Ads')}</Text>
                 <Text style={[styles.tileValue, { color: c.text }]}>{formatCount(totals.ads)}</Text>
               </View>
               <View style={[styles.tile, { backgroundColor: c.surfaceAlt }]}>
-                <Text style={[font.caption, { color: c.muted }]}>Tracker</Text>
+                <Text style={[font.caption, { color: c.muted }]}>{t('Trackers')}</Text>
                 <Text style={[styles.tileValue, { color: c.text }]}>{formatCount(totals.trackers)}</Text>
               </View>
             </View>
@@ -161,37 +165,43 @@ export function AdblockSettingsScreen() {
         </Section>
 
         <Section
-          title="Danh sách chặn"
-          footer="Danh sách có sẵn luôn được dùng. Danh sách tải về bổ sung thêm domain từ máy chủ cộng đồng."
+          title={t('Block lists')}
+          footer={t('The built-in list is always used. Downloaded lists add more domains from community servers.')}
         >
           <ListItem
-            title="Danh sách có sẵn"
-            subtitle={`${formatCount(builtin.ads)} domain quảng cáo · ${formatCount(builtin.trackers)} domain tracker`}
+            title={t('Built-in list')}
+            subtitle={t('{ads} ad domains · {trackers} tracker domains', {
+              ads: formatCount(builtin.ads),
+              trackers: formatCount(builtin.trackers),
+            })}
             icon={List}
           />
           <Divider inset={52} />
           <ListItem
-            title="Danh sách đã tải"
+            title={t('Downloaded lists')}
             subtitle={
               downloaded
-                ? `${formatCount(adblock.adsCount)} domain quảng cáo · ${formatCount(adblock.trackersCount)} domain tracker`
-                : 'Chưa tải danh sách đầy đủ'
+                ? t('{ads} ad domains · {trackers} tracker domains', {
+                    ads: formatCount(adblock.adsCount),
+                    trackers: formatCount(adblock.trackersCount),
+                  })
+                : t('Full lists not downloaded yet')
             }
             icon={CloudDownload}
           />
           <Divider inset={52} />
           <ListItem
-            title="Cập nhật lần cuối"
+            title={t('Last updated')}
             subtitle={
               adblock.updatedAt
                 ? `${formatDate(adblock.updatedAt)} (${formatRelative(adblock.updatedAt)})`
-                : 'Chưa cập nhật'
+                : t('Not updated yet')
             }
             icon={Clock}
           />
           <View style={styles.buttonRow}>
             <Button
-              title={updating ? 'Đang cập nhật…' : 'Cập nhật danh sách'}
+              title={updating ? t('Updating…') : t('Update lists')}
               icon={CloudDownload}
               loading={updating}
               onPress={update}
@@ -199,9 +209,9 @@ export function AdblockSettingsScreen() {
           </View>
         </Section>
 
-        <Section title="Nguồn danh sách">
+        <Section title={t('List sources')}>
           <ListItem
-            title={LIST_META.ads.title}
+            title={t(LIST_META.ads.title)}
             subtitle={adblock.adsListUrl}
             icon={Link}
             chevron
@@ -209,7 +219,7 @@ export function AdblockSettingsScreen() {
           />
           <Divider inset={52} />
           <ListItem
-            title={LIST_META.trackers.title}
+            title={t(LIST_META.trackers.title)}
             subtitle={adblock.trackersListUrl}
             icon={Link}
             chevron
@@ -218,26 +228,24 @@ export function AdblockSettingsScreen() {
         </Section>
 
         <Section>
-          <ListItem title="Đặt lại thống kê" icon={RotateCcw} destructive onPress={resetStats} />
+          <ListItem title={t('Reset stats')} icon={RotateCcw} destructive onPress={resetStats} />
         </Section>
 
         <Text style={[font.caption, styles.note, { color: c.muted }]}>
-          Cách hoạt động: app chặn điều hướng và popup tới domain quảng cáo, gỡ khung quảng cáo
-          (iframe, script, ảnh) của các domain trong danh sách và ẩn vùng quảng cáo phổ biến bằng
-          CSS. WebView không cho phép chặn mọi request con ở tầng mạng, nên một số quảng cáo vẫn có
-          thể tải về trước khi bị gỡ. Nếu trang hiển thị lỗi, hãy tắt chặn quảng cáo cho riêng tab
-          đó từ menu trình duyệt.
+          {t(
+            "How it works: the app blocks redirects and popups to ad domains, removes ad frames (iframes, scripts, images) from domains on the lists and hides common ad areas with CSS. WebView can't block every sub-request at the network level, so some ads may still load before they are removed. If a page shows errors, turn off ad blocking for that tab from the browser menu.",
+          )}
         </Text>
       </ScrollView>
 
       <Dialog
         visible={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing ? LIST_META[editing].title : undefined}
-        message="Mỗi dòng của file là một domain, hỗ trợ cả định dạng hosts (0.0.0.0 domain)."
+        title={editing ? t(LIST_META[editing].title) : undefined}
+        message={t('Each line of the file is one domain. The hosts format (0.0.0.0 domain) works too.')}
         actions={[
           {
-            label: 'Khôi phục mặc định',
+            label: t('Restore default'),
             variant: 'ghost',
             onPress: () => {
               if (editing) {
@@ -245,8 +253,8 @@ export function AdblockSettingsScreen() {
               }
             },
           },
-          { label: 'Huỷ', onPress: () => setEditing(null) },
-          { label: 'Lưu', variant: 'primary', onPress: saveUrl, disabled: !draft.trim() },
+          { label: t('Cancel'), onPress: () => setEditing(null) },
+          { label: t('Save'), variant: 'primary', onPress: saveUrl, disabled: !draft.trim() },
         ]}
       >
         <FieldLabel>URL</FieldLabel>
@@ -275,8 +283,8 @@ function BlockChart({
   const { primary, secondary } = useChartColors();
   const series = useMemo(
     () => [
-      { name: 'Quảng cáo', color: primary },
-      { name: 'Tracker', color: secondary },
+      { name: t('Ads'), color: primary },
+      { name: t('Trackers'), color: secondary },
     ],
     [primary, secondary],
   );
@@ -285,12 +293,15 @@ function BlockChart({
     return Array.from({ length: 30 }, (_, i) => {
       const key = addDays(today, i - 29);
       const day = daily[key] ?? { ads: 0, trackers: 0 };
-      const [, m, d] = key.split('-');
       return {
         key,
-        axisLabel: (29 - i) % 7 === 0 ? `${d}/${m}` : '',
+        axisLabel: (29 - i) % 7 === 0 ? shortDayLabel(key) : '',
         values: [day.ads, day.trackers],
-        a11yLabel: `${formatDate(dayKeyToDate(key).getTime())}: ${day.ads} quảng cáo, ${day.trackers} tracker`,
+        a11yLabel: t('{date}: {ads} ads, {trackers} trackers', {
+          date: formatDate(dayKeyToDate(key).getTime()),
+          ads: day.ads,
+          trackers: day.trackers,
+        }),
       };
     });
   }, [daily]);
@@ -298,11 +309,15 @@ function BlockChart({
   const readout = (selected: BarDatum | undefined) => {
     if (selected) {
       const [ads, trackers] = selected.values;
-      return `${formatDate(dayKeyToDate(selected.key).getTime())}: ${formatCount(ads)} quảng cáo · ${formatCount(trackers)} tracker`;
+      return t('{date}: {ads} ads · {trackers} trackers', {
+        date: formatDate(dayKeyToDate(selected.key).getTime()),
+        ads: formatCount(ads),
+        trackers: formatCount(trackers),
+      });
     }
     return totals.ads + totals.trackers
-      ? 'Chạm vào cột để xem số đã chặn trong ngày.'
-      : 'Chưa chặn mục nào trong 30 ngày qua.';
+      ? t('Tap a bar to see how many were blocked that day.')
+      : t('Nothing blocked in the last 30 days.');
   };
 
   return <BarChart data={data} series={series} height={110} readout={readout} formatTick={formatCount} />;

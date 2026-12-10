@@ -3,6 +3,7 @@ import { useCallback, useRef } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { openInBrowser, useAppNavigation } from '../app/routes';
+import { t } from '../i18n';
 import { errorMessage, isChallengeError } from '../lib/http';
 import { font, space, useTheme } from '../theme';
 import { CloudOff, Globe, RotateCw, ShieldAlert } from './icons';
@@ -48,27 +49,29 @@ export function ErrorView({
         <Icon size={30} color={challenge ? c.accent : c.danger} />
       </View>
       <Text style={[font.heading, styles.center, { color: c.text }]}>
-        {challenge ? 'Cần xác minh trên trình duyệt' : 'Không tải được dữ liệu'}
+        {challenge ? t('Verification needed in the browser') : t("Couldn't load the data")}
       </Text>
       <Text style={[font.body, styles.center, { color: c.muted }]}>
         {challenge
-          ? 'Trang yêu cầu xác minh bạn không phải bot. Bấm "Xác minh", chờ trang tải xong rồi app sẽ tự thử lại.'
+          ? t(
+              'The site wants to check that you are not a bot. Tap "Verify", wait for the page to load and the app will try again.',
+            )
           : errorMessage(error)}
       </Text>
       <View style={styles.actions}>
         {!!target &&
           (challenge ? (
-            <Button title="Xác minh" icon={ShieldAlert} onPress={verify} />
+            <Button title={t('Verify')} icon={ShieldAlert} onPress={verify} />
           ) : (
             <Button
-              title="Mở trang gốc"
+              title={t('Open original page')}
               icon={Globe}
               variant="secondary"
               onPress={() => openInBrowser(navigation, target, { original: true })}
             />
           ))}
         {onRetry && (
-          <Button title="Thử lại" icon={RotateCw} variant={challenge ? 'secondary' : 'primary'} onPress={onRetry} />
+          <Button title={t('Retry')} icon={RotateCw} variant={challenge ? 'secondary' : 'primary'} onPress={onRetry} />
         )}
       </View>
     </View>

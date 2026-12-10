@@ -44,9 +44,9 @@ export type DockCenter = {
   label: string;
   icon: IconGlyph;
   onPress: () => void;
-  /** Shows the label beside the icon, for an action that needs its words, such as "Chạy addon". */
+  /** Shows the label beside the icon, for an action that needs its words, such as "Run addon". */
   extended?: boolean;
-  /** A small line above the label in an extended button: "Đọc tiếp" over "Ch. 12". */
+  /** A small line above the label in an extended button: "Continue reading" over "Ch. 12". */
   caption?: string;
   tourRef?: (node: ViewRef | null) => void;
 };

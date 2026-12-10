@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import { ImageOff, RotateCw, ShieldCheck } from '../../components/icons';
+import { t } from '../../i18n';
 import { withUserAgent } from '../../lib/http';
 import type { Page } from '../../sources/types';
 import { space } from '../../theme';
@@ -134,17 +135,17 @@ export const PageImage = memo(function PageImageView({
       {status === 'error' && (
         <View style={styles.overlay}>
           <ImageOff size={28} color="#fff" />
-          <Text style={styles.errorTitle}>Không tải được ảnh</Text>
-          <Text style={styles.number}>Trang {index + 1}</Text>
+          <Text style={styles.errorTitle}>{t("Couldn't load the image")}</Text>
+          <Text style={styles.number}>{t('Page {n}', { n: index + 1 })}</Text>
           <View style={styles.actions}>
             <Pressable onPress={reload} hitSlop={8} style={styles.action} accessibilityRole="button">
               <RotateCw size={16} color="#fff" />
-              <Text style={styles.actionText}>Thử lại</Text>
+              <Text style={styles.actionText}>{t('Try again')}</Text>
             </Pressable>
             {onVerify && (
               <Pressable onPress={onVerify} hitSlop={8} style={styles.action} accessibilityRole="button">
                 <ShieldCheck size={16} color="#fff" />
-                <Text style={styles.actionText}>Xác minh</Text>
+                <Text style={styles.actionText}>{t('Verify')}</Text>
               </Pressable>
             )}
           </View>

@@ -203,7 +203,7 @@ describe('weebcentral engine', () => {
         { id: 'Action', name: 'Action' },
         { id: 'Adult', name: 'Adult' },
       ],
-      views: `${(3149).toLocaleString('vi-VN')} theo dõi`,
+      views: `${(3149).toLocaleString('en-US')} followers`,
       nsfw: true,
     });
     expect(detail.chapters).toEqual([
@@ -280,7 +280,7 @@ describe('weebcentral engine', () => {
       { match: urlStarts('https://weebcentral.com/chapters/'), body: '<section id="chapter-images"></section>' },
     ]);
     await expect(weebcentral.chapter(src, `https://weebcentral.com/chapters/${cid(3)}`)).rejects.toThrow(
-      'Không tìm thấy ảnh',
+      'No images found',
     );
   });
 

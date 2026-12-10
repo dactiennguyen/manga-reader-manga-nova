@@ -1,16 +1,16 @@
 {
   "uid": "mangakatana",
   "label": "MangaKatana",
-  "desc": "MangaKatana (mangakatana.com) — kho manga tiếng Anh lớn, đầy đủ chương.",
+  "desc": "MangaKatana (mangakatana.com) — a large English manga library with complete chapters.",
   "version": 1,
   "sdk": 1,
   "type": "catalog",
   "content": ["manga"],
   "allowCustomSites": false,
   "sorts": [
-    { "id": "latest", "label": "Mới cập nhật" },
-    { "id": "popular", "label": "Phổ biến" },
-    { "id": "new", "label": "Truyện mới" },
+    { "id": "latest", "label": "Latest" },
+    { "id": "popular", "label": "Popular" },
+    { "id": "new", "label": "New" },
     { "id": "az", "label": "A-Z" }
   ],
   "siteInfo": {

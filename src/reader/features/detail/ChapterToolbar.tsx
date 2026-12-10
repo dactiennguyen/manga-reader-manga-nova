@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ArrowDownUp, ChartPie, Info } from '../../components/icons';
 import { Chip, ChipRow } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import { font, radius, space, useTheme } from '../../theme';
 
 export function ChapterToolbar({
@@ -31,15 +32,15 @@ export function ChapterToolbar({
           onPress={onSummary}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Tóm tắt chương"
+          accessibilityLabel={t('Chapter summary')}
           style={({ pressed }) => [styles.summary, pressed && styles.pressed]}
         >
-          <Text style={[font.label, { color: c.text }]}>{count} chương</Text>
+          <Text style={[font.label, { color: c.text }]}>{tn(count, '{count} chapter', '{count} chapters')}</Text>
           <ChartPie size={15} color={c.muted} />
         </Pressable>
         {unread > 0 && (
           <View style={[styles.unread, { backgroundColor: c.accentSoft }]}>
-            <Text style={[font.caption, styles.bold, { color: c.accent }]}>{unread} chưa đọc</Text>
+            <Text style={[font.caption, styles.bold, { color: c.accent }]}>{t('{count} unread', { count: unread })}</Text>
           </View>
         )}
         <View style={styles.flex} />
@@ -47,19 +48,19 @@ export function ChapterToolbar({
           onPress={onToggleOrder}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Đảo thứ tự chương"
+          accessibilityLabel={t('Reverse chapter order')}
           style={({ pressed }) => [styles.order, pressed && styles.pressed]}
         >
           <ArrowDownUp size={14} color={c.textSecondary} />
           <Text style={[font.caption, styles.bold, { color: c.textSecondary }]}>
-            {ascending ? 'Cũ → mới' : 'Mới → cũ'}
+            {ascending ? t('Old → new') : t('New → old')}
           </Text>
         </Pressable>
       </View>
 
       {groups.length > 1 && (
         <ChipRow style={styles.groups}>
-          <Chip label="Tất cả" selected={!activeGroup} onPress={() => onSelectGroup(null)} />
+          <Chip label={t('All')} selected={!activeGroup} onPress={() => onSelectGroup(null)} />
           {groups.map(group => (
             <Chip
               key={group.name}
@@ -75,9 +76,9 @@ export function ChapterToolbar({
       {!!activeGroup && (
         <View style={[styles.notice, { backgroundColor: c.surfaceAlt }]}>
           <Info size={16} color={c.muted} />
-          <Text style={[font.caption, styles.flex, { color: c.textSecondary }]}>Còn chương từ nhóm dịch khác.</Text>
+          <Text style={[font.caption, styles.flex, { color: c.textSecondary }]}>{t('More chapters from other scanlation groups.')}</Text>
           <Pressable onPress={() => onSelectGroup(null)} hitSlop={8}>
-            <Text style={[font.caption, styles.bold, { color: c.accent }]}>Hiện tất cả chương</Text>
+            <Text style={[font.caption, styles.bold, { color: c.accent }]}>{t('Show all chapters')}</Text>
           </Pressable>
         </View>
       )}

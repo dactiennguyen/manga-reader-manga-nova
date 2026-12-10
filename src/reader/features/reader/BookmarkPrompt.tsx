@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { create } from 'zustand';
 
 import { Dialog } from '../../components/Sheet';
+import { t } from '../../i18n';
 import { storage } from '../../lib/storage';
 import type { MangaDetail, SourceConfig } from '../../sources/types';
 import { useLibrary } from '../../store/useLibrary';
@@ -67,15 +68,17 @@ export function BookmarkPrompt({ target }: { target: BookmarkTarget | null }) {
       <Dialog
         visible={visible && !picking}
         onClose={dismiss}
-        title="Bookmark truyện này?"
+        title={t('Bookmark this story?')}
         message={
           target
-            ? `Bạn đã đọc vài chương của "${target.title}". Bookmark để theo dõi chương mới và đọc tiếp nhanh hơn.`
+            ? t('You have read a few chapters of "{title}". Bookmark it to follow new chapters and pick up faster.', {
+                title: target.title,
+              })
             : undefined
         }
         actions={[
           {
-            label: 'Không hỏi lại',
+            label: t("Don't ask again"),
             variant: 'ghost',
             onPress: () => {
               if (target) {
@@ -84,8 +87,8 @@ export function BookmarkPrompt({ target }: { target: BookmarkTarget | null }) {
               dismiss();
             },
           },
-          { label: 'Để sau', variant: 'ghost', onPress: dismiss },
-          { label: 'Bookmark', variant: 'primary', onPress: () => setPicking(true) },
+          { label: t('Later'), variant: 'ghost', onPress: dismiss },
+          { label: t('Bookmark'), variant: 'primary', onPress: () => setPicking(true) },
         ]}
       />
       {target && picking && (

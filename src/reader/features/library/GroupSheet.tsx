@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Dialog, Sheet } from '../../components/Sheet';
 import { Check, FolderPlus, SquareCheck, SquareDashed, SquareMinus, Trash2 } from '../../components/icons';
 import { Button, Divider, TextField, confirm, toast } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import { useLibrary, type GroupChanges } from '../../store/useLibrary';
 import { font, space, useTheme } from '../../theme';
 
@@ -44,13 +45,13 @@ export function NewGroupField({
       <TextField
         value={value}
         onChangeText={onChangeText}
-        placeholder="Tạo nhóm mới"
+        placeholder={t('Create a new group')}
         icon={FolderPlus}
         style={styles.flex}
         returnKeyType="done"
         onSubmitEditing={onCreate}
       />
-      <Button title="Tạo" small disabled={!value.trim()} onPress={onCreate} />
+      <Button title={t('Create')} small disabled={!value.trim()} onPress={onCreate} />
     </View>
   );
 }
@@ -132,16 +133,21 @@ export function GroupSheet({
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Đặt nhóm" subtitle={`Đã chọn ${keys.length} truyện`}>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={t('Set groups')}
+      subtitle={tn(keys.length, '{count} story selected', '{count} stories selected')}
+    >
       {groups.map(group => (
         <GroupCheck key={group} label={group} state={shown(group)} onPress={() => cycle(group)} />
       ))}
       {groups.length > 0 && <Divider />}
       <NewGroupField value={name} onChangeText={setName} onCreate={create} />
-      <Text style={[font.caption, styles.note, { color: c.muted }]}>Chỉ áp dụng các nhóm bạn thay đổi.</Text>
+      <Text style={[font.caption, styles.note, { color: c.muted }]}>{t('Only the groups you change are applied.')}</Text>
       <View style={styles.actions}>
-        <Button title="Huỷ" variant="secondary" onPress={onClose} style={styles.flex} />
-        <Button title="Áp dụng" icon={Check} onPress={apply} style={styles.flex} />
+        <Button title={t('Cancel')} variant="secondary" onPress={onClose} style={styles.flex} />
+        <Button title={t('Apply')} icon={Check} onPress={apply} style={styles.flex} />
       </View>
     </Sheet>
   );
@@ -164,7 +170,7 @@ export function NewGroupDialog({ visible, onClose }: { visible: boolean; onClose
       return;
     }
     if (groups.includes(value)) {
-      toast('Nhóm này đã tồn tại');
+      toast(t('This group already exists'));
       return;
     }
     addGroup(value);
@@ -175,14 +181,14 @@ export function NewGroupDialog({ visible, onClose }: { visible: boolean; onClose
     <Dialog
       visible={visible}
       onClose={onClose}
-      title="Nhóm mới"
-      message="Nhóm giúp bạn chia bookmark theo chủ đề, ví dụ “Đang đọc”, “Đọc sau”."
+      title={t('New group')}
+      message={t('Groups split your bookmarks by topic, e.g. “Reading”, “Read later”.')}
       actions={[
-        { label: 'Huỷ', onPress: onClose },
-        { label: 'Tạo', variant: 'primary', onPress: save, disabled: !name.trim() },
+        { label: t('Cancel'), onPress: onClose },
+        { label: t('Create'), variant: 'primary', onPress: save, disabled: !name.trim() },
       ]}
     >
-      <TextField value={name} onChangeText={setName} placeholder="Tên nhóm" autoFocus onSubmitEditing={save} />
+      <TextField value={name} onChangeText={setName} placeholder={t('Group name')} autoFocus onSubmitEditing={save} />
     </Dialog>
   );
 }
@@ -211,7 +217,7 @@ export function EditGroupDialog({
       return;
     }
     if (value !== group && groups.includes(value)) {
-      toast('Đã có nhóm trùng tên');
+      toast(t('A group with this name already exists'));
       return;
     }
     renameGroup(group, value);
@@ -222,10 +228,11 @@ export function EditGroupDialog({
     if (!group) {
       return;
     }
-    const ok = await confirm('Xoá nhóm', `Xoá nhóm “${group}”? Truyện trong nhóm vẫn còn trong bookmark.`, {
-      confirmText: 'Xoá',
-      destructive: true,
-    });
+    const ok = await confirm(
+      t('Delete group'),
+      t('Delete the group “{name}”? Its stories stay in your bookmarks.', { name: group }),
+      { confirmText: t('Delete'), destructive: true },
+    );
     if (ok) {
       removeGroup(group);
       onClose();
@@ -237,14 +244,14 @@ export function EditGroupDialog({
     <Dialog
       visible={group !== null}
       onClose={onClose}
-      title="Sửa nhóm"
+      title={t('Edit group')}
       actions={[
-        { label: 'Huỷ', onPress: onClose },
-        { label: 'Lưu', variant: 'primary', onPress: save, disabled: !name.trim() },
+        { label: t('Cancel'), onPress: onClose },
+        { label: t('Save'), variant: 'primary', onPress: save, disabled: !name.trim() },
       ]}
     >
-      <TextField value={name} onChangeText={setName} placeholder="Tên nhóm" onSubmitEditing={save} />
-      <Button title="Xoá nhóm" icon={Trash2} variant="danger" small onPress={remove} style={styles.remove} />
+      <TextField value={name} onChangeText={setName} placeholder={t('Group name')} onSubmitEditing={save} />
+      <Button title={t('Delete group')} icon={Trash2} variant="danger" small onPress={remove} style={styles.remove} />
     </Dialog>
   );
 }

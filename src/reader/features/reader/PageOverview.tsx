@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { X } from '../../components/icons';
+import { t, tn } from '../../i18n';
 import { withUserAgent } from '../../lib/http';
 import type { Page } from '../../sources/types';
 import { radius, space } from '../../theme';
@@ -70,13 +71,13 @@ export function PageOverview({
     <Modal visible={visible} onRequestClose={onClose} animationType="fade" statusBarTranslucent>
       <View style={[styles.root, { paddingTop: insets.top }]}>
         <View style={styles.header}>
-          <ChromeButton icon={X} onPress={onClose} accessibilityLabel="Đóng tổng quan trang" />
+          <ChromeButton icon={X} onPress={onClose} accessibilityLabel={t('Close page overview')} />
           <View style={styles.flex}>
             <Text numberOfLines={1} style={styles.title}>
-              Tổng quan trang
+              {t('Page overview')}
             </Text>
             <Text numberOfLines={1} style={styles.subtitle}>
-              {chapterName} · {pages.length} trang
+              {tn(pages.length, '{name} · {count} page', '{name} · {count} pages', { name: chapterName })}
             </Text>
           </View>
         </View>
@@ -121,7 +122,7 @@ const Thumb = memo(function ThumbView({
     <Pressable
       onPress={() => onPick(index)}
       accessibilityRole="button"
-      accessibilityLabel={`Trang ${index + 1}`}
+      accessibilityLabel={t('Page {n}', { n: index + 1 })}
       style={[styles.thumb, { width, height: Math.round(width * THUMB_RATIO) }, active && styles.active]}
     >
       <Image source={source} style={styles.image} resizeMode="cover" resizeMethod="resize" />

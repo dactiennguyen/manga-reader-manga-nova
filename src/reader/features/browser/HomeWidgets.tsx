@@ -20,6 +20,7 @@ import {
 } from '../../components/icons';
 import { Button, IconButton, ListItem } from '../../components/ui';
 import { Skeleton } from '../../components/motion';
+import { t, tn } from '../../i18n';
 import { isChallengeError } from '../../lib/http';
 import { displayUrl } from '../../lib/url';
 import { getEngine, hasEngine, type ContentType, type SourceConfig } from '../../sources';
@@ -38,7 +39,8 @@ import type { ViewRef } from './Tour';
 
 const GRID_COLUMNS = 5;
 
-const LIMIT_OPTIONS: Option<number>[] = HOME_WIDGET_LIMITS.map(n => ({ value: n, label: `${n} mục` }));
+const limitOptions = (): Option<number>[] =>
+  HOME_WIDGET_LIMITS.map(n => ({ value: n, label: tn(n, '{count} item', '{count} items') }));
 
 const gridFill = (count: number, limit: number) => {
   if (count >= limit) {
@@ -80,7 +82,7 @@ export function WidgetSection({
     action();
   };
 
-  // Studio section: a heading, "Xem tất cả" when the section has its own screen, and one ⋯ for the rest.
+  // Studio section: a heading, "See all" when the section has its own screen, and one ⋯ for the rest.
   return (
     <View ref={ref} collapsable={false} style={styles.section}>
       <View style={styles.sectionHeader}>
@@ -91,11 +93,11 @@ export function WidgetSection({
           <Pressable
             onPress={onTitlePress}
             accessibilityRole="button"
-            accessibilityLabel={`Xem tất cả ${title}`}
+            accessibilityLabel={t('See all {title}', { title })}
             hitSlop={8}
             style={({ pressed }) => [styles.seeAll, pressed && styles.pressed]}
           >
-            <Text style={[font.label, { color: c.accent }]}>Xem tất cả</Text>
+            <Text style={[font.label, { color: c.accent }]}>{t('See all')}</Text>
           </Pressable>
         )}
         <IconButton
@@ -103,7 +105,7 @@ export function WidgetSection({
           size={20}
           color={c.textSecondary}
           onPress={collapsed ? () => updateHomeWidget(widget.id, { collapsed: false }) : () => setMenuOpen(true)}
-          accessibilityLabel={collapsed ? `Mở rộng ${title}` : `Tuỳ chọn ${title}`}
+          accessibilityLabel={collapsed ? t('Expand {title}', { title }) : t('{title} options', { title })}
         />
       </View>
       {!collapsed && <View style={[styles.box, flush && styles.flush, { backgroundColor: c.surface }]}>{children}</View>}
@@ -118,16 +120,16 @@ export function WidgetSection({
             onPress={fromMenu(action.onPress)}
           />
         ))}
-        <ListItem icon={Info} title="Giới thiệu" onPress={fromMenu(() => setHelpOpen(true))} />
+        <ListItem icon={Info} title={t('About')} onPress={fromMenu(() => setHelpOpen(true))} />
         <ListItem
           icon={ListOrdered}
-          title="Số mục hiển thị"
-          subtitle={`${widget.limit} mục`}
+          title={t('Items shown')}
+          subtitle={tn(widget.limit, '{count} item', '{count} items')}
           onPress={fromMenu(() => setLimitOpen(true))}
         />
         <ListItem
           icon={ChevronUp}
-          title="Thu gọn"
+          title={t('Collapse')}
           onPress={fromMenu(() => updateHomeWidget(widget.id, { collapsed: true }))}
         />
       </Sheet>
@@ -136,14 +138,14 @@ export function WidgetSection({
         onClose={() => setHelpOpen(false)}
         title={title}
         message={help}
-        actions={[{ label: 'Đã hiểu', onPress: () => setHelpOpen(false), variant: 'secondary' }]}
+        actions={[{ label: t('Got it'), onPress: () => setHelpOpen(false), variant: 'secondary' }]}
       />
       <OptionSheet
         visible={limitOpen}
         onClose={() => setLimitOpen(false)}
-        title="Số mục hiển thị"
-        subtitle="Chọn số mục hiển thị cho widget này."
-        options={LIMIT_OPTIONS}
+        title={t('Items shown')}
+        subtitle={t('Choose how many items this widget shows.')}
+        options={limitOptions()}
         value={widget.limit}
         onSelect={limit => updateHomeWidget(widget.id, { limit })}
       />
@@ -229,8 +231,10 @@ export function QuickAccessWidget({ widget, onOpenUrl }: { widget: HomeWidget; o
   return (
     <WidgetSection
       widget={widget}
-      title="Truy cập nhanh"
-      help="Lối tắt tới các trang web bạn hay mở. Bấm ô + để thêm lối tắt, nhấn giữ một lối tắt để sửa hoặc xoá."
+      title={t('Quick access')}
+      help={t(
+        'Shortcuts to the websites you open often. Tap the + tile to add a shortcut, long-press a shortcut to edit or delete it.',
+      )}
     >
       {shown.length ? (
         <TileGrid>
@@ -249,19 +253,22 @@ export function QuickAccessWidget({ widget, onOpenUrl }: { widget: HomeWidget; o
               </Text>
             </Pressable>
           ))}
-          {addTiles(gridFill(shown.length, widget.limit), { label: 'Thêm lối tắt', onPress: () => setEditing('new') })}
+          {addTiles(gridFill(shown.length, widget.limit), {
+            label: t('Add shortcut'),
+            onPress: () => setEditing('new'),
+          })}
         </TileGrid>
       ) : (
         <EmptyHint
-          text="Bạn chưa có trang web nào trong Truy cập nhanh. Bấm nút bên dưới để bắt đầu thêm trang web."
-          action={{ label: 'Thêm trang web', onPress: () => setEditing('new') }}
+          text={t('You have no websites in Quick access yet. Tap the button below to start adding websites.')}
+          action={{ label: t('Add website'), onPress: () => setEditing('new') }}
         />
       )}
 
       <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.title} subtitle={selected ? displayUrl(selected.url) : undefined}>
         <ListItem
           icon={Pencil}
-          title="Sửa"
+          title={t('Edit')}
           onPress={() => {
             setEditing(selected);
             setSelected(null);
@@ -269,7 +276,7 @@ export function QuickAccessWidget({ widget, onOpenUrl }: { widget: HomeWidget; o
         />
         <ListItem
           icon={Trash2}
-          title="Xoá"
+          title={t('Delete')}
           destructive
           onPress={() => {
             if (selected) {
@@ -330,8 +337,10 @@ export function ContinueReadingWidget({ widget }: { widget: HomeWidget }) {
   return (
     <WidgetSection
       widget={widget}
-      title="Đọc tiếp"
-      help="Các truyện bạn đang đọc dở, mới đọc gần đây nhất ở đầu. Bấm để đọc tiếp từ chỗ đã dừng, nhấn giữ để mở trang truyện."
+      title={t('Continue reading')}
+      help={t(
+        'Stories you are partway through, most recent first. Tap to continue where you stopped, long-press to open the story page.',
+      )}
       onTitlePress={() => navigation.navigate('History', { tab: 'reading' })}
       flush
     >
@@ -403,8 +412,8 @@ export function SourceFeedWidget({ widget }: { widget: HomeWidget }) {
       <OptionSheet
         visible={picking}
         onClose={() => setPicking(false)}
-        title="Nguồn của mục Mới cập nhật"
-        subtitle="Chọn trong các site truyện đã lưu."
+        title={t('Source for Latest updates')}
+        subtitle={t('Choose from your saved story sites.')}
         options={options}
         value={source.id}
         onSelect={id => set({ homeSourceId: id })}
@@ -439,26 +448,26 @@ function FeedSection({
       <View style={styles.empty}>
         <Text style={[font.body, { color: c.textSecondary }]}>
           {challenge
-            ? `${source.name} cần xác minh trên trình duyệt trước khi xem truyện.`
-            : `Không tải được truyện từ ${source.name}.`}
+            ? t('{source} needs verification in the browser before you can see its stories.', { source: source.name })
+            : t("Couldn't load stories from {source}.", { source: source.name })}
         </Text>
         <View style={styles.feedActions}>
           {challenge && (
             <Button
-              title="Xác minh"
+              title={t('Verify')}
               icon={ShieldAlert}
               variant="secondary"
               small
               onPress={() => navigation.push('Verify', { url: challenge.url })}
             />
           )}
-          <Button title="Thử lại" icon={RotateCw} variant="secondary" small onPress={list.reload} />
+          <Button title={t('Retry')} icon={RotateCw} variant="secondary" small onPress={list.reload} />
         </View>
       </View>
     );
   } else if (list.status !== 'ready') {
     body = (
-      <View style={styles.hList} accessibilityLabel={`Đang tải truyện từ ${source.name}`}>
+      <View style={styles.hList} accessibilityLabel={t('Loading stories from {source}', { source: source.name })}>
         <View style={styles.skeletonRow}>
           {[0, 1, 2, 3].map(i => (
             <View key={i} style={styles.coverCard}>
@@ -472,7 +481,9 @@ function FeedSection({
   } else if (!items.length) {
     body = (
       <View style={styles.empty}>
-        <Text style={[font.body, { color: c.textSecondary }]}>{source.name} không trả về truyện nào.</Text>
+        <Text style={[font.body, { color: c.textSecondary }]}>
+          {t('{source} returned no stories.', { source: source.name })}
+        </Text>
       </View>
     );
   } else {
@@ -502,11 +513,17 @@ function FeedSection({
   return (
     <WidgetSection
       widget={widget}
-      title={`Mới trên ${source.name}`}
-      help="Truyện vừa cập nhật trên một site bạn đã lưu. Bấm Xem tất cả để lọc theo thể loại hoặc tìm trên site đó, đổi site trong menu ⋯."
+      title={t('New on {source}', { source: source.name })}
+      help={t(
+        'Stories just updated on a site you saved. Tap See all to filter by genre or search that site, change the site in the ⋯ menu.',
+      )}
       onTitlePress={() => navigation.navigate('Catalog', { sourceId: source.id })}
       flush={list.status === 'ready' && items.length > 0}
-      actions={onPickSource ? [{ icon: Globe, title: 'Đổi nguồn', subtitle: source.name, onPress: onPickSource }] : undefined}
+      actions={
+        onPickSource
+          ? [{ icon: Globe, title: t('Change source'), subtitle: source.name, onPress: onPickSource }]
+          : undefined
+      }
     >
       {body}
     </WidgetSection>
@@ -530,8 +547,10 @@ export function MediaSitesWidget({ widget, tourRef }: { widget: HomeWidget; tour
     <WidgetSection
       ref={tourRef}
       widget={widget}
-      title="Site truyện đã lưu"
-      help="Các site truyện bạn đã ghim từ danh sách site được hỗ trợ. Bấm một site để xem truyện của site đó, bấm ô + để ghim thêm site."
+      title={t('Saved story sites')}
+      help={t(
+        'Story sites you pinned from the supported site list. Tap a site to see its stories, tap the + tile to pin more sites.',
+      )}
       onTitlePress={() => navigation.navigate('Bookmarks', { tab: 'sites' })}
     >
       {visible.length ? (
@@ -553,12 +572,12 @@ export function MediaSitesWidget({ widget, tourRef }: { widget: HomeWidget; tour
               </Text>
             </Pressable>
           ))}
-          {addTiles(gridFill(visible.length, limit), { label: 'Thêm site', onPress: addSite })}
+          {addTiles(gridFill(visible.length, limit), { label: t('Add site'), onPress: addSite })}
         </TileGrid>
       ) : (
         <EmptyHint
-          text="Chưa ghim site truyện nào. Chọn site trong danh sách site được hỗ trợ để ghim vào đây."
-          action={{ label: 'Chọn site', onPress: addSite }}
+          text={t('No story sites pinned yet. Choose sites from the supported site list to pin them here.')}
+          action={{ label: t('Choose sites'), onPress: addSite }}
         />
       )}
     </WidgetSection>
@@ -591,8 +610,16 @@ export function BookmarksWidget({ widget, content }: { widget: HomeWidget; conte
   return (
     <WidgetSection
       widget={widget}
-      title={novel ? 'Tiểu thuyết đã lưu' : 'Truyện tranh đã lưu'}
-      help={`${novel ? 'Tiểu thuyết' : 'Truyện tranh'} bạn đã bookmark, dấu ở góc bìa cho biết có chương mới hoặc chương chưa đọc. Mở trang truyện và bấm bookmark để thêm vào đây.`}
+      title={novel ? t('Saved novels') : t('Saved manga')}
+      help={
+        novel
+          ? t(
+              'Novels you bookmarked. A mark on the cover corner shows new or unread chapters. Open a story page and tap bookmark to add it here.',
+            )
+          : t(
+              'Manga you bookmarked. A mark on the cover corner shows new or unread chapters. Open a story page and tap bookmark to add it here.',
+            )
+      }
       onTitlePress={() => navigation.navigate('Bookmarks', { tab: 'media' })}
       flush={list.length > 0}
     >
@@ -604,7 +631,13 @@ export function BookmarksWidget({ widget, content }: { widget: HomeWidget; conte
               <View key={b.key} style={styles.coverCard}>
                 <MangaGridItem
                   title={b.title}
-                  subtitle={b.newChapters ? `${b.newChapters} chương mới` : b.unread ? `${b.unread} chưa đọc` : undefined}
+                  subtitle={
+                    b.newChapters
+                      ? tn(b.newChapters, '{count} new chapter', '{count} new chapters')
+                      : b.unread
+                        ? t('{count} unread', { count: b.unread })
+                        : undefined
+                  }
                   cover={b.cover}
                   headers={info?.headers}
                   siteLabel={info?.name}
@@ -622,10 +655,10 @@ export function BookmarksWidget({ widget, content }: { widget: HomeWidget; conte
         <EmptyHint
           text={
             novel
-              ? 'Chưa có tiểu thuyết nào được lưu. Mở trang truyện và bấm bookmark để theo dõi chương mới.'
-              : 'Chưa có truyện nào được lưu. Mở trang truyện và bấm bookmark để theo dõi chương mới.'
+              ? t('No novels saved yet. Open a story page and tap bookmark to follow new chapters.')
+              : t('No stories saved yet. Open a story page and tap bookmark to follow new chapters.')
           }
-          action={{ label: 'Tìm truyện', onPress: findMore }}
+          action={{ label: t('Find stories'), onPress: findMore }}
         />
       )}
     </WidgetSection>
@@ -641,8 +674,10 @@ export function WebBookmarksWidget({ widget, onOpenUrl }: { widget: HomeWidget; 
   return (
     <WidgetSection
       widget={widget}
-      title="Trang đã đánh dấu"
-      help="Các trang web bạn đã đánh dấu, mới nhất ở đầu. Khi đang xem trang, mở menu ⋮ và bấm biểu tượng ngôi sao để thêm vào đây."
+      title={t('Bookmarked pages')}
+      help={t(
+        'Web pages you bookmarked, newest first. While viewing a page, open the ⋮ menu and tap the star to add it here.',
+      )}
       onTitlePress={() => navigation.navigate('Bookmarks', { tab: 'web' })}
       flush={shown.length > 0}
     >
@@ -657,7 +692,7 @@ export function WebBookmarksWidget({ widget, onOpenUrl }: { widget: HomeWidget; 
           />
         ))
       ) : (
-        <EmptyHint text="Chưa có trang nào được đánh dấu. Khi đang xem trang, mở menu ⋮ và bấm biểu tượng ngôi sao." />
+        <EmptyHint text={t('No bookmarked pages yet. While viewing a page, open the ⋮ menu and tap the star.')} />
       )}
     </WidgetSection>
   );

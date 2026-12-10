@@ -21,6 +21,7 @@ import {
   Square,
   type LucideIcon,
 } from '../../components/icons';
+import { t } from '../../i18n';
 import type { OrientationLock } from '../../lib/screen';
 import { useReaderSettings } from '../../store/useReaderSettings';
 import { useSettings } from '../../store/useSettings';
@@ -141,7 +142,7 @@ function ReadingPanel({
 }: Pick<Props, 'palette' | 'themeId' | 'positionStore' | 'paragraphCount' | 'hasPrev' | 'hasNext' | 'actions'>) {
   const novel = useSettings(state => state.novel);
   const setNovel = useSettings(state => state.setNovel);
-  const fontLabel = NOVEL_FONTS.find(option => option.value === novel.font)?.label ?? 'Hệ thống';
+  const fontLabel = t(NOVEL_FONTS.find(option => option.value === novel.font)?.label ?? 'System');
   const sliderColors = { color: palette.accent, trackColor: palette.border };
   const textColor = { color: palette.text };
 
@@ -154,7 +155,7 @@ function ReadingPanel({
           color={palette.text}
           disabled={!hasPrev}
           onPress={actions.onPrev}
-          accessibilityLabel="Chương trước"
+          accessibilityLabel={t('Previous chapter')}
         />
         <ProgressSlider
           store={positionStore}
@@ -169,7 +170,7 @@ function ReadingPanel({
           color={palette.text}
           disabled={!hasNext}
           onPress={actions.onNext}
-          accessibilityLabel="Chương sau"
+          accessibilityLabel={t('Next chapter')}
         />
       </View>
       <View style={styles.inset}>
@@ -192,7 +193,7 @@ function ReadingPanel({
         <Text style={[styles.sizeLabel, styles.sizeLarge, textColor]}>A+</Text>
       </View>
       <View style={[styles.inset, styles.buttons]}>
-        <OutlineButton onPress={actions.onOpenFonts} palette={palette} accessibilityLabel="Phông chữ" wide>
+        <OutlineButton onPress={actions.onOpenFonts} palette={palette} accessibilityLabel={t('Font')} wide>
           <Text numberOfLines={1} style={[font.label, styles.fontName, { color: palette.accent }]}>
             {fontLabel}
           </Text>
@@ -206,7 +207,7 @@ function ReadingPanel({
               onPress={() => setNovel({ lineHeight: preset.value })}
               palette={palette}
               selected={selected}
-              accessibilityLabel={preset.label}
+              accessibilityLabel={t(preset.label)}
             >
               <LinesGlyph count={preset.lines} color={selected ? palette.accent : palette.text} />
             </OutlineButton>
@@ -223,7 +224,7 @@ function ReadingPanel({
               onPress={() => setNovelTheme(id)}
               hitSlop={4}
               accessibilityRole="radio"
-              accessibilityLabel={`Màu ${theme.label}`}
+              accessibilityLabel={t('{name} background', { name: t(theme.label) })}
               accessibilityState={{ selected }}
               style={[styles.dotRing, selected && { borderColor: palette.accent }]}
             >
@@ -304,7 +305,7 @@ function AutoScrollControls({ palette, onStop }: { palette: NovelPalette; onStop
         size={18}
         color={palette.text}
         onPress={() => setSpeed(speed - SPEED_STEP)}
-        accessibilityLabel="Chậm hơn"
+        accessibilityLabel={t('Slower')}
       />
       <Text style={[font.label, styles.speed, { color: palette.text }]}>{speed}</Text>
       <ChromeButton
@@ -312,9 +313,9 @@ function AutoScrollControls({ palette, onStop }: { palette: NovelPalette; onStop
         size={18}
         color={palette.text}
         onPress={() => setSpeed(speed + SPEED_STEP)}
-        accessibilityLabel="Nhanh hơn"
+        accessibilityLabel={t('Faster')}
       />
-      <PillButton icon={Square} label="Dừng" onPress={onStop} palette={palette} primary />
+      <PillButton icon={Square} label={t('Stop')} onPress={onStop} palette={palette} primary />
     </>
   );
 }
@@ -356,7 +357,7 @@ export const NovelChrome = memo(function NovelChromeView({
             { paddingTop: insets.top, backgroundColor: palette.bar, borderColor: palette.border },
           ]}
         >
-          <ChromeButton icon={ArrowLeft} color={palette.text} onPress={actions.onBack} accessibilityLabel="Quay lại" />
+          <ChromeButton icon={ArrowLeft} color={palette.text} onPress={actions.onBack} accessibilityLabel={t('Back')} />
           <Text numberOfLines={1} style={[styles.title, { color: palette.text }]}>
             {chapterName}
           </Text>
@@ -365,15 +366,20 @@ export const NovelChrome = memo(function NovelChromeView({
             color={tone(bookmarked)}
             filled={bookmarked}
             onPress={actions.onBookmark}
-            accessibilityLabel={bookmarked ? 'Đã lưu bookmark' : 'Thêm vào bookmark'}
+            accessibilityLabel={bookmarked ? t('Bookmarked') : t('Add to bookmarks')}
           />
           <ChromeButton
             icon={Hand}
             color={tone(tapToScroll)}
             onPress={actions.onToggleTapToScroll}
-            accessibilityLabel={tapToScroll ? 'Tắt chạm để cuộn' : 'Bật chạm để cuộn'}
+            accessibilityLabel={tapToScroll ? t('Turn off tap to scroll') : t('Turn on tap to scroll')}
           />
-          <ChromeButton icon={Settings} color={palette.text} onPress={actions.onOpenMenu} accessibilityLabel="Cài đặt đọc" />
+          <ChromeButton
+            icon={Settings}
+            color={palette.text}
+            onPress={actions.onOpenMenu}
+            accessibilityLabel={t('Reading settings')}
+          />
         </View>
       </Animated.View>
 
@@ -384,20 +390,24 @@ export const NovelChrome = memo(function NovelChromeView({
               icon={List}
               color={palette.text}
               onPress={actions.onOpenChapters}
-              accessibilityLabel="Chọn chương"
+              accessibilityLabel={t('Pick a chapter')}
             />
             <ChromeButton
               icon={ArrowUpDown}
               color={tone(autoScrolling)}
               onPress={actions.onToggleAutoScroll}
-              accessibilityLabel={autoScrolling ? 'Dừng tự cuộn' : 'Tự cuộn'}
+              accessibilityLabel={autoScrolling ? t('Stop auto-scroll') : t('Auto-scroll')}
             />
             <ChromeButton
               icon={ttsIcon}
               color={tone(ttsState !== 'idle')}
               onPress={onTts}
               accessibilityLabel={
-                ttsState === 'playing' ? 'Tạm dừng đọc to' : ttsState === 'paused' ? 'Đọc tiếp' : 'Đọc to'
+                ttsState === 'playing'
+                  ? t('Pause reading aloud')
+                  : ttsState === 'paused'
+                    ? t('Resume reading aloud')
+                    : t('Read aloud')
               }
             />
             {orientationLock && (
@@ -433,20 +443,22 @@ export const NovelChrome = memo(function NovelChromeView({
         <FloatingBar
           palette={palette}
           bottom={floatingBottom}
-          title={ttsState === 'playing' ? 'Đang đọc to' : 'Đã tạm dừng'}
-          subtitle={ttsIndex !== null ? `Đoạn ${ttsIndex + 1}/${paragraphCount}` : undefined}
+          title={ttsState === 'playing' ? t('Reading aloud') : t('Paused|reading aloud')}
+          subtitle={
+            ttsIndex !== null ? t('Paragraph {n}/{total}', { n: ttsIndex + 1, total: paragraphCount }) : undefined
+          }
         >
           {ttsState === 'playing' ? (
-            <PillButton icon={Pause} label="Tạm dừng" onPress={actions.onPauseTts} palette={palette} primary />
+            <PillButton icon={Pause} label={t('Pause')} onPress={actions.onPauseTts} palette={palette} primary />
           ) : (
-            <PillButton icon={Play} label="Tiếp tục" onPress={actions.onResumeTts} palette={palette} primary />
+            <PillButton icon={Play} label={t('Resume')} onPress={actions.onResumeTts} palette={palette} primary />
           )}
-          <PillButton icon={Square} label="Dừng" onPress={actions.onStopTts} palette={palette} />
+          <PillButton icon={Square} label={t('Stop')} onPress={actions.onStopTts} palette={palette} />
         </FloatingBar>
       )}
 
       {autoScrolling && ttsState === 'idle' && (
-        <FloatingBar palette={palette} bottom={floatingBottom} title="Tự cuộn" subtitle="Tốc độ, px/giây">
+        <FloatingBar palette={palette} bottom={floatingBottom} title={t('Auto-scroll')} subtitle={t('Speed, px/s')}>
           <AutoScrollControls palette={palette} onStop={actions.onToggleAutoScroll} />
         </FloatingBar>
       )}

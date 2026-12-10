@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppNavigation } from '../../app/routes';
 import { Globe, Plus, Puzzle } from '../../components/icons';
 import { Badge, Button, EmptyState } from '../../components/ui';
+import { t, tn } from '../../i18n';
 import { getHost } from '../../lib/url';
 import { languageName } from '../../sources';
 import type { SourceConfig } from '../../sources/types';
@@ -18,7 +19,7 @@ function SiteRowBase({ source, onOpen }: { source: SourceConfig; onOpen: (source
   const meta = [
     getHost(source.baseUrl),
     languageName(source.lang),
-    source.content === 'novel' ? 'Tiểu thuyết' : 'Truyện tranh',
+    source.content === 'novel' ? t('Novel') : t('Manga'),
   ].join(' · ');
   return (
     <Pressable onPress={() => onOpen(source)} android_ripple={{ color: c.border }} style={styles.row}>
@@ -62,18 +63,17 @@ export function MediaSitesTab() {
     return (
       <EmptyState
         icon={Globe}
-        title="Chưa có site truyện"
+        title={t('No sites yet|library')}
         message={
           hiddenNsfw
-            ? 'Các site đã ghim đều là site 18+ đang bị ẩn. Bật nội dung 18+ trong Cài đặt hoặc ghim thêm site.'
-            : 'Chưa ghim site truyện nào. Đánh dấu site trong danh sách site được hỗ trợ để ghim vào đây.'
+            ? t('All your pinned sites are 18+ sites, which are hidden. Turn on 18+ content in Settings or pin more sites.')
+            : t('No sites pinned yet. Mark a site in the list of supported sites to pin it here.')
         }
-        action={{ label: 'Site được hỗ trợ', icon: Puzzle, onPress: () => navigation.navigate('Addons') }}
+        action={{ label: t('Supported sites'), icon: Puzzle, onPress: () => navigation.navigate('Addons') }}
       />
     );
   }
 
-  const notes = hiddenNsfw ? [`${hiddenNsfw} site 18+ bị ẩn`] : [];
 
   return (
     <FlatList
@@ -86,19 +86,24 @@ export function MediaSitesTab() {
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={[font.caption, { color: c.muted }]}>
-            Bấm một site để xem truyện của site đó.
-            {notes.length ? ` (${notes.join(', ')})` : ''}
+            {hiddenNsfw
+              ? tn(
+                  hiddenNsfw,
+                  'Tap a site to see its stories. ({count} 18+ site hidden)',
+                  'Tap a site to see its stories. ({count} 18+ sites hidden)',
+                )
+              : t('Tap a site to see its stories.')}
           </Text>
           <View style={styles.actions}>
             <Button
-              title="Site được hỗ trợ"
+              title={t('Supported sites')}
               icon={Puzzle}
               variant="secondary"
               small
               onPress={() => navigation.navigate('Addons')}
             />
             <Button
-              title="Thêm site"
+              title={t('Add site')}
               icon={Plus}
               variant="ghost"
               small
