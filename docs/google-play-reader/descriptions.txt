@@ -166,8 +166,18 @@ CẦN XỬ LÝ TRƯỚC KHI NỘP (xem docs/24-app-doc-truyen.md, mục Lưu ý 
   bản sáng tác. Nộp bản này lên trang Play hiện có thì người đang dùng app sáng
   tác sẽ được cập nhật sang app đọc truyện.
 - Ảnh 01 và 08 có logo và tên các site truyện đã ghim sẵn.
-- Khai báo lại Data safety, Content rating (mục "Duyệt web không giới hạn" giờ
-  là Yes) và Ads cho khớp app mới.
-- Bản build hiện có quyền com.google.android.gms.permission.AD_ID (do SDK
-  AppLovin thêm). Ô "Advertising ID" phải là Yes, hoặc gỡ quyền này khỏi
-  manifest nếu không dùng quảng cáo.
+- App đọc truyện hiện quảng cáo toàn màn hình AppLovin khi sang chương sau
+  (commit c9949c1). Trong Play Console:
+  - App content > Ads: "Yes, my app contains ads".
+  - Advertising ID: Yes (quảng cáo), vì manifest có quyền
+    com.google.android.gms.permission.AD_ID.
+  - Data safety: khai SDK AppLovin thu thập Device or other IDs và thông tin
+    app/thiết bị cho mục đích quảng cáo (xem hướng dẫn Data safety của
+    AppLovin).
+  - Content rating: "Duyệt web không giới hạn" giờ là Yes.
+- Trang chính sách quyền riêng tư (website/privacy.html) phải nói app đọc
+  truyện có quảng cáo AppLovin. Hộp đồng ý điều khoản lúc mở app (của
+  AppLovin MAX) dẫn tới trang này.
+- Rủi ro chính sách quảng cáo: AppLovin và các mạng quảng cáo cấm kiếm tiền
+  trên nội dung vi phạm bản quyền. Quảng cáo đặt cạnh truyện lấy từ site bên
+  thứ ba có thể làm tài khoản quảng cáo bị khoá.

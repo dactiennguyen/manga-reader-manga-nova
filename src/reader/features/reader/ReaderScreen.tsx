@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
 import { AppLovinService } from '../../../native/AppLovinService';
-
 import { useAppNavigation, type RootStackParamList } from '../../app/routes';
 import { ErrorView, useVerify } from '../../components/ErrorView';
 import { LoadingView, SwitchRow, toast } from '../../components/ui';

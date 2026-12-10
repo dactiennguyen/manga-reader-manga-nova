@@ -64,7 +64,7 @@ export function AboutScreen() {
         <Section title={t('Privacy')}>
           <Paragraph icon={<Lock size={20} color={c.success} />}>
             {t(
-              "The app has no ads and uses no analytics or user tracking. Bookmarks, history, settings and downloaded chapters are only stored on your device — use Backup & restore to move them to another device.",
+              "The app shows an ad from time to time when you move on to the next chapter. The ad network (AppLovin) may use your device's advertising ID; the app itself uses no analytics. Bookmarks, history, settings and downloaded chapters are only stored on your device — use Backup & restore to move them to another device.",
             )}
           </Paragraph>
         </Section>
