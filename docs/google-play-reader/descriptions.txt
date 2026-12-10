@@ -1,0 +1,173 @@
+MANGA NOVA V2 (app đọc truyện, APP_MODE = 'reader') - Google Play store listing
+==============================================================================
+
+Giới hạn của Google Play: tên app 30 ký tự, mô tả ngắn 80, mô tả đầy đủ 4000,
+ghi chú phát hành 500. Mọi khối bên dưới đều nằm trong giới hạn; số đếm ghi
+cạnh tiêu đề. Giao diện app mặc định tiếng Anh và có tiếng Việt (Settings ›
+Language), nên bản en-US là ngôn ngữ mặc định của trang store, vi-VN là bản
+dịch thêm.
+
+
+-------------------------------------------------------------------------------
+ENGLISH (en-US) - ngôn ngữ mặc định
+-------------------------------------------------------------------------------
+
+App name (25/30):
+Manga Nova: Manga Browser
+
+Short description (78/80):
+A browser made for reading comics and novels, with ad blocking, tabs, library.
+
+Full description (1915/4000):
+Manga Nova is a browser made for readers. Open the websites you already read, read them in the app's clean viewer, keep stories in your library and pick up where you left off.
+
+Manga Nova does not host or provide any stories. All content comes from the websites you open yourself and belongs to their owners.
+
+A LIGHT, FOCUSED BROWSER
+• Multiple tabs, incognito tabs and a grid of open tabs.
+• Ad blocking, pop-up blocking and tracker blocking, with a chart of what was blocked in the last 30 days.
+• Pick your search engine: Google, Bing, DuckDuckGo, Yahoo or Yandex, with safe search.
+• Scan a QR code to open a link.
+
+COMFORTABLE COMIC READING
+• Four view modes: vertical webtoon scroll, horizontal pages, single page and two-page spreads.
+• Read left to right or right to left.
+• Auto-scroll at your own speed, tap the edges to turn pages, tap the middle for controls.
+• Preloads the next pages and can hide the status bar while you read.
+
+NOVEL READING
+• 8 fonts, with font size, line spacing and background colour.
+• A live preview while you adjust.
+• Read aloud.
+
+YOUR LIBRARY
+• Bookmark comics, novels and sites, and sort them into your own groups.
+• Check for new chapters when the app opens.
+• Reading history and browsing history, with a quick filter.
+• Download chapters to read offline.
+
+YOUR READING HABITS
+• Reading streaks, total reading time, sessions and your longest session.
+
+A HOME PAGE YOU CONTROL
+• Choose and reorder the sections on the home page: continue reading, saved sites, saved stories and bookmarked pages.
+• Choose what opens at launch.
+• Light, dark or system theme.
+
+PRIVATE
+• No account and no sign-in.
+• Bookmarks, history and settings stay on your device. Back up and restore them as one file.
+• An option to block screenshots and screen recording in the app.
+• Clear your browsing data at any time.
+
+Available in English and Vietnamese. Manga Nova does not open adult content.
+
+Release notes (313/500, tags included):
+<en-US>
+Manga Nova is now a browser for reading.
+• Multi-tab browser with incognito tabs, ad and tracker blocking
+• Comic reader: vertical scroll, page turning, right-to-left, auto-scroll
+• Novel reader with 8 fonts and read aloud
+• Library, history and offline downloads
+• Reading stats and a dark theme
+</en-US>
+
+
+-------------------------------------------------------------------------------
+TIẾNG VIỆT (vi-VN) - bản dịch
+-------------------------------------------------------------------------------
+
+Tên app (28/30):
+Manga Nova: Đọc truyện & Web
+
+Mô tả ngắn (73/80):
+Trình duyệt đọc truyện tranh, tiểu thuyết: chặn quảng cáo, thư viện, tab.
+
+Mô tả đầy đủ (1817/4000):
+Manga Nova là trình duyệt dành cho người đọc truyện. Mở trang web bạn hay đọc, đọc bằng giao diện gọn gàng của app, lưu truyện vào thư viện và quay lại đúng chỗ đang đọc.
+
+Manga Nova không lưu trữ hay cung cấp truyện. Mọi nội dung đến từ trang web bạn tự mở, và thuộc về chủ sở hữu của trang đó.
+
+TRÌNH DUYỆT GỌN NHẸ
+• Nhiều tab, tab ẩn danh và danh sách tab dạng lưới.
+• Chặn quảng cáo, chặn popup tự mở cửa sổ mới và chống tracker, kèm biểu đồ số đã chặn trong 30 ngày.
+• Chọn công cụ tìm kiếm: Google, Bing, DuckDuckGo, Yahoo, Yandex. Có tìm kiếm an toàn.
+• Quét mã QR để mở link.
+
+ĐỌC TRUYỆN TRANH THOẢI MÁI
+• Bốn chế độ xem: cuộn dọc kiểu webtoon, lật ngang, một trang và hai trang.
+• Đọc trái sang phải hoặc phải sang trái.
+• Tự cuộn với tốc độ tuỳ chỉnh, chạm cạnh màn hình để lật, chạm giữa để hiện thanh điều khiển.
+• Tải trước trang kế tiếp, ẩn thanh trạng thái khi đọc.
+
+ĐỌC TIỂU THUYẾT
+• 8 phông chữ, chỉnh cỡ chữ, giãn dòng và màu nền.
+• Xem trước ngay khi chỉnh.
+• Đọc thành tiếng.
+
+THƯ VIỆN CỦA BẠN
+• Bookmark truyện tranh, tiểu thuyết và site truyện, chia nhóm theo ý bạn.
+• Kiểm tra chương mới khi mở app.
+• Lịch sử đọc và lịch sử duyệt web, lọc nhanh theo tên.
+• Tải chương về máy để đọc khi không có mạng.
+
+THEO DÕI THÓI QUEN ĐỌC
+• Chuỗi ngày đọc, tổng thời gian đọc, số phiên và phiên dài nhất.
+
+TRANG CHỦ THEO Ý BẠN
+• Chọn mục hiện trên trang chủ và sắp xếp lại: đọc tiếp, site đã lưu, truyện đã lưu, trang đã đánh dấu.
+• Chọn trang mở khi khởi động.
+• Giao diện sáng, tối hoặc theo hệ thống.
+
+RIÊNG TƯ
+• Không cần tài khoản, không đăng nhập.
+• Bookmark, lịch sử và cài đặt nằm trên máy của bạn. Sao lưu và khôi phục bằng một file.
+• Tuỳ chọn chặn chụp và quay màn hình trong app.
+• Xoá dữ liệu duyệt web bất cứ lúc nào.
+
+Có tiếng Anh và tiếng Việt. Manga Nova không mở truyện dành cho người lớn.
+
+Ghi chú phát hành (328/500, tính cả thẻ):
+<vi-VN>
+Manga Nova giờ là trình duyệt đọc truyện.
+• Trình duyệt nhiều tab, tab ẩn danh, chặn quảng cáo và tracker
+• Trình đọc truyện tranh: cuộn dọc, lật trang, đọc phải sang trái, tự cuộn
+• Trình đọc tiểu thuyết với 8 phông chữ và đọc thành tiếng
+• Thư viện, lịch sử, tải về đọc offline
+• Thống kê đọc và giao diện tối
+</vi-VN>
+
+
+-------------------------------------------------------------------------------
+ẢNH CHỤP (screenshots/phone, 1080×1920, PNG 24-bit, giao diện tiếng Anh)
+-------------------------------------------------------------------------------
+
+Tải 8 ảnh chính theo thứ tự 01 tới 08. Thư mục extra/ là ảnh thay thế.
+Không ảnh nào có bìa hay trang truyện có bản quyền. Truyện trong ảnh 02 và 03
+là Pepper&Carrot của David Revoy, giấy phép CC BY 4.0 (www.peppercarrot.com).
+
+01-home.png               Home: address bar, saved story sites, saved manga
+02-browser.png            Browser on the Pepper&Carrot home page, with the Dock
+03-reading-webcomic.png   Reading a Pepper&Carrot episode in the browser
+04-tabs.png               Open tabs
+05-viewer-settings.png    Comic viewer settings
+06-novel-settings.png     Novel reading settings with a live preview
+07-adblock.png            Ad blocking with the 30-day chart
+08-dark-home.png          Home in the dark theme
+
+extra/: reading-stats, history, library, settings, customize-home, dark-settings.
+
+
+-------------------------------------------------------------------------------
+CẦN XỬ LÝ TRƯỚC KHI NỘP (xem docs/24-app-doc-truyen.md, mục Lưu ý khi phát hành)
+-------------------------------------------------------------------------------
+
+- App đọc truyện dùng chung package com.manganova.manga.reader.org với Manga Nova
+  bản sáng tác. Nộp bản này lên trang Play hiện có thì người đang dùng app sáng
+  tác sẽ được cập nhật sang app đọc truyện.
+- Ảnh 01 và 08 có logo và tên các site truyện đã ghim sẵn.
+- Khai báo lại Data safety, Content rating (mục "Duyệt web không giới hạn" giờ
+  là Yes) và Ads cho khớp app mới.
+- Bản build hiện có quyền com.google.android.gms.permission.AD_ID (do SDK
+  AppLovin thêm). Ô "Advertising ID" phải là Yes, hoặc gỡ quyền này khỏi
+  manifest nếu không dùng quảng cáo.
